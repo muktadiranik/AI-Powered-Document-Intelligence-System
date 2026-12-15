@@ -16,26 +16,129 @@ mapping, reconciliation and revision history. See [frontend verification](docs/f
 
 ## Start locally
 
-Install Node.js 24 LTS, npm 11 and Docker Desktop with Linux containers. From the
-repository root:
+The supported Windows setup runs React, Express, workers, Python/OCR and the
+database/storage services through Docker Compose. Install Node.js 24.11 or newer
+within Node 24 (Node 26 is also supported), npm 11 and Docker Desktop with
+WSL2/Linux containers. Start Docker Desktop before running the commands below.
+Python and Tesseract are included in the processor image; host installations are
+only needed for separate Python development and checks.
+
+### First-time setup
+
+Open PowerShell at the repository root. Adjust the path if you cloned elsewhere:
 
 ```powershell
+cd "D:\Data\Python\AI-Powered Document Intelligence System"
 npm ci --ignore-scripts
 npm run generate
-npm run local:setup
+if (-not (Test-Path -LiteralPath .env)) { npm run local:setup }
 npm run local:up
+```
+
+The setup command generates local credentials in the ignored `.env` file. Keep an
+existing `.env`; do not replace it when restarting. Startup builds the images,
+initializes object storage, applies database migrations, seeds local users and
+starts the services in the background. The first MinIO source build and OCR image
+download can take several minutes.
+
+### Run an already configured project manually
+
+In a PowerShell terminal, run:
+
+```powershell
+cd "D:\Data\Python\AI-Powered Document Intelligence System"
+docker compose up
+```
+
+Leave this terminal open to see service logs. Wait for the services to become
+healthy. To run in the background instead, use:
+
+```powershell
+docker compose up -d --wait --wait-timeout 600
+```
+
+After changing application code or Docker configuration, rebuild with
+`npm run local:up`. Ordinary restarts do not require reinstalling dependencies or
+regenerating `.env`.
+
+### Sign in and process documents
+
+Open another PowerShell terminal and generate a local access token:
+
+```powershell
+cd "D:\Data\Python\AI-Powered Document Intelligence System"
 npm run --silent local:token -- reviewer
 ```
 
-Open [the frontend](http://localhost:15173), paste the generated token, click
-**Connect**, open **Activity & history**, then **Run infrastructure check**. The job exercises the actual
-database-to-queue dispatch, worker, S3 versioned round-trip and private Python API.
-The initial MinIO source build and OCR image download can take several minutes.
-The setup command preserves an existing `.env`; no usable secrets are committed.
+Open [the frontend](http://localhost:15173), paste the token into **Access token**,
+and click **Connect**. Tokens are short-lived (15 minutes by default) and the UI
+clears them on reload. Generate another token and reconnect when needed. Replace
+`reviewer` with `viewer` for read-only access or `admin` for administrative actions.
 
-Use **Upload files** to submit a mixed file batch and inspect individual
-outcomes, persisted unit progress and normalized artifacts. See the
+1. Open **Activity & history**, then **Run infrastructure check**. A successful job
+   verifies database-to-queue dispatch, the worker, S3 and the private Python API.
+2. Open **Upload files** and select PDF, JPG, PNG, TIFF, XLSX, XLS or CSV files.
+   Small synthetic examples are available in [tests/fixtures](tests/fixtures).
+3. Monitor individual file outcomes and persisted processing progress, then open
+   a document to inspect its preview, extracted text and page/cell evidence.
+
+Live LLM and embedding providers are disabled by default. Digital text extraction,
+OCR and raw spreadsheet ingestion work without provider keys. Automatic AI invoice
+extraction and live semantic search require explicit provider/model/budget
+configuration in `.env`; see [invoice extraction](docs/invoice-extraction.md) and
+[search configuration](docs/api.md). No provider secrets belong in frontend variables.
+
+For a clearly labelled synthetic demonstration, run the following on an idle local
+stack. It temporarily interrupts services, uses fake providers and controlled
+financial observations, and restores the configured providers afterward:
+
+```powershell
+npm run demo -- --allow-interruption
+```
+
+This demo is not evidence of live-model extraction or semantic accuracy. See the
 [ingestion API, limits and recovery guide](docs/ingestion.md).
+
+### Service addresses, logs and shutdown
+
+- Frontend: [localhost:15173](http://localhost:15173).
+- API: [liveness](http://localhost:3000/health/live), [readiness](http://localhost:3000/health/ready).
+- Worker: [readiness](http://localhost:3001/health/ready).
+- Private Python processor: available only inside Docker; it has no host port.
+- MinIO console: [localhost:19001](http://localhost:19001), using the locally generated root credentials in `.env`.
+
+```powershell
+# List service status and inspect recent application logs.
+docker compose ps
+docker compose logs --tail 100 api worker document-processor
+
+# Gracefully stop all project services, preserving containers and stored data.
+docker compose stop --timeout 75
+```
+
+For a foreground `docker compose up` run, **Ctrl+C** also stops the services.
+`docker compose down` removes containers and the project network but retains named
+data volumes. Do not add `--volumes` unless you intend to delete persisted data.
+
+If Docker cannot connect, start Docker Desktop and select Linux containers. If
+startup times out, inspect `docker compose ps` and the logs, then rerun startup.
+If a published port is occupied, resolve the conflict or configure the documented
+port variables in `.env`. An unauthorized/expired UI session needs a fresh token.
+See [local development and authentication](docs/foundation.md) for detailed Windows,
+port and credential troubleshooting.
+
+For React hot reload with the backend stack running, stop the Docker web service
+to free port 15173, then run Vite in its place:
+
+```powershell
+docker compose stop web
+npm run dev:web
+```
+
+Keep that terminal open; **Ctrl+C** stops Vite. Restore the Docker frontend with
+`docker compose up -d web`. See [frontend development](docs/frontend.md) for details.
+
+### Processing behavior and further configuration
 
 See [document adapters and the large-PDF benchmark](docs/document-adapters.md) for
 OCR policy, coordinates, spreadsheet provenance, formulas/caches and measured scope.
@@ -52,21 +155,6 @@ See [cross-document reconciliation](docs/reconciliation.md) for PDF/PDF and mapp
 spreadsheet source groups, versioned profiles, matching/aggregation rules, jobs,
 corrections and recalculation. [Actual checks](docs/reconciliation-verification.md)
 separate implemented behavior from unmeasured accuracy/performance.
-
-- API: [liveness](http://localhost:3000/health/live), [readiness](http://localhost:3000/health/ready).
-- Worker: [readiness](http://localhost:3001/health/ready).
-- Private processor: readiness is checked inside Docker; workers reach it over the private network.
-- MinIO console: [localhost:19001](http://localhost:19001), using the locally generated root credentials in `.env`.
-
-```powershell
-docker compose ps
-docker compose logs --tail 100 api worker
-docker compose down
-```
-
-`down` retains named volumes. Do not delete volumes to fix a migration or credential
-problem without preserving their data. See [local development and authentication](docs/foundation.md)
-for Windows prerequisites, host development, configuration, roles and diagnostics.
 
 ## Checks
 

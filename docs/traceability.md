@@ -33,6 +33,15 @@ This table supersedes completion implications in historical stage maps below. Se
 
 ## Historical stage maps
 
+Local-auth extension (15 December 2026, R18 remains partial):
+[`/access-token` page](../apps/web/src/pages/access-token.tsx) and
+[`/api/v1/auth/access-token` routes](../apps/api/src/routes/access-token.ts) add
+code-protected local token generation. Coverage is in
+[Supertest token boundaries](../tests/unit/local-access-token.test.ts),
+[React behavior](../tests/components/access-token.test.tsx) and
+[real browser login](../tests/e2e/access-token.spec.ts). Production/OIDC issuance
+remains disabled; production identity onboarding is still outside this flow.
+
 
 ## Reproducible testing and evaluation
 

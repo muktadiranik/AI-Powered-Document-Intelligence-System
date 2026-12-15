@@ -20,6 +20,7 @@ for (const key of [
   'MINIO_ROOT_PASSWORD',
   'S3_SECRET_KEY',
   'LOCAL_AUTH_SECRET',
+  'LOCAL_TOKEN_ACCESS_CODE',
   'PROCESSOR_SERVICE_TOKEN',
 ])
   values[key] = randomBytes(32).toString('hex');

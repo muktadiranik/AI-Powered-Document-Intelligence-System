@@ -8,6 +8,9 @@ import { identitySchema, readinessSchema } from '@docintel/contracts';
 import { useConnection } from './session.js';
 import { ApiClient } from './client.js';
 import { ErrorBox, FieldError, PageTitle, Loading } from './ui.js';
+const AccessTokenPage = lazy(() =>
+  import('./pages/access-token.js').then((m) => ({ default: m.AccessTokenPage })),
+);
 const Documents = lazy(() => import('./pages/library.js').then((m) => ({ default: m.Documents })));
 const ReviewQueue = lazy(() =>
   import('./pages/library.js').then((m) => ({ default: m.ReviewQueue })),
@@ -104,7 +107,8 @@ function Connection() {
         </form>
         {mutation.isError && <ErrorBox error={mutation.error} />}
         <p className="footnote">
-          Tokens stay in this page’s memory. For local development, run{' '}
+          Tokens stay in this page’s memory.{' '}
+          <Link to="/access-token">Get a local access token</Link> or run{' '}
           <code>npm run local:token -- reviewer</code>. No provider credentials belong here.
         </p>
       </section>
@@ -133,7 +137,7 @@ export function App() {
     refetchIntervalInBackground: false,
   });
   useEffect(() => {
-    document.title = `${navigation.find((n) => location.pathname.startsWith(n[0]))?.[2] ?? 'Review'} · Document Intelligence`;
+    document.title = `${location.pathname === '/access-token' ? 'Access token' : (navigation.find((n) => location.pathname.startsWith(n[0]))?.[2] ?? 'Review')} · Document Intelligence`;
     const main = document.getElementById('workspace-main');
     main?.focus({ preventScroll: true });
   }, [location.pathname]);
@@ -197,38 +201,53 @@ export function App() {
             </div>
           </div>
           <main id="workspace-main" tabIndex={-1}>
-            {!session ? (
-              <Connection />
-            ) : (
-              <Suspense fallback={<Loading label="Loading workspace…" />}>
-                <Routes>
-                  <Route path="/" element={<Navigate to="/documents" replace />} />
-                  <Route path="/documents" element={<Documents />} />
-                  <Route path="/upload" element={<UploadPage />} />
-                  <Route path="/batches/:id" element={<BatchPage />} />
-                  <Route path="/jobs/:id" element={<JobPage />} />
-                  <Route path="/documents/:id" element={<DocumentPage />} />
-                  <Route path="/review" element={<ReviewQueue />} />
-                  <Route path="/search" element={<SearchPage />} />
-                  <Route path="/reconciliations" element={<ReconciliationHistory />} />
-                  <Route path="/reconciliations/new" element={<ReconciliationSetup />} />
-                  <Route path="/reconciliations/:id" element={<ReconciliationPage />} />
-                  <Route path="/activity" element={<Activity />} />
-                  <Route
-                    path="*"
-                    element={
-                      <>
-                        <PageTitle
-                          title="Page not found"
-                          description="Choose a workspace section or return to your documents."
+            <Routes>
+              <Route
+                path="/access-token"
+                element={
+                  <Suspense fallback={<Loading label="Loading access-token page…" />}>
+                    <AccessTokenPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="*"
+                element={
+                  !session ? (
+                    <Connection />
+                  ) : (
+                    <Suspense fallback={<Loading label="Loading workspace…" />}>
+                      <Routes>
+                        <Route path="/" element={<Navigate to="/documents" replace />} />
+                        <Route path="/documents" element={<Documents />} />
+                        <Route path="/upload" element={<UploadPage />} />
+                        <Route path="/batches/:id" element={<BatchPage />} />
+                        <Route path="/jobs/:id" element={<JobPage />} />
+                        <Route path="/documents/:id" element={<DocumentPage />} />
+                        <Route path="/review" element={<ReviewQueue />} />
+                        <Route path="/search" element={<SearchPage />} />
+                        <Route path="/reconciliations" element={<ReconciliationHistory />} />
+                        <Route path="/reconciliations/new" element={<ReconciliationSetup />} />
+                        <Route path="/reconciliations/:id" element={<ReconciliationPage />} />
+                        <Route path="/activity" element={<Activity />} />
+                        <Route
+                          path="*"
+                          element={
+                            <>
+                              <PageTitle
+                                title="Page not found"
+                                description="Choose a workspace section or return to your documents."
+                              />
+                              <Link to="/documents">Back to documents</Link>
+                            </>
+                          }
                         />
-                        <Link to="/documents">Back to documents</Link>
-                      </>
-                    }
-                  />
-                </Routes>
-              </Suspense>
-            )}
+                      </Routes>
+                    </Suspense>
+                  )
+                }
+              />
+            </Routes>
           </main>
           <footer>
             Document Intelligence <span>Observed values. Traceable decisions.</span>

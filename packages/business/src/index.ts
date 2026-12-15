@@ -9,6 +9,7 @@ export * from './adapters/storage.js';
 export * from './services/readiness.js';
 export * from './services/infrastructure.js';
 export * from './services/authentication.js';
+export * from './auth/local-token.js';
 export * from './services/documents.js';
 export * from './services/jobs.js';
 export * from './services/execution.js';

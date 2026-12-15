@@ -70,15 +70,18 @@ it('rejects invalid response DTOs as server faults without leaking the payload',
   expect(result.body.error.code).toBe('INVALID_RESPONSE');
   expect(JSON.stringify(result.body)).not.toContain('SECRET');
 });
-it('documents every registered method/path with errors and bearer security', () => {
+it('documents every method/path with bearer security except the explicit local credential exchange', () => {
   const spec = openApi();
+  const publicOperations = new Set(['get /auth/access-token', 'post /auth/access-token']);
   for (const operation of operations) {
     const path = `/api/v1${operation.path.replace(/:([a-zA-Z][a-zA-Z0-9]*)/g, '{$1}')}`;
     const route = spec.paths[path]?.[operation.method] as {
       security: unknown[];
       responses: Record<string, unknown>;
     };
-    expect(route.security).toEqual([{ bearerAuth: [] }]);
+    const isPublic = publicOperations.has(`${operation.method} ${operation.path}`);
+    expect(operation.public ?? false).toBe(isPublic);
+    expect(route.security).toEqual(isPublic ? [] : [{ bearerAuth: [] }]);
     expect(route.responses['409']).toBeDefined();
   }
   expect(Object.keys(spec.paths).length).toBeGreaterThan(40);

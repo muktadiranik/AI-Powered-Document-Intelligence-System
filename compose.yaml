@@ -211,7 +211,9 @@ services:
   api:
     stop_grace_period: 75s
     image: docintel-node:foundation
-    environment: *app-environment
+    environment:
+      <<: *app-environment
+      LOCAL_TOKEN_ACCESS_CODE: ${LOCAL_TOKEN_ACCESS_CODE:-}
     command: ['node', '--import', 'tsx', 'apps/api/src/index.ts']
     depends_on:
       migrate: { condition: service_completed_successfully }

@@ -33,7 +33,27 @@ npm run api:examples
 npm run api:examples -- tests/fixtures/digital-invoice.pdf
 ```
 
-The examples mint a local development bearer token in memory. Never commit tokens or use local signing in production. Production uses the existing OIDC issuer/audience/JWKS validation and organization memberships. Bearer tokens are sent in `Authorization`, never URLs or cookies. The browser keeps its local token in memory. No public login/password/session store is introduced. `viewer` can read/search; `reviewer` and `admin` can upload, correct, review, reprocess, reconcile and reindex. Membership revocation is checked on requests. An optional `X-Organization-Id` selects an organization only after membership authorization; every business query also uses tenant predicates and transaction-local PostgreSQL RLS.
+The examples mint a local development bearer token in memory. Never commit tokens or use local signing in production. Production uses the existing OIDC issuer/audience/JWKS validation and organization memberships. Bearer tokens are sent in `Authorization`, never URLs or cookies. The browser keeps its local token in memory. No production login/password/session store is introduced. `viewer` can read/search; `reviewer` and `admin` can upload, correct, review, reprocess, reconcile and reindex. Membership revocation is checked on requests. An optional `X-Organization-Id` selects an organization only after membership authorization; every business query also uses tenant predicates and transaction-local PostgreSQL RLS.
+
+### Local access-token routes
+
+- `GET /api/v1/auth/access-token`: public availability, allowed local roles and expiry seconds; never credentials.
+- `POST /api/v1/auth/access-token`: JSON `{ "accessCode": "<your separate local code>", "role": "reviewer" }`; the role defaults to reviewer. Returns `accessToken`, `tokenType: "Bearer"`, `expiresIn`, `expiresAt` and the current database-backed `identity`.
+
+This exchange requires development/test mode, `AUTH_MODE=local`, explicit local auth
+and a separate `LOCAL_TOKEN_ACCESS_CODE` of 32–256 characters. New local setup
+generates it; `npm run local:access-code` adds it to older `.env` files without
+changing existing credentials. The API receives the code; the worker and frontend
+bundle do not. `LOCAL_TOKEN_ACCESS_CODE_FILE` is supported for host secret-file
+configuration. Production/OIDC or an absent code return disabled availability and
+404 on exchange. Wrong codes return 401; invalid roles/extra fields return 400;
+ten failed requests per minute per API client IP are allowed before 429. The limiter
+is process-local and intended only for this local developer flow.
+
+Responses are no-store; current membership is checked before returning a signed
+token. The access code grants access to all three seeded local users, including
+admin, so do not publish it or reuse the signing secret. The browser route is
+`/access-token`; it connects directly and does not persist tokens or access codes.
 
 ## Resources and workflows
 

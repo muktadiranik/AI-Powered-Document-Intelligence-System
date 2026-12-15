@@ -45,6 +45,25 @@ export const identitySchema = z.object({
   displayName: z.string(),
 });
 export type Identity = z.infer<typeof identitySchema>;
+export const localAccessTokenRequestSchema = z
+  .object({ accessCode: z.string().min(1).max(256), role: roleSchema.default('reviewer') })
+  .strict();
+export const localAccessTokenConfigurationSchema = z
+  .object({
+    enabled: z.boolean(),
+    roles: z.array(roleSchema),
+    expiresIn: z.number().int().min(60).max(3600),
+  })
+  .strict();
+export const localAccessTokenResponseSchema = z
+  .object({
+    accessToken: z.string().min(1),
+    tokenType: z.literal('Bearer'),
+    expiresIn: z.number().int().min(60).max(3600),
+    expiresAt: z.iso.datetime(),
+    identity: identitySchema,
+  })
+  .strict();
 export const jobResponseSchema = z.object({
   id: uuidSchema,
   status: z.string(),

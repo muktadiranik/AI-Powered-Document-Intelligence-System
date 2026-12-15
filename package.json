@@ -30,6 +30,7 @@
     "db:seed": "tsx --env-file=.env scripts/seed.ts",
     "local:setup": "node scripts/setup-local.mjs",
     "local:token": "tsx --env-file=.env scripts/local-token.ts",
+    "local:access-code": "node scripts/local-access-code.mjs",
     "python:sync": "uv sync --project services/document-processor --frozen",
     "python:check": "uv run --project services/document-processor --frozen ruff check services/document-processor benchmarks && uv run --project services/document-processor --frozen ruff format --check services/document-processor benchmarks && uv run --project services/document-processor --frozen mypy --config-file services/document-processor/pyproject.toml services/document-processor/src benchmarks && uv run --project services/document-processor --frozen pytest services/document-processor/tests",
     "test:e2e": "playwright test",

@@ -75,7 +75,15 @@ targets this local organization. The API also supports explicit
 
 Local authentication requires `AUTH_MODE=local`, `LOCAL_AUTH_ENABLED=true`, a
 32-character minimum signing secret and a development/test environment. Production
-startup rejects local mode. There is no public token-minting endpoint. Browser
+startup rejects local mode. The development-only `/access-token` page exchanges a
+separate `LOCAL_TOKEN_ACCESS_CODE` through `POST /api/v1/auth/access-token`.
+New setups generate it automatically; existing setups can run
+`npm run local:access-code`, then rebuild/restart the API. The code is never the
+JWT signing secret. It grants access to the seeded local viewer/reviewer/admin
+users, and must be kept private. Missing configuration, OIDC and production disable
+issuance. Failed exchanges are rate limited, responses are no-store, and current
+membership is checked before a token is returned. This is not a production login.
+Browser
 tokens stay in memory, are cleared on reload and are never put in localStorage or
 bundled into Vite output. Do not use `VITE_` variables for secrets.
 
@@ -101,19 +109,20 @@ and refuses to overwrite an existing file. Protect that local file with your OS
 account permissions. Do not paste rendered Compose configuration or token output
 into logs or issues; Compose interpolation includes local secrets.
 
-| Variables                                                                 | Purpose                                                                             |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                                            | Restricted application connection for API/worker and host development               |
-| `MIGRATION_DATABASE_URL`                                                  | Owner-only migration/seed connection; absent from API, worker and Python containers |
-| `DISPATCH_DATABASE_URL`                                                   | Worker-only role allowed to discover outbox IDs across tenants                      |
-| `APP_DB_PASSWORD`, `DISPATCH_DB_PASSWORD`, `POSTGRES_PASSWORD`            | Local role initialization and Compose internal URL construction                     |
-| `REDIS_URL`, `REDIS_PASSWORD`                                             | Authenticated durable transport with AOF and `noeviction`                           |
-| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Restricted backend storage adapter; bucket must have versioning enabled             |
-| `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`                                  | Storage initialization/console only; absent from API and worker                     |
-| `AUTH_MODE`, `LOCAL_AUTH_ENABLED`, `LOCAL_AUTH_SECRET`, `OIDC_*`          | Explicit local or OIDC access-token verification                                    |
-| `CORS_ORIGINS`                                                            | Comma-separated exact origins, no wildcard/path; bearer requests do not use cookies |
-| `PROCESSOR_URL`, `PROCESSOR_SERVICE_TOKEN`                                | Worker-to-private-processor connection                                              |
-| `READINESS_TIMEOUT_MS`, `WORKER_CONCURRENCY`, `LOG_LEVEL`                 | Validated bounds and operational verbosity                                          |
+| Variables                                                                 | Purpose                                                                                |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                            | Restricted application connection for API/worker and host development                  |
+| `MIGRATION_DATABASE_URL`                                                  | Owner-only migration/seed connection; absent from API, worker and Python containers    |
+| `DISPATCH_DATABASE_URL`                                                   | Worker-only role allowed to discover outbox IDs across tenants                         |
+| `APP_DB_PASSWORD`, `DISPATCH_DB_PASSWORD`, `POSTGRES_PASSWORD`            | Local role initialization and Compose internal URL construction                        |
+| `REDIS_URL`, `REDIS_PASSWORD`                                             | Authenticated durable transport with AOF and `noeviction`                              |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Restricted backend storage adapter; bucket must have versioning enabled                |
+| `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`                                  | Storage initialization/console only; absent from API and worker                        |
+| `AUTH_MODE`, `LOCAL_AUTH_ENABLED`, `LOCAL_AUTH_SECRET`, `OIDC_*`          | Explicit local or OIDC access-token verification                                       |
+| `LOCAL_TOKEN_ACCESS_CODE` (or `_FILE`)                                    | Separate 32–256 character local issuing credential; API only, never frontend or worker |
+| `CORS_ORIGINS`                                                            | Comma-separated exact origins, no wildcard/path; bearer requests do not use cookies    |
+| `PROCESSOR_URL`, `PROCESSOR_SERVICE_TOKEN`                                | Worker-to-private-processor connection                                                 |
+| `READINESS_TIMEOUT_MS`, `WORKER_CONCURRENCY`, `LOG_LEVEL`                 | Validated bounds and operational verbosity                                             |
 
 Compose explicitly passes only the variables each service needs; it does not
 inject the entire `.env`. API and worker never receive owner/root storage secrets.

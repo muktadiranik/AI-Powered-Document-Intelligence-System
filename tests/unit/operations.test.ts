@@ -30,6 +30,8 @@ describe('operational boundaries', () => {
           S3_SECRET_KEY: 'SENSITIVE',
           processorServiceToken: 'SENSITIVE',
           REDIS_PASSWORD: 'SENSITIVE',
+          LOCAL_TOKEN_ACCESS_CODE: 'SENSITIVE',
+          accessCode: 'SENSITIVE',
         },
         usage: { inputTokens: 10 },
         err: new Error('password=SENSITIVE'),

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { accessTokenRoutes } from './access-token.js';
 import { systemCheckRequestSchema, uuidSchema, operationsQuerySchema } from '@docintel/contracts';
 import type {
   AuthenticationService,
@@ -41,6 +42,7 @@ export function apiRoutes(services: {
   operations?: OperationsService;
 }) {
   const router = Router();
+  router.use(accessTokenRoutes(services.authentication));
   router.use(authenticate(services.authentication));
   router.use(publicContracts);
   if (services.retention) {

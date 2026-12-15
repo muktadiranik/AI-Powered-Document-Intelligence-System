@@ -28,7 +28,7 @@ export class ApiClient {
   }
   async response(path: string, options: RequestInit = {}) {
     const headers = new Headers(options.headers);
-    headers.set('Authorization', `Bearer ${this.token}`);
+    if (this.token) headers.set('Authorization', `Bearer ${this.token}`);
     if (this.organizationId) headers.set('X-Organization-Id', this.organizationId);
     if (options.body && typeof options.body === 'string')
       headers.set('Content-Type', 'application/json');
@@ -151,15 +151,17 @@ export function query(values: Record<string, string | number | undefined>) {
 export function message(error: unknown) {
   if (error instanceof ApiError) {
     const advice =
-      error.status === 401
-        ? ' Your session expired; reconnect.'
-        : error.status === 403
-          ? ' Your account does not have permission.'
-          : error.status === 404
-            ? ' This record is unavailable in the current organization.'
-            : error.code === 'LLM_DISABLED'
-              ? ' Invoice extraction is not configured in this environment.'
-              : '';
+      error.code === 'INVALID_ACCESS_CODE' || error.code === 'LOCAL_TOKEN_UNAVAILABLE'
+        ? ''
+        : error.status === 401
+          ? ' Your session expired; reconnect.'
+          : error.status === 403
+            ? ' Your account does not have permission.'
+            : error.status === 404
+              ? ' This record is unavailable in the current organization.'
+              : error.code === 'LLM_DISABLED'
+                ? ' Invoice extraction is not configured in this environment.'
+                : '';
     return `${error.message}${advice}${error.requestId ? ` Reference: ${error.requestId}` : ''}`;
   }
   return error instanceof Error ? error.message : 'The request could not be completed.';

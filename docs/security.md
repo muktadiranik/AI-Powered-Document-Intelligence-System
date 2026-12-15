@@ -19,7 +19,7 @@ none substitutes for deployment isolation or a security assessment.
 
 ## Browser authentication review
 
-Only `Authorization: Bearer …` authenticates a request. Cookies, query tokens and
+Only `Authorization: Bearer …` authenticates protected business requests. Cookies, query tokens and
 request-body role/organization assertions cannot authenticate it. No login/session
 cookie is set. Consequently there is no ambient authenticated cookie for CSRF;
 cross-origin requests still require a token and allowed origin. This is not a claim
@@ -30,7 +30,17 @@ flow with HttpOnly/Secure/SameSite cookies, CSRF tokens/origin checks, session
 rotation/revocation and refresh-token protection. Do not simply enable CORS
 credentials on the current implementation. TLS is mandatory outside local use.
 
-The current UI consumes an externally obtained access token, clears server-state
+The development-only `/access-token` page can also exchange a separate local
+access code for a short-lived seeded-user token. `POST /api/v1/auth/access-token`
+checks that code with constant-time digest comparison and validates current
+database membership. It is disabled without the code or outside explicit local
+development/test mode, has a separate failed-attempt rate limit, and returns
+no-store responses. This deliberate local credential exchange does not accept
+arbitrary subjects or organizations. The code grants all seeded roles including
+admin, must differ from the signing secret, and must not be published. CORS and
+request limits also apply; this is not a production password/SSO flow.
+
+The UI otherwise consumes an externally obtained access token, clears server-state
 cache at session changes and stores neither tokens nor responses in browser
 persistent storage. Logout clears local state; an already copied JWT remains usable
 until expiry or membership revocation. A loaded/downloaded document cannot be

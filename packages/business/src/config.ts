@@ -13,6 +13,7 @@ const schema = z.object({
   AUTH_MODE: z.enum(['local', 'oidc']),
   LOCAL_AUTH_ENABLED: z.enum(['true', 'false']).default('false'),
   LOCAL_AUTH_SECRET: z.string().default(''),
+  LOCAL_TOKEN_ACCESS_CODE: z.string().max(256).default(''),
   OIDC_ISSUER: z.string().default(''),
   OIDC_AUDIENCE: z.string().min(1).default('docintel-api'),
   OIDC_JWKS_URL: z.string().default(''),
@@ -130,6 +131,7 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env): Config
     'REDIS_URL',
     'S3_SECRET_KEY',
     'LOCAL_AUTH_SECRET',
+    'LOCAL_TOKEN_ACCESS_CODE',
     'PROCESSOR_SERVICE_TOKEN',
     'LLM_API_KEY',
     'EMBEDDING_API_KEY',
@@ -153,6 +155,14 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env): Config
     );
   }
   const config = result.data;
+  if (
+    config.LOCAL_TOKEN_ACCESS_CODE &&
+    (config.LOCAL_TOKEN_ACCESS_CODE.length < 32 ||
+      config.LOCAL_TOKEN_ACCESS_CODE === config.LOCAL_AUTH_SECRET)
+  )
+    throw new Error(
+      'LOCAL_TOKEN_ACCESS_CODE must be at least 32 characters and separate from the signing secret',
+    );
   if (config.OPS_SCRAPE_TOKEN && config.OPS_SCRAPE_TOKEN.length < 32)
     throw new Error('OPS_SCRAPE_TOKEN must contain at least 32 characters');
   if (config.EMBEDDING_PROVIDER === 'fake' && config.NODE_ENV === 'production')

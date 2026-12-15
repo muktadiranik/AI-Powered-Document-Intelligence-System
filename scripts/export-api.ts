@@ -8,6 +8,9 @@ import {
   reviewRequestSchema,
   apiErrorSchema,
   backgroundTaskSchema,
+  localAccessTokenRequestSchema,
+  localAccessTokenResponseSchema,
+  localAccessTokenConfigurationSchema,
 } from '@docintel/contracts';
 await mkdir('packages/contracts/api/v1', { recursive: true });
 const save = async (path: string, value: unknown) =>
@@ -22,6 +25,9 @@ for (const [name, schema] of Object.entries({
   reviewRequest: reviewRequestSchema,
   error: apiErrorSchema,
   backgroundTask: backgroundTaskSchema,
+  localAccessTokenRequest: localAccessTokenRequestSchema,
+  localAccessTokenResponse: localAccessTokenResponseSchema,
+  localAccessTokenConfiguration: localAccessTokenConfigurationSchema,
 }))
   await save(
     `packages/contracts/api/v1/${name}.schema.json`,

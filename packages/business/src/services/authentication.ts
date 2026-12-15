@@ -1,10 +1,12 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { uuidSchema } from '@docintel/contracts';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { uuidSchema, localAccessTokenRequestSchema, roleSchema } from '@docintel/contracts';
 import type { Identity } from '@docintel/contracts';
 import type { Config } from '../config.js';
 import { inOrganization } from '../adapters/database.js';
 import type { PrismaClient } from '../adapters/database.js';
 import { AppError } from '../errors.js';
+import { signLocalAccessToken } from '../auth/local-token.js';
 
 export class AuthenticationService {
   private readonly key;
@@ -16,6 +18,30 @@ export class AuthenticationService {
       config.AUTH_MODE === 'local'
         ? new TextEncoder().encode(config.LOCAL_AUTH_SECRET)
         : createRemoteJWKSet(new URL(config.OIDC_JWKS_URL), { timeoutDuration: 3000 });
+  }
+  localTokenConfiguration() {
+    const enabled =
+      this.config.AUTH_MODE === 'local' &&
+      this.config.NODE_ENV !== 'production' &&
+      this.config.LOCAL_AUTH_ENABLED === 'true' &&
+      this.config.LOCAL_TOKEN_ACCESS_CODE.length >= 32;
+    return {
+      enabled,
+      roles: enabled ? roleSchema.options : [],
+      expiresIn: this.config.AUTH_MAX_TOKEN_SECONDS,
+    };
+  }
+  async issueLocalAccessToken(input: unknown) {
+    if (!this.localTokenConfiguration().enabled)
+      throw new AppError(404, 'LOCAL_TOKEN_UNAVAILABLE', 'Local token generation is unavailable');
+    const { accessCode, role } = localAccessTokenRequestSchema.parse(input);
+    const digest = (value: string) => createHash('sha256').update(value).digest();
+    if (!timingSafeEqual(digest(accessCode), digest(this.config.LOCAL_TOKEN_ACCESS_CODE)))
+      throw new AppError(401, 'INVALID_ACCESS_CODE', 'Invalid local access code');
+    const token = await signLocalAccessToken(this.config, role);
+    // Current database membership remains authoritative, including revocation.
+    const identity = await this.authenticate(`Bearer ${token.accessToken}`, undefined);
+    return { ...token, identity };
   }
   async authenticate(
     authorization: string | undefined,

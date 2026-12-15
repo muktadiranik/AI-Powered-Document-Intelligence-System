@@ -40,6 +40,7 @@ export interface HttpOperation {
   key?: boolean;
   binary?: boolean;
   roles?: string[];
+  public?: boolean;
 }
 const read = (
   path: string,
@@ -65,6 +66,22 @@ const write = (
   roles: ['reviewer', 'admin'],
 });
 export const operations: HttpOperation[] = [
+  {
+    ...read(
+      '/auth/access-token',
+      'Local access-token availability and roles',
+      c.localAccessTokenConfigurationSchema,
+    ),
+    public: true,
+  },
+  {
+    method: 'post',
+    path: '/auth/access-token',
+    summary: 'Issue a short-lived local token using a separate access code (development/test only)',
+    body: c.localAccessTokenRequestSchema,
+    response: c.localAccessTokenResponseSchema,
+    public: true,
+  },
   {
     ...read(
       '/admin/operations',
@@ -474,7 +491,7 @@ export function openApi() {
     paths[path] ??= {};
     paths[path]![o.method] = {
       summary: o.summary,
-      security: [{ bearerAuth: [] }],
+      security: o.public ? [] : [{ bearerAuth: [] }],
       parameters,
       ...(o.body
         ? {

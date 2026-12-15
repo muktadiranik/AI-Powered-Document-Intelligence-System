@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "accessCode": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "role": { "default": "reviewer", "type": "string", "enum": ["viewer", "reviewer", "admin"] }
+  },
+  "required": ["accessCode"],
+  "additionalProperties": false
+}

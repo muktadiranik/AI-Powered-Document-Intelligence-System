@@ -63,17 +63,71 @@ regenerating `.env`.
 
 ### Sign in and process documents
 
-Open another PowerShell terminal and generate a local access token:
+#### Generate an access token in the browser
+
+1. Start the application using the commands above. If your existing `.env` predates
+   the access-token page, run the following once from the repository root:
+
+   ```powershell
+   npm run local:access-code
+   npm run local:up
+   ```
+
+   New setups generate the code automatically. The setup command preserves
+   existing credentials and does not print the code.
+
+2. Open your private local `.env` in an editor and copy only the value after
+   `LOCAL_TOKEN_ACCESS_CODE=`. Never use `LOCAL_AUTH_SECRET`, which signs JWTs.
+3. Open [Get an access token](http://localhost:15173/access-token). You can also
+   reach this page through **Get a local access token** on the connection screen.
+4. Paste the code into **Local access code**, choose a **Local user role**, and
+   click **Generate token and connect**.
+5. The frontend exchanges the code with the backend, receives a short-lived token,
+   and opens **Documents** automatically. You do not need to copy or paste the
+   generated JWT yourself.
+
+| Local role | Use                                                                                       |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `viewer`   | Read documents/results and search.                                                        |
+| `reviewer` | Upload, review, correct, reprocess and reconcile documents. Recommended for ordinary use. |
+| `admin`    | Reviewer capabilities plus administrative operations.                                     |
+
+The access code can sign in to all three seeded roles, including `admin`; keep it
+private. Tokens expire after 15 minutes by default and stay only in page memory.
+Reloading or disconnecting clears the session; return to `/access-token` to sign
+in again. The access-code field is also cleared when the session changes.
+
+The frontend and backend routes are:
+
+| Route                                    | Purpose                                                                                                                                                        |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend `/access-token`                 | Enter the local access code, choose a role and connect.                                                                                                        |
+| Backend `GET /api/v1/auth/access-token`  | Read availability, supported roles and token lifetime; never returns the code.                                                                                 |
+| Backend `POST /api/v1/auth/access-token` | Exchange JSON `{ "accessCode": "<your local code>", "role": "reviewer" }` for `accessToken`, `tokenType`, `expiresIn`, `expiresAt` and the current `identity`. |
+
+The backend verifies the code and current database membership before returning a
+token. Issuance requires `AUTH_MODE=local`, `LOCAL_AUTH_ENABLED=true`, a separate
+`LOCAL_TOKEN_ACCESS_CODE`, and development/test mode. Production and OIDC disable
+this flow. If the page reports unavailable generation, configure the local code
+and restart/rebuild as above. For an invalid code, recopy its value from `.env`;
+after ten failed attempts in one minute, wait for the rate limit to reset.
+
+#### Connect with an existing token instead
+
+Alternatively, open another PowerShell terminal and generate a token through the
+existing operator CLI:
 
 ```powershell
 cd "D:\Data\Python\AI-Powered Document Intelligence System"
 npm run --silent local:token -- reviewer
 ```
 
-Open [the frontend](http://localhost:15173), paste the token into **Access token**,
+Open [the frontend](http://localhost:15173), paste the CLI token into **Access token**,
 and click **Connect**. Tokens are short-lived (15 minutes by default) and the UI
 clears them on reload. Generate another token and reconnect when needed. Replace
 `reviewer` with `viewer` for read-only access or `admin` for administrative actions.
+
+#### Verify the connection and upload documents
 
 1. Open **Activity & history**, then **Run infrastructure check**. A successful job
    verifies database-to-queue dispatch, the worker, S3 and the private Python API.

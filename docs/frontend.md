@@ -4,7 +4,7 @@ The React application in `apps/web` uses the real `/api/v1` Express API. There i
 
 ## Start and authenticate
 
-From the repository root, follow the [local setup](../README.md#start-locally), then open [localhost:15173](http://localhost:15173). Generate a short-lived token with `npm run --silent local:token -- reviewer`, paste it into **Access token**, and connect. `viewer` is read-only; `reviewer` and `admin` may upload, correct, review, reprocess and reconcile. The API independently enforces membership and roles. An optional organization UUID selects an organization in which the actor has membership.
+From the repository root, follow the [local setup](../README.md#start-locally), then open [localhost:15173/access-token](http://localhost:15173/access-token). Enter the separate `LOCAL_TOKEN_ACCESS_CODE` from your private `.env`, select a seeded local role and choose **Generate token and connect**. Existing setups can configure the code with `npm run local:access-code` and rebuild/restart the API. The page fetches availability and exchanges the code through `/api/v1/auth/access-token`; unavailable environments show setup guidance instead of a credential form. Production/OIDC cannot issue local tokens. The signing secret is never entered in the browser. The operator CLI and existing-token connection form remain supported. `viewer` is read-only; `reviewer` and `admin` may upload, correct, review, reprocess and reconcile. The API independently enforces current membership and roles. An optional organization UUID on the existing-token form selects an organization in which the actor has membership.
 
 For host development with Compose infrastructure and API running:
 

@@ -1,0 +1,1310 @@
+{
+  "schemaVersion": "1.0",
+  "measuredAt": "2026-12-14T08:45:55.208Z",
+  "sourceReport": "D:\\Data\\Python\\AI-Powered Document Intelligence System\\test-results\\performance\\final-capacity-guard-smoke\\report.json",
+  "cases": [
+    {
+      "name": "batch-uploads-2",
+      "jobs": [
+        {
+          "jobId": "90e15354-ffdf-45bb-8dfb-e5d834432664",
+          "configuration": {
+            "pipelineVersion": "adapters-v1",
+            "runVersion": 1,
+            "sourceHash": "a0e71c824d263cfc998647e610625871695c5022e0718bc72a5bb005c1c2d3eb",
+            "sourceBytes": "623",
+            "options": {
+              "maxRows": 500000,
+              "maxCells": 5000000,
+              "maxPages": 1000,
+              "maxPixels": 40000000,
+              "maxSheets": 100,
+              "durationMs": 30000,
+              "maxColumns": 512,
+              "memoryBytes": 536870912,
+              "rowsPerUnit": 500,
+              "maxCellChars": 32768,
+              "maxFileBytes": 536870912,
+              "maxZipEntries": 10000,
+              "maxArtifactBytes": 2097152,
+              "maxCompressionRatio": 200,
+              "maxDecompressedBytes": 536870912
+            },
+            "representativeUnitOptions": {
+              "kind": "pdf_page",
+              "adapter": {
+                "dpi": 200,
+                "psm": 6,
+                "deskew": true,
+                "locale": "neutral",
+                "ocrMode": "auto",
+                "encoding": "auto",
+                "language": "eng",
+                "dateOrder": "iso",
+                "delimiter": "auto",
+                "preprocess": "grayscale",
+                "orientation": true,
+                "maxSkewDegrees": 5,
+                "minWordConfidence": 40,
+                "ocrTimeoutSeconds": 20,
+                "orientationConfidence": 3
+              },
+              "ordinal": 1,
+              "rowCount": 1,
+              "startRow": 1
+            }
+          },
+          "successfulAttemptsWithTimings": 2,
+          "failedOrLegacyAttemptsWithoutTimings": 0,
+          "stages": {
+            "probe": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 247.92058201273903,
+                "p95Ms": 247.92058201273903,
+                "maxMs": 247.92058201273903,
+                "cumulativeWorkMs": 247.92058201273903
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 1776.7169799772091,
+                "p95Ms": 1776.7169799772091,
+                "maxMs": 1776.7169799772091,
+                "cumulativeWorkMs": 1776.7169799772091
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 80.33167995745316,
+                "p95Ms": 80.33167995745316,
+                "maxMs": 80.33167995745316,
+                "cumulativeWorkMs": 80.33167995745316
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 2105.834371992387,
+                "p95Ms": 2105.834371992387,
+                "maxMs": 2105.834371992387,
+                "cumulativeWorkMs": 2105.834371992387
+              }
+            },
+            "process": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 50.61635602032766,
+                "p95Ms": 50.61635602032766,
+                "maxMs": 50.61635602032766,
+                "cumulativeWorkMs": 50.61635602032766
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 2927.070548001211,
+                "p95Ms": 2927.070548001211,
+                "maxMs": 2927.070548001211,
+                "cumulativeWorkMs": 2927.070548001211
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 21.374237956479192,
+                "p95Ms": 21.374237956479192,
+                "maxMs": 21.374237956479192,
+                "cumulativeWorkMs": 21.374237956479192
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 3000.113586022053,
+                "p95Ms": 3000.113586022053,
+                "maxMs": 3000.113586022053,
+                "cumulativeWorkMs": 3000.113586022053
+              }
+            }
+          },
+          "peakOverlappingPersistedAttempts": 1,
+          "artifactBytes": "2865",
+          "artifactSamplingPolicy": "all successful units (<=32)",
+          "artifactSamples": [
+            {
+              "artifactId": "4a24993a-0d64-4622-8468-6084d5c250a4",
+              "unitId": "07265b4f-275f-48aa-a228-bf10a8878d27",
+              "kind": "pdf_page",
+              "page": 1,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 41,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9024390243902439
+              },
+              "warnings": []
+            }
+          ]
+        },
+        {
+          "jobId": "a3208d15-b44d-409c-90e0-c20b36f68f24",
+          "configuration": {
+            "pipelineVersion": "adapters-v1",
+            "runVersion": 1,
+            "sourceHash": "b5a2bb883294be0b54c3f9fa229fa5342ad119f3f38b87bf9de3149b418bd943",
+            "sourceBytes": "10414",
+            "options": {
+              "maxRows": 500000,
+              "maxCells": 5000000,
+              "maxPages": 1000,
+              "maxPixels": 40000000,
+              "maxSheets": 100,
+              "durationMs": 30000,
+              "maxColumns": 512,
+              "memoryBytes": 536870912,
+              "rowsPerUnit": 500,
+              "maxCellChars": 32768,
+              "maxFileBytes": 536870912,
+              "maxZipEntries": 10000,
+              "maxArtifactBytes": 2097152,
+              "maxCompressionRatio": 200,
+              "maxDecompressedBytes": 536870912
+            },
+            "representativeUnitOptions": {
+              "kind": "image_frame",
+              "adapter": {
+                "dpi": 200,
+                "psm": 6,
+                "deskew": true,
+                "locale": "neutral",
+                "ocrMode": "auto",
+                "encoding": "auto",
+                "language": "eng",
+                "dateOrder": "iso",
+                "delimiter": "auto",
+                "preprocess": "grayscale",
+                "orientation": true,
+                "maxSkewDegrees": 5,
+                "minWordConfidence": 40,
+                "ocrTimeoutSeconds": 20,
+                "orientationConfidence": 3
+              },
+              "ordinal": 1,
+              "rowCount": 1,
+              "startRow": 1
+            }
+          },
+          "successfulAttemptsWithTimings": 2,
+          "failedOrLegacyAttemptsWithoutTimings": 0,
+          "stages": {
+            "probe": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 60.09253702359274,
+                "p95Ms": 60.09253702359274,
+                "maxMs": 60.09253702359274,
+                "cumulativeWorkMs": 60.09253702359274
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 1775.6301169865765,
+                "p95Ms": 1775.6301169865765,
+                "maxMs": 1775.6301169865765,
+                "cumulativeWorkMs": 1775.6301169865765
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 68.33047600230202,
+                "p95Ms": 68.33047600230202,
+                "maxMs": 68.33047600230202,
+                "cumulativeWorkMs": 68.33047600230202
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 1904.6918249805458,
+                "p95Ms": 1904.6918249805458,
+                "maxMs": 1904.6918249805458,
+                "cumulativeWorkMs": 1904.6918249805458
+              }
+            },
+            "process": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 36.07195697259158,
+                "p95Ms": 36.07195697259158,
+                "maxMs": 36.07195697259158,
+                "cumulativeWorkMs": 36.07195697259158
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 3195.726467994973,
+                "p95Ms": 3195.726467994973,
+                "maxMs": 3195.726467994973,
+                "cumulativeWorkMs": 3195.726467994973
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 14.47788899531588,
+                "p95Ms": 14.47788899531588,
+                "maxMs": 14.47788899531588,
+                "cumulativeWorkMs": 14.47788899531588
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 3247.3692650091834,
+                "p95Ms": 3247.3692650091834,
+                "maxMs": 3247.3692650091834,
+                "cumulativeWorkMs": 3247.3692650091834
+              }
+            }
+          },
+          "peakOverlappingPersistedAttempts": 1,
+          "artifactBytes": "3279",
+          "artifactSamplingPolicy": "all successful units (<=32)",
+          "artifactSamples": [
+            {
+              "artifactId": "0c7eda94-9d1b-4433-885b-dcf882012d86",
+              "unitId": "0a8d5a29-7169-43ef-b4d8-8a839243d382",
+              "kind": "image_frame",
+              "page": null,
+              "digitalWords": 0,
+              "ocrWords": 6,
+              "engines": [
+                {
+                  "name": "pillow",
+                  "version": "13.0.0",
+                  "configuration": {}
+                },
+                {
+                  "name": "tesseract",
+                  "version": "tesseract 5.3.0",
+                  "configuration": {
+                    "ocrMode": "auto",
+                    "language": "eng",
+                    "dpi": 200,
+                    "psm": 6,
+                    "orientation": true,
+                    "orientationConfidence": 3,
+                    "deskew": true,
+                    "maxSkewDegrees": 5,
+                    "preprocess": "grayscale",
+                    "minWordConfidence": 40,
+                    "ocrTimeoutSeconds": 20,
+                    "encoding": "auto",
+                    "delimiter": "auto",
+                    "locale": "neutral",
+                    "dateOrder": "iso",
+                    "oem": 1,
+                    "outputFormat": "tsv",
+                    "orientationPsm": 0
+                  }
+                }
+              ],
+              "quality": {
+                "inkFraction": 0.019643147786458332,
+                "contrastStdDev": 24.17252984371784,
+                "edgeVariance": 247.17884826660156,
+                "blank": false,
+                "orientationConfidence": 1.27,
+                "acceptedWords": 6,
+                "rejectedLowConfidenceWords": 0,
+                "meanWordConfidence": 94.53023916666666
+              },
+              "warnings": ["ORIENTATION_UNCERTAIN: original orientation retained"]
+            }
+          ]
+        },
+        {
+          "jobId": "0b08fa23-91c5-4004-aea2-3f89d455246f",
+          "configuration": {
+            "pipelineVersion": "adapters-v1",
+            "runVersion": 1,
+            "sourceHash": "2b22363bd9722e2760ad33b94b87963bb079b3e6f99470e169f2a0c8fa6836bc",
+            "sourceBytes": "7584",
+            "options": {
+              "maxRows": 500000,
+              "maxCells": 5000000,
+              "maxPages": 1000,
+              "maxPixels": 40000000,
+              "maxSheets": 100,
+              "durationMs": 30000,
+              "maxColumns": 512,
+              "memoryBytes": 536870912,
+              "rowsPerUnit": 500,
+              "maxCellChars": 32768,
+              "maxFileBytes": 536870912,
+              "maxZipEntries": 10000,
+              "maxArtifactBytes": 2097152,
+              "maxCompressionRatio": 200,
+              "maxDecompressedBytes": 536870912
+            },
+            "representativeUnitOptions": {
+              "kind": "image_frame",
+              "adapter": {
+                "dpi": 200,
+                "psm": 6,
+                "deskew": true,
+                "locale": "neutral",
+                "ocrMode": "auto",
+                "encoding": "auto",
+                "language": "eng",
+                "dateOrder": "iso",
+                "delimiter": "auto",
+                "preprocess": "grayscale",
+                "orientation": true,
+                "maxSkewDegrees": 5,
+                "minWordConfidence": 40,
+                "ocrTimeoutSeconds": 20,
+                "orientationConfidence": 3
+              },
+              "ordinal": 1,
+              "rowCount": 1,
+              "startRow": 1
+            }
+          },
+          "successfulAttemptsWithTimings": 2,
+          "failedOrLegacyAttemptsWithoutTimings": 0,
+          "stages": {
+            "probe": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 137.7481140079908,
+                "p95Ms": 137.7481140079908,
+                "maxMs": 137.7481140079908,
+                "cumulativeWorkMs": 137.7481140079908
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 1682.2130680084229,
+                "p95Ms": 1682.2130680084229,
+                "maxMs": 1682.2130680084229,
+                "cumulativeWorkMs": 1682.2130680084229
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 45.834791962988675,
+                "p95Ms": 45.834791962988675,
+                "maxMs": 45.834791962988675,
+                "cumulativeWorkMs": 45.834791962988675
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 1867.740068002604,
+                "p95Ms": 1867.740068002604,
+                "maxMs": 1867.740068002604,
+                "cumulativeWorkMs": 1867.740068002604
+              }
+            },
+            "process": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 42.465836042538285,
+                "p95Ms": 42.465836042538285,
+                "maxMs": 42.465836042538285,
+                "cumulativeWorkMs": 42.465836042538285
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 4218.312484968919,
+                "p95Ms": 4218.312484968919,
+                "maxMs": 4218.312484968919,
+                "cumulativeWorkMs": 4218.312484968919
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 45.682487019803375,
+                "p95Ms": 45.682487019803375,
+                "maxMs": 45.682487019803375,
+                "cumulativeWorkMs": 45.682487019803375
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 4307.743787998334,
+                "p95Ms": 4307.743787998334,
+                "maxMs": 4307.743787998334,
+                "cumulativeWorkMs": 4307.743787998334
+              }
+            }
+          },
+          "peakOverlappingPersistedAttempts": 1,
+          "artifactBytes": "3278",
+          "artifactSamplingPolicy": "all successful units (<=32)",
+          "artifactSamples": [
+            {
+              "artifactId": "63efd868-e4b3-4d69-95f6-86add53a6f35",
+              "unitId": "cdffdf21-b529-4d3e-9d6c-16b47d9d10f8",
+              "kind": "image_frame",
+              "page": null,
+              "digitalWords": 0,
+              "ocrWords": 6,
+              "engines": [
+                {
+                  "name": "pillow",
+                  "version": "13.0.0",
+                  "configuration": {}
+                },
+                {
+                  "name": "tesseract",
+                  "version": "tesseract 5.3.0",
+                  "configuration": {
+                    "ocrMode": "auto",
+                    "language": "eng",
+                    "dpi": 200,
+                    "psm": 6,
+                    "orientation": true,
+                    "orientationConfidence": 3,
+                    "deskew": true,
+                    "maxSkewDegrees": 5,
+                    "preprocess": "grayscale",
+                    "minWordConfidence": 40,
+                    "ocrTimeoutSeconds": 20,
+                    "encoding": "auto",
+                    "delimiter": "auto",
+                    "locale": "neutral",
+                    "dateOrder": "iso",
+                    "oem": 1,
+                    "outputFormat": "tsv",
+                    "orientationPsm": 0
+                  }
+                }
+              ],
+              "quality": {
+                "inkFraction": 0.019460042317708332,
+                "contrastStdDev": 24.275150632732476,
+                "edgeVariance": 254.7414093017578,
+                "blank": false,
+                "orientationConfidence": 1.29,
+                "acceptedWords": 6,
+                "rejectedLowConfidenceWords": 0,
+                "meanWordConfidence": 94.27367166666666
+              },
+              "warnings": ["ORIENTATION_UNCERTAIN: original orientation retained"]
+            }
+          ]
+        },
+        {
+          "jobId": "4c923893-579f-4e91-b414-62ca4800d360",
+          "configuration": {
+            "pipelineVersion": "adapters-v1",
+            "runVersion": 1,
+            "sourceHash": "4d69eb0395c92c7b22afd1cc8303183fefa48247cab6559d662701d7998531da",
+            "sourceBytes": "13632",
+            "options": {
+              "maxRows": 500000,
+              "maxCells": 5000000,
+              "maxPages": 1000,
+              "maxPixels": 40000000,
+              "maxSheets": 100,
+              "durationMs": 30000,
+              "maxColumns": 512,
+              "memoryBytes": 536870912,
+              "rowsPerUnit": 500,
+              "maxCellChars": 32768,
+              "maxFileBytes": 536870912,
+              "maxZipEntries": 10000,
+              "maxArtifactBytes": 2097152,
+              "maxCompressionRatio": 200,
+              "maxDecompressedBytes": 536870912
+            },
+            "representativeUnitOptions": {
+              "kind": "image_frame",
+              "adapter": {
+                "dpi": 200,
+                "psm": 6,
+                "deskew": true,
+                "locale": "neutral",
+                "ocrMode": "auto",
+                "encoding": "auto",
+                "language": "eng",
+                "dateOrder": "iso",
+                "delimiter": "auto",
+                "preprocess": "grayscale",
+                "orientation": true,
+                "maxSkewDegrees": 5,
+                "minWordConfidence": 40,
+                "ocrTimeoutSeconds": 20,
+                "orientationConfidence": 3
+              },
+              "ordinal": 1,
+              "rowCount": 1,
+              "startRow": 1
+            }
+          },
+          "successfulAttemptsWithTimings": 3,
+          "failedOrLegacyAttemptsWithoutTimings": 0,
+          "stages": {
+            "probe": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 94.88596901064739,
+                "p95Ms": 94.88596901064739,
+                "maxMs": 94.88596901064739,
+                "cumulativeWorkMs": 94.88596901064739
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 1919.2159089725465,
+                "p95Ms": 1919.2159089725465,
+                "maxMs": 1919.2159089725465,
+                "cumulativeWorkMs": 1919.2159089725465
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 14.163430023472756,
+                "p95Ms": 14.163430023472756,
+                "maxMs": 14.163430023472756,
+                "cumulativeWorkMs": 14.163430023472756
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 2029.2767600039952,
+                "p95Ms": 2029.2767600039952,
+                "maxMs": 2029.2767600039952,
+                "cumulativeWorkMs": 2029.2767600039952
+              }
+            },
+            "process": {
+              "sourceMs": {
+                "count": 2,
+                "p50Ms": 46.877342043444514,
+                "p95Ms": 51.327400957234204,
+                "maxMs": 51.327400957234204,
+                "cumulativeWorkMs": 98.20474300067872
+              },
+              "sandboxMs": {
+                "count": 2,
+                "p50Ms": 3550.231297966093,
+                "p95Ms": 4272.631617961451,
+                "maxMs": 4272.631617961451,
+                "cumulativeWorkMs": 7822.862915927544
+              },
+              "artifactUploadMs": {
+                "count": 2,
+                "p50Ms": 14.91025002906099,
+                "p95Ms": 70.25872997473925,
+                "maxMs": 70.25872997473925,
+                "cumulativeWorkMs": 85.16898000380024
+              },
+              "totalMs": {
+                "count": 2,
+                "p50Ms": 3617.7357309497893,
+                "p95Ms": 4391.349814017303,
+                "maxMs": 4391.349814017303,
+                "cumulativeWorkMs": 8009.085544967093
+              }
+            }
+          },
+          "peakOverlappingPersistedAttempts": 2,
+          "artifactBytes": "6523",
+          "artifactSamplingPolicy": "all successful units (<=32)",
+          "artifactSamples": [
+            {
+              "artifactId": "a7a36623-5485-4bc8-b5fe-3728ce50b9ef",
+              "unitId": "ea40cb4b-67e8-4d19-8f83-31f85bdbc30d",
+              "kind": "image_frame",
+              "page": null,
+              "digitalWords": 0,
+              "ocrWords": 6,
+              "engines": [
+                {
+                  "name": "pillow",
+                  "version": "13.0.0",
+                  "configuration": {}
+                },
+                {
+                  "name": "tesseract",
+                  "version": "tesseract 5.3.0",
+                  "configuration": {
+                    "ocrMode": "auto",
+                    "language": "eng",
+                    "dpi": 200,
+                    "psm": 6,
+                    "orientation": true,
+                    "orientationConfidence": 3,
+                    "deskew": true,
+                    "maxSkewDegrees": 5,
+                    "preprocess": "grayscale",
+                    "minWordConfidence": 40,
+                    "ocrTimeoutSeconds": 20,
+                    "encoding": "auto",
+                    "delimiter": "auto",
+                    "locale": "neutral",
+                    "dateOrder": "iso",
+                    "oem": 1,
+                    "outputFormat": "tsv",
+                    "orientationPsm": 0
+                  }
+                }
+              ],
+              "quality": {
+                "inkFraction": 0.019460042317708332,
+                "contrastStdDev": 24.275150632732476,
+                "edgeVariance": 254.7414093017578,
+                "blank": false,
+                "orientationConfidence": 1.29,
+                "acceptedWords": 6,
+                "rejectedLowConfidenceWords": 0,
+                "meanWordConfidence": 94.27367166666666
+              },
+              "warnings": ["ORIENTATION_UNCERTAIN: original orientation retained"]
+            },
+            {
+              "artifactId": "2b7aa82f-1765-4e34-a6a7-856a0bc33255",
+              "unitId": "0b28e30b-1008-4908-8460-84d5f18e9e06",
+              "kind": "image_frame",
+              "page": null,
+              "digitalWords": 0,
+              "ocrWords": 6,
+              "engines": [
+                {
+                  "name": "pillow",
+                  "version": "13.0.0",
+                  "configuration": {}
+                },
+                {
+                  "name": "tesseract",
+                  "version": "tesseract 5.3.0",
+                  "configuration": {
+                    "ocrMode": "auto",
+                    "language": "eng",
+                    "dpi": 200,
+                    "psm": 6,
+                    "orientation": true,
+                    "orientationConfidence": 3,
+                    "deskew": true,
+                    "maxSkewDegrees": 5,
+                    "preprocess": "grayscale",
+                    "minWordConfidence": 40,
+                    "ocrTimeoutSeconds": 20,
+                    "encoding": "auto",
+                    "delimiter": "auto",
+                    "locale": "neutral",
+                    "dateOrder": "iso",
+                    "oem": 1,
+                    "outputFormat": "tsv",
+                    "orientationPsm": 0
+                  }
+                }
+              ],
+              "quality": {
+                "inkFraction": 0.019460042317708332,
+                "contrastStdDev": 24.275150632732476,
+                "edgeVariance": 254.7414093017578,
+                "blank": false,
+                "orientationConfidence": 1.29,
+                "acceptedWords": 6,
+                "rejectedLowConfidenceWords": 0,
+                "meanWordConfidence": 94.27367166666666
+              },
+              "warnings": ["ORIENTATION_UNCERTAIN: original orientation retained"]
+            }
+          ]
+        },
+        {
+          "jobId": "e1eaca1d-2bc6-4208-979d-45895820b09f",
+          "configuration": {
+            "pipelineVersion": "adapters-v1",
+            "runVersion": 1,
+            "sourceHash": "c1a7811e08b254e30f55997a1209b1179c672fc444739dd13eb23c58bbdbeb12",
+            "sourceBytes": "5430",
+            "options": {
+              "maxRows": 500000,
+              "maxCells": 5000000,
+              "maxPages": 1000,
+              "maxPixels": 40000000,
+              "maxSheets": 100,
+              "durationMs": 30000,
+              "maxColumns": 512,
+              "memoryBytes": 536870912,
+              "rowsPerUnit": 500,
+              "maxCellChars": 32768,
+              "maxFileBytes": 536870912,
+              "maxZipEntries": 10000,
+              "maxArtifactBytes": 2097152,
+              "maxCompressionRatio": 200,
+              "maxDecompressedBytes": 536870912
+            },
+            "representativeUnitOptions": {
+              "kind": "sheet_chunk",
+              "adapter": {
+                "dpi": 200,
+                "psm": 6,
+                "deskew": true,
+                "locale": "neutral",
+                "ocrMode": "auto",
+                "encoding": "auto",
+                "language": "eng",
+                "dateOrder": "iso",
+                "delimiter": "auto",
+                "preprocess": "grayscale",
+                "orientation": true,
+                "maxSkewDegrees": 5,
+                "minWordConfidence": 40,
+                "ocrTimeoutSeconds": 20,
+                "orientationConfidence": 3
+              },
+              "ordinal": 1,
+              "rowCount": 2,
+              "startRow": 1
+            }
+          },
+          "successfulAttemptsWithTimings": 3,
+          "failedOrLegacyAttemptsWithoutTimings": 0,
+          "stages": {
+            "probe": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 60.76923798536882,
+                "p95Ms": 60.76923798536882,
+                "maxMs": 60.76923798536882,
+                "cumulativeWorkMs": 60.76923798536882
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 3301.369082008023,
+                "p95Ms": 3301.369082008023,
+                "maxMs": 3301.369082008023,
+                "cumulativeWorkMs": 3301.369082008023
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 10.876094980631024,
+                "p95Ms": 10.876094980631024,
+                "maxMs": 10.876094980631024,
+                "cumulativeWorkMs": 10.876094980631024
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 3374.4431160157546,
+                "p95Ms": 3374.4431160157546,
+                "maxMs": 3374.4431160157546,
+                "cumulativeWorkMs": 3374.4431160157546
+              }
+            },
+            "process": {
+              "sourceMs": {
+                "count": 2,
+                "p50Ms": 43.09021297376603,
+                "p95Ms": 83.65306101040915,
+                "maxMs": 83.65306101040915,
+                "cumulativeWorkMs": 126.74327398417518
+              },
+              "sandboxMs": {
+                "count": 2,
+                "p50Ms": 2062.198403989896,
+                "p95Ms": 2121.3413340155967,
+                "maxMs": 2121.3413340155967,
+                "cumulativeWorkMs": 4183.539738005493
+              },
+              "artifactUploadMs": {
+                "count": 2,
+                "p50Ms": 13.047933054622263,
+                "p95Ms": 15.516799001488835,
+                "maxMs": 15.516799001488835,
+                "cumulativeWorkMs": 28.564732056111097
+              },
+              "totalMs": {
+                "count": 2,
+                "p50Ms": 2122.9350289795548,
+                "p95Ms": 2221.164888003841,
+                "maxMs": 2221.164888003841,
+                "cumulativeWorkMs": 4344.099916983396
+              }
+            }
+          },
+          "peakOverlappingPersistedAttempts": 2,
+          "artifactBytes": "6982",
+          "artifactSamplingPolicy": "all successful units (<=32)",
+          "artifactSamples": [
+            {
+              "artifactId": "fa68fb11-f479-47ed-945a-095d486c6155",
+              "unitId": "808732d4-01b0-41f2-8e10-54ba4e8e58e9",
+              "kind": "sheet_chunk",
+              "page": null,
+              "digitalWords": 0,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "openpyxl",
+                  "version": "3.1.5",
+                  "configuration": {}
+                }
+              ],
+              "quality": {},
+              "warnings": ["FORMULAS_NOT_RECALCULATED: formula text and source caches are separate"]
+            },
+            {
+              "artifactId": "7aee0d70-ae9e-4b70-8d54-df2b0f27f6d0",
+              "unitId": "0ab8b6c0-19ef-4730-bb18-95d940ef2b99",
+              "kind": "sheet_chunk",
+              "page": null,
+              "digitalWords": 0,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "openpyxl",
+                  "version": "3.1.5",
+                  "configuration": {}
+                }
+              ],
+              "quality": {},
+              "warnings": [
+                "FORMULAS_NOT_RECALCULATED: formula text and source caches are separate",
+                "FORMULA_CACHE_MISSING"
+              ]
+            }
+          ]
+        },
+        {
+          "jobId": "8100d41b-c7c1-4a2f-ac04-9ba6e505e329",
+          "configuration": {
+            "pipelineVersion": "adapters-v1",
+            "runVersion": 1,
+            "sourceHash": "16c484fb9d1fcfc611dfffbe4d0d38b5b43e353ec8598870c058a5b37552ad52",
+            "sourceBytes": "5632",
+            "options": {
+              "maxRows": 500000,
+              "maxCells": 5000000,
+              "maxPages": 1000,
+              "maxPixels": 40000000,
+              "maxSheets": 100,
+              "durationMs": 30000,
+              "maxColumns": 512,
+              "memoryBytes": 536870912,
+              "rowsPerUnit": 500,
+              "maxCellChars": 32768,
+              "maxFileBytes": 536870912,
+              "maxZipEntries": 10000,
+              "maxArtifactBytes": 2097152,
+              "maxCompressionRatio": 200,
+              "maxDecompressedBytes": 536870912
+            },
+            "representativeUnitOptions": {
+              "kind": "sheet_chunk",
+              "adapter": {
+                "dpi": 200,
+                "psm": 6,
+                "deskew": true,
+                "locale": "neutral",
+                "ocrMode": "auto",
+                "encoding": "auto",
+                "language": "eng",
+                "dateOrder": "iso",
+                "delimiter": "auto",
+                "preprocess": "grayscale",
+                "orientation": true,
+                "maxSkewDegrees": 5,
+                "minWordConfidence": 40,
+                "ocrTimeoutSeconds": 20,
+                "orientationConfidence": 3
+              },
+              "ordinal": 1,
+              "rowCount": 2,
+              "startRow": 1
+            }
+          },
+          "successfulAttemptsWithTimings": 2,
+          "failedOrLegacyAttemptsWithoutTimings": 0,
+          "stages": {
+            "probe": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 180.8733000070788,
+                "p95Ms": 180.8733000070788,
+                "maxMs": 180.8733000070788,
+                "cumulativeWorkMs": 180.8733000070788
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 2783.722604974173,
+                "p95Ms": 2783.722604974173,
+                "maxMs": 2783.722604974173,
+                "cumulativeWorkMs": 2783.722604974173
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 10.648262978065759,
+                "p95Ms": 10.648262978065759,
+                "maxMs": 10.648262978065759,
+                "cumulativeWorkMs": 10.648262978065759
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 2976.514651963953,
+                "p95Ms": 2976.514651963953,
+                "maxMs": 2976.514651963953,
+                "cumulativeWorkMs": 2976.514651963953
+              }
+            },
+            "process": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 74.4630370172672,
+                "p95Ms": 74.4630370172672,
+                "maxMs": 74.4630370172672,
+                "cumulativeWorkMs": 74.4630370172672
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 2961.3987960037775,
+                "p95Ms": 2961.3987960037775,
+                "maxMs": 2961.3987960037775,
+                "cumulativeWorkMs": 2961.3987960037775
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 78.3378949854523,
+                "p95Ms": 78.3378949854523,
+                "maxMs": 78.3378949854523,
+                "cumulativeWorkMs": 78.3378949854523
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 3116.663283028174,
+                "p95Ms": 3116.663283028174,
+                "maxMs": 3116.663283028174,
+                "cumulativeWorkMs": 3116.663283028174
+              }
+            }
+          },
+          "peakOverlappingPersistedAttempts": 1,
+          "artifactBytes": "2698",
+          "artifactSamplingPolicy": "all successful units (<=32)",
+          "artifactSamples": [
+            {
+              "artifactId": "3dd9c4cc-253e-40b3-a745-429876a565f3",
+              "unitId": "b0e47b74-00b5-4fc6-ba2b-363e7c43891f",
+              "kind": "sheet_chunk",
+              "page": null,
+              "digitalWords": 0,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "xlrd",
+                  "version": "2.0.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {},
+              "warnings": [
+                "XLS_FORMULA_CACHES_UNVERIFIED: no formulas, macros or external links executed"
+              ]
+            }
+          ]
+        },
+        {
+          "jobId": "3d8b46c5-fb6d-4159-832a-7686b182d40a",
+          "configuration": {
+            "pipelineVersion": "adapters-v1",
+            "runVersion": 1,
+            "sourceHash": "f855dffb5a854e03da618e50348f3fc0f7c844f7bbd43e1c9bd9cb823b568ec4",
+            "sourceBytes": "205",
+            "options": {
+              "maxRows": 500000,
+              "maxCells": 5000000,
+              "maxPages": 1000,
+              "maxPixels": 40000000,
+              "maxSheets": 100,
+              "durationMs": 30000,
+              "maxColumns": 512,
+              "memoryBytes": 536870912,
+              "rowsPerUnit": 500,
+              "maxCellChars": 32768,
+              "maxFileBytes": 536870912,
+              "maxZipEntries": 10000,
+              "maxArtifactBytes": 2097152,
+              "maxCompressionRatio": 200,
+              "maxDecompressedBytes": 536870912
+            },
+            "representativeUnitOptions": {
+              "kind": "csv_chunk",
+              "adapter": {
+                "dpi": 200,
+                "psm": 6,
+                "deskew": true,
+                "locale": "neutral",
+                "ocrMode": "auto",
+                "encoding": "auto",
+                "language": "eng",
+                "dateOrder": "iso",
+                "delimiter": "auto",
+                "preprocess": "grayscale",
+                "orientation": true,
+                "maxSkewDegrees": 5,
+                "minWordConfidence": 40,
+                "ocrTimeoutSeconds": 20,
+                "orientationConfidence": 3
+              },
+              "ordinal": 1,
+              "rowCount": 3,
+              "startRow": 1
+            }
+          },
+          "successfulAttemptsWithTimings": 2,
+          "failedOrLegacyAttemptsWithoutTimings": 0,
+          "stages": {
+            "probe": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 41.69362899847329,
+                "p95Ms": 41.69362899847329,
+                "maxMs": 41.69362899847329,
+                "cumulativeWorkMs": 41.69362899847329
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 2115.6956459744833,
+                "p95Ms": 2115.6956459744833,
+                "maxMs": 2115.6956459744833,
+                "cumulativeWorkMs": 2115.6956459744833
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 62.52919300459325,
+                "p95Ms": 62.52919300459325,
+                "maxMs": 62.52919300459325,
+                "cumulativeWorkMs": 62.52919300459325
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 2220.879800966941,
+                "p95Ms": 2220.879800966941,
+                "maxMs": 2220.879800966941,
+                "cumulativeWorkMs": 2220.879800966941
+              }
+            },
+            "process": {
+              "sourceMs": {
+                "count": 1,
+                "p50Ms": 52.15312697691843,
+                "p95Ms": 52.15312697691843,
+                "maxMs": 52.15312697691843,
+                "cumulativeWorkMs": 52.15312697691843
+              },
+              "sandboxMs": {
+                "count": 1,
+                "p50Ms": 1879.5893780188635,
+                "p95Ms": 1879.5893780188635,
+                "maxMs": 1879.5893780188635,
+                "cumulativeWorkMs": 1879.5893780188635
+              },
+              "artifactUploadMs": {
+                "count": 1,
+                "p50Ms": 11.235864949412644,
+                "p95Ms": 11.235864949412644,
+                "maxMs": 11.235864949412644,
+                "cumulativeWorkMs": 11.235864949412644
+              },
+              "totalMs": {
+                "count": 1,
+                "p50Ms": 1945.0685799820349,
+                "p95Ms": 1945.0685799820349,
+                "maxMs": 1945.0685799820349,
+                "cumulativeWorkMs": 1945.0685799820349
+              }
+            }
+          },
+          "peakOverlappingPersistedAttempts": 1,
+          "artifactBytes": "7742",
+          "artifactSamplingPolicy": "all successful units (<=32)",
+          "artifactSamples": [
+            {
+              "artifactId": "cdc1259f-644c-49e6-828b-e073c8bb2acc",
+              "unitId": "a0b62622-5132-42a3-a244-72f2e9638f06",
+              "kind": "csv_chunk",
+              "page": null,
+              "digitalWords": 0,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "python.csv",
+                  "version": "3.12.16",
+                  "configuration": {
+                    "encoding": "utf-8-sig",
+                    "delimiter": ","
+                  }
+                }
+              ],
+              "quality": {},
+              "warnings": []
+            }
+          ]
+        },
+        {
+          "jobId": "505fd8f1-74f8-4318-b5a9-e9fc6fd78677",
+          "configuration": {
+            "pipelineVersion": "adapters-v1",
+            "runVersion": 1,
+            "sourceHash": "23f2d8766c738373698e23c44c705193076d71774933f4505964e3b27ce54200",
+            "sourceBytes": "42",
+            "options": {
+              "maxRows": 500000,
+              "maxCells": 5000000,
+              "maxPages": 1000,
+              "maxPixels": 40000000,
+              "maxSheets": 100,
+              "durationMs": 30000,
+              "maxColumns": 512,
+              "memoryBytes": 536870912,
+              "rowsPerUnit": 500,
+              "maxCellChars": 32768,
+              "maxFileBytes": 536870912,
+              "maxZipEntries": 10000,
+              "maxArtifactBytes": 2097152,
+              "maxCompressionRatio": 200,
+              "maxDecompressedBytes": 536870912
+            },
+            "representativeUnitOptions": {
+              "kind": "probe",
+              "adapter": {
+                "dpi": 200,
+                "psm": 6,
+                "deskew": true,
+                "locale": "neutral",
+                "ocrMode": "auto",
+                "encoding": "auto",
+                "language": "eng",
+                "dateOrder": "iso",
+                "delimiter": "auto",
+                "preprocess": "grayscale",
+                "orientation": true,
+                "maxSkewDegrees": 5,
+                "minWordConfidence": 40,
+                "ocrTimeoutSeconds": 20,
+                "orientationConfidence": 3
+              },
+              "ordinal": 1,
+              "rowCount": 1,
+              "startRow": 1
+            }
+          },
+          "successfulAttemptsWithTimings": 0,
+          "failedOrLegacyAttemptsWithoutTimings": 1,
+          "stages": {
+            "probe": {
+              "sourceMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "sandboxMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "artifactUploadMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "totalMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              }
+            },
+            "process": {
+              "sourceMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "sandboxMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "artifactUploadMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "totalMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              }
+            }
+          },
+          "peakOverlappingPersistedAttempts": 1,
+          "artifactBytes": "0",
+          "artifactSamplingPolicy": "all successful units (<=32)",
+          "artifactSamples": []
+        }
+      ],
+      "verifiedProgressSamples": 17,
+      "processorMemoryByProgressQuartile": [
+        {
+          "progressPercent": [0, 25],
+          "samples": 1,
+          "sampledPeakCgroupBytes": 161103872
+        },
+        {
+          "progressPercent": [25, 50],
+          "samples": 0,
+          "sampledPeakCgroupBytes": null
+        },
+        {
+          "progressPercent": [50, 75],
+          "samples": 3,
+          "sampledPeakCgroupBytes": 158912512
+        },
+        {
+          "progressPercent": [75, 100],
+          "samples": 0,
+          "sampledPeakCgroupBytes": null
+        }
+      ],
+      "cpuByService": {
+        "api": {
+          "cpuOneCorePercent": 28.732130438865024,
+          "counterResetsExcluded": 0
+        },
+        "worker": {
+          "cpuOneCorePercent": 31.557834888564052,
+          "counterResetsExcluded": 0
+        },
+        "document-processor": {
+          "cpuOneCorePercent": 168.75970400291305,
+          "counterResetsExcluded": 0
+        },
+        "postgres": {
+          "cpuOneCorePercent": 15.018804745672844,
+          "counterResetsExcluded": 0
+        },
+        "redis": {
+          "cpuOneCorePercent": 5.026400105674534,
+          "counterResetsExcluded": 0
+        },
+        "minio": {
+          "cpuOneCorePercent": 9.750663868118606,
+          "counterResetsExcluded": 0
+        }
+      }
+    }
+  ],
+  "actualChildren": {
+    "status": "not_run",
+    "reason": "Optional children observer file unavailable"
+  }
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "name": "/docintel-foundation-api-1",
+    "imageId": "sha256:86a09e2f210c34a188f0ae1c43c2b848008f96851bea4b613ea0a946a078a93a",
+    "image": "docintel-node:foundation",
+    "memoryBytes": 1073741824,
+    "nanoCpus": 0,
+    "pidsLimit": null,
+    "oomKilled": false
+  },
+  {
+    "name": "/docintel-foundation-document-processor-1",
+    "imageId": "sha256:aa5f9d329da13b04213766b5b61c80a2f84b71b10881204b7ecf1e345f41d070",
+    "image": "docintel-foundation-document-processor",
+    "memoryBytes": 2147483648,
+    "nanoCpus": 2000000000,
+    "pidsLimit": 64,
+    "oomKilled": false
+  },
+  {
+    "name": "/docintel-foundation-minio-1",
+    "imageId": "sha256:cbd057a9b5ba4228d89b2b170bbba0037ef4c2ec47b520af8baf0f99d1399107",
+    "image": "docintel-minio:source-pinned",
+    "memoryBytes": 1073741824,
+    "nanoCpus": 0,
+    "pidsLimit": null,
+    "oomKilled": false
+  },
+  {
+    "name": "/docintel-foundation-postgres-1",
+    "imageId": "sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061",
+    "image": "pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061",
+    "memoryBytes": 1073741824,
+    "nanoCpus": 0,
+    "pidsLimit": null,
+    "oomKilled": false
+  },
+  {
+    "name": "/docintel-foundation-redis-1",
+    "imageId": "sha256:c2f846a0f0768d6b8049518442de3de14b71e07e12a1450fcb2573602ac0dcf3",
+    "image": "redis:8.2-alpine@sha256:c2f846a0f0768d6b8049518442de3de14b71e07e12a1450fcb2573602ac0dcf3",
+    "memoryBytes": 536870912,
+    "nanoCpus": 0,
+    "pidsLimit": null,
+    "oomKilled": false
+  },
+  {
+    "name": "/docintel-foundation-web-1",
+    "imageId": "sha256:505cce7fd414330528accc9af4de5ced50ff5c90142d7aaba8fdb0e30e0e451f",
+    "image": "docintel-foundation-web",
+    "memoryBytes": 134217728,
+    "nanoCpus": 0,
+    "pidsLimit": null,
+    "oomKilled": false
+  },
+  {
+    "name": "/docintel-foundation-worker-1",
+    "imageId": "sha256:86a09e2f210c34a188f0ae1c43c2b848008f96851bea4b613ea0a946a078a93a",
+    "image": "docintel-node:foundation",
+    "memoryBytes": 1073741824,
+    "nanoCpus": 0,
+    "pidsLimit": null,
+    "oomKilled": false
+  }
+]

@@ -1,0 +1,865 @@
+// Generated client is local to the business package; all relational writes belong to Node.
+generator client {
+  provider = "prisma-client"
+  output   = "../packages/business/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  viewer
+  reviewer
+  admin
+}
+
+enum JobStatus {
+  queued
+  running
+  succeeded
+  failed
+  partial
+  partially_succeeded
+  cancelled
+}
+
+model Organization {
+  id                                String                 @id @default(uuid()) @db.Uuid
+  name                              String
+  createdAt                         DateTime               @default(now()) @db.Timestamptz(6)
+  membership_organization           Membership[]           @relation("Membership_organization")
+  uploadBatch_organization          UploadBatch[]          @relation("UploadBatch_organization")
+  document_organization             Document[]             @relation("Document_organization")
+  processingJob_organization        ProcessingJob[]        @relation("ProcessingJob_organization")
+  processingUnit_organization       ProcessingUnit[]       @relation("ProcessingUnit_organization")
+  processingAttempt_organization    ProcessingAttempt[]    @relation("ProcessingAttempt_organization")
+  sourcePage_organization           SourcePage[]           @relation("SourcePage_organization")
+  sourceSheet_organization          SourceSheet[]          @relation("SourceSheet_organization")
+  artifact_organization             Artifact[]             @relation("Artifact_organization")
+  invoice_organization              Invoice[]              @relation("Invoice_organization")
+  extractionVersion_organization    ExtractionVersion[]    @relation("ExtractionVersion_organization")
+  lineItem_organization             LineItem[]             @relation("LineItem_organization")
+  fieldEvidence_organization        FieldEvidence[]        @relation("FieldEvidence_organization")
+  validationFinding_organization    ValidationFinding[]    @relation("ValidationFinding_organization")
+  correction_organization           Correction[]           @relation("Correction_organization")
+  auditEvent_organization           AuditEvent[]           @relation("AuditEvent_organization")
+  reconciliationJob_organization    ReconciliationJob[]    @relation("ReconciliationJob_organization")
+  reconciliationResult_organization ReconciliationResult[] @relation("ReconciliationResult_organization")
+  searchChunk_organization          SearchChunk[]          @relation("SearchChunk_organization")
+  embeddingProfile_organization     EmbeddingProfile[]     @relation("EmbeddingProfile_organization")
+  searchEmbedding_organization      SearchEmbedding[]      @relation("SearchEmbedding_organization")
+  outboxDispatchRecord_organization OutboxDispatchRecord[] @relation("OutboxDispatchRecord_organization")
+
+  objectCleanup_organization ObjectCleanup[] @relation("ObjectCleanup_organization")
+
+  @@map("organizations")
+}
+
+model User {
+  id                    String        @id @default(uuid()) @db.Uuid
+  issuer                String
+  subject               String
+  displayName           String
+  createdAt             DateTime      @default(now()) @db.Timestamptz(6)
+  membership_user       Membership[]  @relation("Membership_user")
+  uploadBatch_createdBy UploadBatch[] @relation("UploadBatch_createdBy")
+  correction_actor      Correction[]  @relation("Correction_actor")
+  auditEvent_actor      AuditEvent[]  @relation("AuditEvent_actor")
+
+  @@unique([issuer, subject])
+  @@map("users")
+}
+
+model Membership {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
+  userId         String       @db.Uuid
+  role           Role
+  revokedAt      DateTime?    @db.Timestamptz(6)
+  user           User         @relation("Membership_user", fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  organization   Organization @relation("Membership_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, userId])
+  @@map("memberships")
+}
+
+model UploadBatch {
+  id                   String       @id @default(uuid()) @db.Uuid
+  organizationId       String       @db.Uuid
+  createdAt            DateTime     @default(now()) @db.Timestamptz(6)
+  createdById          String       @db.Uuid
+  idempotencyKey       String
+  status               String       @default("pending")
+  manifestHash         String?
+  completedAt          DateTime?    @db.Timestamptz(6)
+  createdBy            User         @relation("UploadBatch_createdBy", fields: [createdById], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  document_uploadBatch Document[]   @relation("Document_uploadBatch")
+  organization         Organization @relation("UploadBatch_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, createdById, idempotencyKey])
+  @@map("upload_batches")
+}
+
+model Document {
+  id                              String              @id @default(uuid()) @db.Uuid
+  organizationId                  String              @db.Uuid
+  createdAt                       DateTime            @default(now()) @db.Timestamptz(6)
+  uploadBatchId                   String?             @db.Uuid
+  name                            String
+  mediaType                       String
+  byteLength                      BigInt              @default(0)
+  sourceKey                       String?
+  sourceVersion                   String?
+  sha256                          String?
+  status                          String              @default("pending")
+  revision                        Int                 @default(0)
+  deletedAt                       DateTime?           @db.Timestamptz(6)
+  uploadClientId                  String?
+  expectedByteLength              BigInt              @default(0)
+  uploadStatus                    String              @default("pending")
+  uploadLeaseToken                String?             @db.Uuid
+  uploadLeaseExpiresAt            DateTime?           @db.Timestamptz(6)
+  uploadError                     Json?
+  format                          String?
+  identicalContentToId            String?             @db.Uuid
+  reviewStatus                    String              @default("unreviewed")
+  currentJobId                    String?             @db.Uuid
+  cleanups                        ObjectCleanup[]     @relation("ObjectCleanup_document")
+  currentJob                      ProcessingJob?      @relation("Document_currentJob", fields: [organizationId, currentJobId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  uploadBatch                     UploadBatch?        @relation("Document_uploadBatch", fields: [organizationId, uploadBatchId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  processingJob_document          ProcessingJob[]     @relation("ProcessingJob_document")
+  processingUnit_document         ProcessingUnit[]    @relation("ProcessingUnit_document")
+  sourcePage_document             SourcePage[]        @relation("SourcePage_document")
+  sourceSheet_document            SourceSheet[]       @relation("SourceSheet_document")
+  artifact_document               Artifact[]          @relation("Artifact_document")
+  invoice_document                Invoice[]           @relation("Invoice_document")
+  extractionVersion_document      ExtractionVersion[] @relation("ExtractionVersion_document")
+  auditEvent_document             AuditEvent[]        @relation("AuditEvent_document")
+  reconciliationJob_leftDocument  ReconciliationJob[] @relation("ReconciliationJob_leftDocument")
+  reconciliationJob_rightDocument ReconciliationJob[] @relation("ReconciliationJob_rightDocument")
+  searchChunk_document            SearchChunk[]       @relation("SearchChunk_document")
+  organization                    Organization        @relation("Document_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, sha256])
+  @@index([organizationId, createdAt, id])
+  @@map("documents")
+}
+
+model ProcessingJob {
+  id                       String                 @id @default(uuid()) @db.Uuid
+  organizationId           String                 @db.Uuid
+  createdAt                DateTime               @default(now()) @db.Timestamptz(6)
+  documentId               String?                @db.Uuid
+  runVersion               Int                    @default(1)
+  pipelineVersion          String                 @default("ingestion-v1")
+  discoveryComplete        Boolean                @default(false)
+  options                  Json                   @default("{}")
+  structure                Json?
+  cancelRequestedAt        DateTime?              @db.Timestamptz(6)
+  sourceKey                String?
+  sourceVersion            String?
+  sourceHash               String?
+  sourceBytes              BigInt                 @default(0)
+  failure                  Json?
+  cleanups                 ObjectCleanup[]        @relation("ObjectCleanup_job")
+  currentDocuments         Document[]             @relation("Document_currentJob")
+  kind                     String
+  status                   JobStatus              @default(queued)
+  requestId                String                 @db.Uuid
+  idempotencyKey           String
+  attemptCount             Int                    @default(0)
+  leaseToken               String?                @db.Uuid
+  leaseExpiresAt           DateTime?              @db.Timestamptz(6)
+  result                   Json?
+  errorCode                String?
+  redactedAt               DateTime?              @db.Timestamptz(6)
+  finishedAt               DateTime?              @db.Timestamptz(6)
+  document                 Document?              @relation("ProcessingJob_document", fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  processingUnit_job       ProcessingUnit[]       @relation("ProcessingUnit_job")
+  processingAttempt_job    ProcessingAttempt[]    @relation("ProcessingAttempt_job")
+  auditEvent_job           AuditEvent[]           @relation("AuditEvent_job")
+  outboxDispatchRecord_job OutboxDispatchRecord[] @relation("OutboxDispatchRecord_job")
+  organization             Organization           @relation("ProcessingJob_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, idempotencyKey])
+  @@unique([organizationId, documentId, runVersion])
+  @@index([organizationId, status])
+  @@map("processing_jobs")
+}
+
+model ProcessingUnit {
+  id                     String              @id @default(uuid()) @db.Uuid
+  organizationId         String              @db.Uuid
+  createdAt              DateTime            @default(now()) @db.Timestamptz(6)
+  jobId                  String              @db.Uuid
+  documentId             String              @db.Uuid
+  options                Json                @default("{}")
+  availableAt            DateTime            @default(now()) @db.Timestamptz(6)
+  leaseToken             String?             @db.Uuid
+  leaseExpiresAt         DateTime?           @db.Timestamptz(6)
+  attemptCount           Int                 @default(0)
+  dispatchGeneration     Int                 @default(0)
+  failure                Json?
+  result                 Json?
+  finishedAt             DateTime?           @db.Timestamptz(6)
+  stage                  String
+  unitKey                String
+  status                 JobStatus           @default(queued)
+  inputChecksum          String
+  checkpoint             Json?
+  generation             Int                 @default(1)
+  job                    ProcessingJob       @relation("ProcessingUnit_job", fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  document               Document            @relation("ProcessingUnit_document", fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  processingAttempt_unit ProcessingAttempt[] @relation("ProcessingAttempt_unit")
+  artifact_unit          Artifact[]          @relation("Artifact_unit")
+  organization           Organization        @relation("ProcessingUnit_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, jobId, unitKey])
+  @@index([organizationId, jobId, status])
+  @@map("processing_units")
+}
+
+model ProcessingAttempt {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  createdAt      DateTime        @default(now()) @db.Timestamptz(6)
+  jobId          String          @db.Uuid
+  unitId         String?         @db.Uuid
+  number         Int
+  leaseToken     String          @db.Uuid
+  status         JobStatus       @default(running)
+  startedAt      DateTime        @default(now()) @db.Timestamptz(6)
+  finishedAt     DateTime?       @db.Timestamptz(6)
+  errorCode      String?
+  cleanups       ObjectCleanup[] @relation("ObjectCleanup_attempt")
+  outputKey      String?
+  failure        Json?
+  metrics        Json?
+  job            ProcessingJob   @relation("ProcessingAttempt_job", fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  unit           ProcessingUnit? @relation("ProcessingAttempt_unit", fields: [organizationId, unitId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  organization   Organization    @relation("ProcessingAttempt_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, jobId, number])
+  @@map("processing_attempts")
+}
+
+model SourcePage {
+  id                 String          @id @default(uuid()) @db.Uuid
+  organizationId     String          @db.Uuid
+  createdAt          DateTime        @default(now()) @db.Timestamptz(6)
+  documentId         String          @db.Uuid
+  ordinal            Int
+  kind               String          @default("pdf_page")
+  width              Decimal?        @db.Decimal(18, 6)
+  height             Decimal?        @db.Decimal(18, 6)
+  rotation           Int             @default(0)
+  status             String          @default("pending")
+  document           Document        @relation("SourcePage_document", fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  artifact_page      Artifact[]      @relation("Artifact_page")
+  fieldEvidence_page FieldEvidence[] @relation("FieldEvidence_page")
+  organization       Organization    @relation("SourcePage_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, documentId, kind, ordinal])
+  @@map("source_pages")
+}
+
+model SourceSheet {
+  id                  String          @id @default(uuid()) @db.Uuid
+  organizationId      String          @db.Uuid
+  createdAt           DateTime        @default(now()) @db.Timestamptz(6)
+  documentId          String          @db.Uuid
+  ordinal             Int
+  name                String
+  hidden              Boolean         @default(false)
+  dateEpoch           String?
+  rowCount            Int?
+  columnCount         Int?
+  document            Document        @relation("SourceSheet_document", fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  artifact_sheet      Artifact[]      @relation("Artifact_sheet")
+  fieldEvidence_sheet FieldEvidence[] @relation("FieldEvidence_sheet")
+  organization        Organization    @relation("SourceSheet_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, documentId, ordinal])
+  @@map("source_sheets")
+}
+
+model Artifact {
+  id                     String          @id @default(uuid()) @db.Uuid
+  organizationId         String          @db.Uuid
+  createdAt              DateTime        @default(now()) @db.Timestamptz(6)
+  documentId             String          @db.Uuid
+  unitId                 String?         @db.Uuid
+  pageId                 String?         @db.Uuid
+  sheetId                String?         @db.Uuid
+  kind                   String
+  schemaVersion          String          @default("1.0")
+  objectKey              String
+  objectVersion          String
+  sha256                 String
+  byteLength             BigInt
+  mediaType              String
+  locator                Json?
+  document               Document        @relation("Artifact_document", fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  unit                   ProcessingUnit? @relation("Artifact_unit", fields: [organizationId, unitId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  page                   SourcePage?     @relation("Artifact_page", fields: [organizationId, pageId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  sheet                  SourceSheet?    @relation("Artifact_sheet", fields: [organizationId, sheetId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  fieldEvidence_artifact FieldEvidence[] @relation("FieldEvidence_artifact")
+  organization           Organization    @relation("Artifact_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, objectKey, objectVersion])
+  @@unique([organizationId, unitId, kind, objectKey], map: "artifacts_unit_attempt_key")
+  @@map("artifacts")
+}
+
+model Invoice {
+  id                        String              @id @default(uuid()) @db.Uuid
+  organizationId            String              @db.Uuid
+  createdAt                 DateTime            @default(now()) @db.Timestamptz(6)
+  documentId                String              @db.Uuid
+  effectiveVersion          Int                 @default(1)
+  reviewStatus              String              @default("needs_review")
+  revision                  Int                 @default(0)
+  document                  Document            @relation("Invoice_document", fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  extractionVersion_invoice ExtractionVersion[] @relation("ExtractionVersion_invoice")
+  correction_invoice        Correction[]        @relation("Correction_invoice")
+  organization              Organization        @relation("Invoice_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, documentId])
+  @@map("invoices")
+}
+
+model ExtractionVersion {
+  id                                  String              @id @default(uuid()) @db.Uuid
+  organizationId                      String              @db.Uuid
+  createdAt                           DateTime            @default(now()) @db.Timestamptz(6)
+  invoiceId                           String              @db.Uuid
+  documentId                          String              @db.Uuid
+  version                             Int
+  origin                              String              @default("machine")
+  schemaVersion                       String              @default("1.0")
+  pipelineVersion                     String
+  modelVersion                        String?
+  promptHash                          String?
+  invoiceNumber                       String?
+  invoiceDate                         DateTime?           @db.Date
+  supplier                            Json?
+  customer                            Json?
+  currency                            String?             @db.VarChar(3)
+  subtotal                            Decimal?            @db.Decimal(38, 12)
+  tax                                 Decimal?            @db.Decimal(38, 12)
+  total                               Decimal?            @db.Decimal(38, 12)
+  fields                              Json
+  grouping                            Json
+  completeness                        String
+  invoice                             Invoice             @relation("ExtractionVersion_invoice", fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  document                            Document            @relation("ExtractionVersion_document", fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  lineItem_extractionVersion          LineItem[]          @relation("LineItem_extractionVersion")
+  fieldEvidence_extractionVersion     FieldEvidence[]     @relation("FieldEvidence_extractionVersion")
+  validationFinding_extractionVersion ValidationFinding[] @relation("ValidationFinding_extractionVersion")
+  correction_fromVersion              Correction[]        @relation("Correction_fromVersion")
+  correction_toVersion                Correction[]        @relation("Correction_toVersion")
+  reconciliationJob_leftVersion       ReconciliationJob[] @relation("ReconciliationJob_leftVersion")
+  reconciliationJob_rightVersion      ReconciliationJob[] @relation("ReconciliationJob_rightVersion")
+  searchChunk_extractionVersion       SearchChunk[]       @relation("SearchChunk_extractionVersion")
+  organization                        Organization        @relation("ExtractionVersion_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, invoiceId, version])
+  @@map("extraction_versions")
+}
+
+model LineItem {
+  id                     String            @id @default(uuid()) @db.Uuid
+  organizationId         String            @db.Uuid
+  createdAt              DateTime          @default(now()) @db.Timestamptz(6)
+  extractionVersionId    String            @db.Uuid
+  ordinal                Int
+  description            String?
+  code                   String?
+  unit                   String?
+  lineAmount             Decimal?          @db.Decimal(38, 12)
+  quantity               Decimal?          @db.Decimal(38, 12)
+  unitPrice              Decimal?          @db.Decimal(38, 12)
+  discount               Decimal?          @db.Decimal(38, 12)
+  net                    Decimal?          @db.Decimal(38, 12)
+  tax                    Decimal?          @db.Decimal(38, 12)
+  gross                  Decimal?          @db.Decimal(38, 12)
+  fields                 Json
+  extractionVersion      ExtractionVersion @relation("LineItem_extractionVersion", fields: [organizationId, extractionVersionId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  fieldEvidence_lineItem FieldEvidence[]   @relation("FieldEvidence_lineItem")
+  organization           Organization      @relation("LineItem_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, extractionVersionId, ordinal])
+  @@map("line_items")
+}
+
+model FieldEvidence {
+  id                  String            @id @default(uuid()) @db.Uuid
+  organizationId      String            @db.Uuid
+  createdAt           DateTime          @default(now()) @db.Timestamptz(6)
+  extractionVersionId String            @db.Uuid
+  lineItemId          String?           @db.Uuid
+  artifactId          String            @db.Uuid
+  pageId              String?           @db.Uuid
+  sheetId             String?           @db.Uuid
+  fieldPath           String
+  kind                String
+  locator             Json
+  quote               String?
+  sourceChecksum      String
+  extractionVersion   ExtractionVersion @relation("FieldEvidence_extractionVersion", fields: [organizationId, extractionVersionId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  lineItem            LineItem?         @relation("FieldEvidence_lineItem", fields: [organizationId, lineItemId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  artifact            Artifact          @relation("FieldEvidence_artifact", fields: [organizationId, artifactId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  page                SourcePage?       @relation("FieldEvidence_page", fields: [organizationId, pageId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  sheet               SourceSheet?      @relation("FieldEvidence_sheet", fields: [organizationId, sheetId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  organization        Organization      @relation("FieldEvidence_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, extractionVersionId, fieldPath])
+  @@map("field_evidence")
+}
+
+model ValidationFinding {
+  id                  String            @id @default(uuid()) @db.Uuid
+  organizationId      String            @db.Uuid
+  createdAt           DateTime          @default(now()) @db.Timestamptz(6)
+  extractionVersionId String            @db.Uuid
+  ruleVersion         String
+  code                String
+  outcome             String
+  validationRunId     String?           @db.Uuid
+  severity            String            @default("warning")
+  affectedFields      Json              @default("[]")
+  reviewRequired      Boolean           @default(true)
+  fieldPath           String?
+  expected            Decimal?          @db.Decimal(38, 12)
+  observed            Decimal?          @db.Decimal(38, 12)
+  delta               Decimal?          @db.Decimal(38, 12)
+  tolerance           Decimal?          @db.Decimal(38, 12)
+  evidence            Json
+  details             Json
+  extractionVersion   ExtractionVersion @relation("ValidationFinding_extractionVersion", fields: [organizationId, extractionVersionId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  organization        Organization      @relation("ValidationFinding_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@map("validation_findings")
+}
+
+model FinancialValidationRun {
+  id                  String   @id @default(uuid()) @db.Uuid
+  organizationId      String   @db.Uuid
+  extractionVersionId String   @db.Uuid
+  createdAt           DateTime @default(now()) @db.Timestamptz(6)
+  idempotencyKey      String
+  inputHash           String
+  reviewedBy          String?  @db.Uuid
+  policy              Json
+  inputSnapshot       Json
+  summary             Json
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, extractionVersionId, idempotencyKey])
+  @@map("financial_validation_runs")
+}
+
+model Correction {
+  idempotencyKey String?
+  requestHash    String?
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @db.Uuid
+  createdAt      DateTime          @default(now()) @db.Timestamptz(6)
+  invoiceId      String            @db.Uuid
+  fromVersionId  String            @db.Uuid
+  toVersionId    String            @db.Uuid
+  actorId        String            @db.Uuid
+  requestId      String            @db.Uuid
+  reason         String
+  patch          Json
+  invoice        Invoice           @relation("Correction_invoice", fields: [organizationId, invoiceId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  fromVersion    ExtractionVersion @relation("Correction_fromVersion", fields: [organizationId, fromVersionId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  toVersion      ExtractionVersion @relation("Correction_toVersion", fields: [organizationId, toVersionId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  actor          User              @relation("Correction_actor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  organization   Organization      @relation("Correction_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, toVersionId])
+  @@unique([organizationId, invoiceId, idempotencyKey])
+  @@map("corrections")
+}
+
+model ReviewDecision {
+  id               String   @id @default(uuid()) @db.Uuid
+  organizationId   String   @db.Uuid
+  invoiceId        String   @db.Uuid
+  versionId        String   @db.Uuid
+  actorId          String   @db.Uuid
+  requestId        String   @db.Uuid
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  decision         String
+  previousStatus   String
+  reason           String
+  expectedRevision Int
+  idempotencyKey   String
+  requestHash      String
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, invoiceId, idempotencyKey])
+  @@map("review_decisions")
+}
+
+model SearchIndexState {
+  documentId         String   @id @db.Uuid
+  organizationId     String   @db.Uuid
+  revision           Int      @default(1)
+  indexedRevision    Int      @default(0)
+  status             String   @default("queued")
+  pendingJobId       String?  @db.Uuid
+  embeddingProfileId String?  @db.Uuid
+  embeddingState     String   @default("disabled")
+  errorCode          String?
+  updatedAt          DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([organizationId, documentId])
+  @@map("search_index_states")
+}
+
+model SearchQueryCache {
+  id             String                 @id @default(uuid()) @db.Uuid
+  organizationId String                 @db.Uuid
+  profileId      String                 @db.Uuid
+  inputHash      String
+  text           String
+  status         String                 @default("queued")
+  jobId          String                 @db.Uuid
+  embedding      Unsupported("vector")?
+  errorCode      String?
+  expiresAt      DateTime               @db.Timestamptz(6)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, profileId, inputHash])
+  @@map("search_query_cache")
+}
+
+model AuditEvent {
+  id             String         @id @default(uuid()) @db.Uuid
+  organizationId String         @db.Uuid
+  createdAt      DateTime       @default(now()) @db.Timestamptz(6)
+  actorId        String?        @db.Uuid
+  requestId      String         @db.Uuid
+  documentId     String?        @db.Uuid
+  jobId          String?        @db.Uuid
+  action         String
+  resourceId     String         @db.Uuid
+  metadata       Json
+  actor          User?          @relation("AuditEvent_actor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  document       Document?      @relation("AuditEvent_document", fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  job            ProcessingJob? @relation("AuditEvent_job", fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  organization   Organization   @relation("AuditEvent_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt])
+  @@map("audit_events")
+}
+
+model ReconciliationJob {
+  id                                     String                 @id @default(uuid()) @db.Uuid
+  organizationId                         String                 @db.Uuid
+  createdAt                              DateTime               @default(now()) @db.Timestamptz(6)
+  leftDocumentId                         String?                @db.Uuid
+  rightDocumentId                        String?                @db.Uuid
+  processingJobId                        String?                @unique @db.Uuid
+  profileId                              String?                @db.Uuid
+  leftSources                            Json                   @default("[]")
+  rightSources                           Json                   @default("[]")
+  profileSnapshot                        Json                   @default("{}")
+  recalculatesJobId                      String?                @db.Uuid
+  staleAt                                DateTime?              @db.Timestamptz(6)
+  deletedAt                              DateTime?              @db.Timestamptz(6)
+  summary                                Json?
+  failure                                Json?
+  leftVersionId                          String?                @db.Uuid
+  rightVersionId                         String?                @db.Uuid
+  policyVersion                          String
+  mapping                                Json
+  status                                 JobStatus              @default(queued)
+  leftDocument                           Document?              @relation("ReconciliationJob_leftDocument", fields: [organizationId, leftDocumentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  rightDocument                          Document?              @relation("ReconciliationJob_rightDocument", fields: [organizationId, rightDocumentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  leftVersion                            ExtractionVersion?     @relation("ReconciliationJob_leftVersion", fields: [organizationId, leftVersionId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  rightVersion                           ExtractionVersion?     @relation("ReconciliationJob_rightVersion", fields: [organizationId, rightVersionId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  reconciliationResult_reconciliationJob ReconciliationResult[] @relation("ReconciliationResult_reconciliationJob")
+  organization                           Organization           @relation("ReconciliationJob_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@map("reconciliation_jobs")
+}
+
+model ComparisonProfile {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  name           String
+  version        Int
+  profileHash    String
+  definition     Json
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, name, version])
+  @@map("comparison_profiles")
+}
+
+model ReconciliationSourceBinding {
+  id             String  @id @default(uuid()) @db.Uuid
+  organizationId String  @db.Uuid
+  jobId          String  @db.Uuid
+  documentId     String  @db.Uuid
+  invoiceId      String? @db.Uuid
+  versionId      String? @db.Uuid
+  sourceJobId    String? @db.Uuid
+
+  @@unique([organizationId, id])
+  @@index([organizationId, invoiceId])
+  @@index([organizationId, documentId])
+  @@map("reconciliation_source_bindings")
+}
+
+model ReconciliationInvalidation {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  jobId          String   @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  causeKey       String
+  details        Json
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, jobId, causeKey])
+  @@map("reconciliation_invalidations")
+}
+
+model ReconciliationResult {
+  id                  String            @id @default(uuid()) @db.Uuid
+  organizationId      String            @db.Uuid
+  createdAt           DateTime          @default(now()) @db.Timestamptz(6)
+  reconciliationJobId String            @db.Uuid
+  status              String
+  leftLocator         Json?
+  rightLocator        Json?
+  expected            Decimal?          @db.Decimal(38, 12)
+  observed            Decimal?          @db.Decimal(38, 12)
+  delta               Decimal?          @db.Decimal(38, 12)
+  evidence            Json
+  details             Json
+  reconciliationJob   ReconciliationJob @relation("ReconciliationResult_reconciliationJob", fields: [organizationId, reconciliationJobId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  organization        Organization      @relation("ReconciliationResult_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@map("reconciliation_results")
+}
+
+model SearchChunk {
+  id                    String                   @id @default(uuid()) @db.Uuid
+  organizationId        String                   @db.Uuid
+  createdAt             DateTime                 @default(now()) @db.Timestamptz(6)
+  documentId            String                   @db.Uuid
+  extractionVersionId   String?                  @db.Uuid
+  kind                  String
+  ordinal               Int
+  generation            Int                      @default(1)
+  text                  String
+  locator               Json
+  searchVector          Unsupported("tsvector")? @default(dbgenerated("''::tsvector"))
+  deletedAt             DateTime?                @db.Timestamptz(6)
+  document              Document                 @relation("SearchChunk_document", fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  extractionVersion     ExtractionVersion?       @relation("SearchChunk_extractionVersion", fields: [organizationId, extractionVersionId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  searchEmbedding_chunk SearchEmbedding[]        @relation("SearchEmbedding_chunk")
+  organization          Organization             @relation("SearchChunk_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, documentId, kind, generation, ordinal])
+  @@map("search_chunks")
+}
+
+model EmbeddingProfile {
+  id                      String            @id @default(uuid()) @db.Uuid
+  organizationId          String            @db.Uuid
+  createdAt               DateTime          @default(now()) @db.Timestamptz(6)
+  provider                String
+  model                   String
+  modelVersion            String
+  dimensions              Int
+  distance                String            @default("cosine")
+  active                  Boolean           @default(true)
+  searchEmbedding_profile SearchEmbedding[] @relation("SearchEmbedding_profile")
+  organization            Organization      @relation("EmbeddingProfile_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, provider, model, modelVersion])
+  @@map("embedding_profiles")
+}
+
+model SearchEmbedding {
+  id             String                @id @default(uuid()) @db.Uuid
+  organizationId String                @db.Uuid
+  createdAt      DateTime              @default(now()) @db.Timestamptz(6)
+  chunkId        String                @db.Uuid
+  profileId      String                @db.Uuid
+  dimensions     Int
+  inputHash      String
+  embedding      Unsupported("vector")
+  chunk          SearchChunk           @relation("SearchEmbedding_chunk", fields: [organizationId, chunkId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  profile        EmbeddingProfile      @relation("SearchEmbedding_profile", fields: [organizationId, profileId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  organization   Organization          @relation("SearchEmbedding_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, chunkId, profileId])
+  @@map("search_embeddings")
+}
+
+model OutboxDispatchRecord {
+  id               String        @id @default(uuid()) @db.Uuid
+  organizationId   String        @db.Uuid
+  createdAt        DateTime      @default(now()) @db.Timestamptz(6)
+  jobId            String        @db.Uuid
+  requestId        String        @db.Uuid
+  unitId           String?       @db.Uuid
+  dispatchKey      String        @default("job")
+  availableAt      DateTime      @default(now()) @db.Timestamptz(6)
+  topic            String
+  contractVersion  String        @default("1.0")
+  publishedAt      DateTime?     @db.Timestamptz(6)
+  deliveredAt      DateTime?     @db.Timestamptz(6)
+  dispatchAttempts Int           @default(0)
+  job              ProcessingJob @relation("OutboxDispatchRecord_job", fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  organization     Organization  @relation("OutboxDispatchRecord_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, jobId, dispatchKey])
+  @@index([publishedAt, createdAt])
+  @@index([deliveredAt, publishedAt, createdAt], map: "outbox_pending_dispatch")
+  @@map("outbox_dispatch_records")
+}
+
+model ObjectCleanup {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @db.Uuid
+  documentId     String             @db.Uuid
+  jobId          String?            @db.Uuid
+  attemptId      String?            @db.Uuid
+  objectKey      String
+  reason         String
+  status         String             @default("pending")
+  notBefore      DateTime           @db.Timestamptz(6)
+  createdAt      DateTime           @default(now()) @db.Timestamptz(6)
+  completedAt    DateTime?          @db.Timestamptz(6)
+  document       Document           @relation("ObjectCleanup_document", fields: [organizationId, documentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  job            ProcessingJob?     @relation("ObjectCleanup_job", fields: [organizationId, jobId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  attempt        ProcessingAttempt? @relation("ObjectCleanup_attempt", fields: [organizationId, attemptId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  organization   Organization       @relation("ObjectCleanup_organization", fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, objectKey])
+  @@index([status, notBefore])
+  @@map("object_cleanups")
+}
+
+// Composite foreign keys, RLS and checks are installed by versioned SQL.
+model EmbeddingUsage {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  jobId String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  finishedAt DateTime? @db.Timestamptz(6)
+  provider String
+  model String
+  inputBytes Int
+  tokens Int?
+  status String @default("reserved")
+  errorCode String?
+  reservedUsd Decimal @db.Decimal(38,12)
+  chargedUsd Decimal @db.Decimal(38,12)
+  @@index([organizationId, createdAt])
+  @@map("embedding_usage")
+}
+
+model DocumentDeletion {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  documentId String @db.Uuid
+  actorId String @db.Uuid
+  jobId String @db.Uuid
+  reason String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  notBefore DateTime @db.Timestamptz(6)
+  status String @default("pending")
+  completedAt DateTime? @db.Timestamptz(6)
+  lastErrorCode String?
+  @@unique([organizationId, id])
+  @@unique([organizationId, documentId])
+  @@map("document_deletions")
+}
+
+model RetentionPolicy {
+  organizationId String @id @db.Uuid
+  enabled Boolean @default(false)
+  days Int @default(365)
+  actorId String @db.Uuid
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  @@map("retention_policies")
+}
+
+model ProviderUsageArchive {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  deletionId String @db.Uuid
+  usageDate DateTime @db.Date
+  provider String
+  model String
+  calls Int
+  chargedUsd Decimal @db.Decimal(38, 12)
+  inputTokens BigInt @default(0)
+  outputTokens BigInt @default(0)
+  @@unique([organizationId, deletionId, usageDate, provider, model])
+  @@map("provider_usage_archive")
+}
+
+model InvoiceLlmCall {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  jobId          String    @db.Uuid
+  unitId         String    @db.Uuid
+  part           Int
+  attempt        Int
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6)
+  finishedAt     DateTime? @db.Timestamptz(6)
+  status         String    @default("reserved")
+  provider       String
+  model          String
+  adapterVersion String
+  promptVersion  String
+  promptHash     String
+  schemaHash     String
+  inputHash      String
+  responseId     String?
+  usage          Json?
+  response       Json?
+  errorCode      String?
+  reservedUsd    Decimal   @db.Decimal(38, 12)
+  chargedUsd     Decimal   @db.Decimal(38, 12)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, unitId, part, attempt])
+  @@index([organizationId, createdAt])
+  @@map("invoice_llm_calls")
+}

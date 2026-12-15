@@ -1,0 +1,1005 @@
+{
+  "schemaVersion": "1.0",
+  "measuredAt": "2026-12-14T08:41:46.709Z",
+  "sourceReport": "D:\\Data\\Python\\AI-Powered Document Intelligence System\\test-results\\performance\\baseline-sweep\\report.json",
+  "cases": [
+    {
+      "name": "sweep-worker-1",
+      "jobs": [
+        {
+          "jobId": "ef0a2f7e-bb8e-4218-9771-493ebf61727e",
+          "configuration": {
+            "pipelineVersion": "adapters-v1",
+            "runVersion": 1,
+            "sourceHash": "bf9833893788d9b070a729a206aa8f8a153525a22d19a8b1cdf9e4b86ea5d26f",
+            "sourceBytes": "5821",
+            "options": {
+              "maxRows": 500000,
+              "maxCells": 5000000,
+              "maxPages": 1000,
+              "maxPixels": 40000000,
+              "maxSheets": 100,
+              "durationMs": 30000,
+              "maxColumns": 512,
+              "memoryBytes": 1073741824,
+              "rowsPerUnit": 500,
+              "maxCellChars": 32768,
+              "maxFileBytes": 536870912,
+              "maxZipEntries": 10000,
+              "maxArtifactBytes": 2097152,
+              "maxCompressionRatio": 200,
+              "maxDecompressedBytes": 536870912
+            },
+            "representativeUnitOptions": {
+              "kind": "pdf_page",
+              "adapter": {
+                "dpi": 200,
+                "psm": 6,
+                "deskew": true,
+                "locale": "neutral",
+                "ocrMode": "auto",
+                "encoding": "auto",
+                "language": "eng",
+                "dateOrder": "iso",
+                "delimiter": "auto",
+                "preprocess": "grayscale",
+                "orientation": true,
+                "maxSkewDegrees": 5,
+                "minWordConfidence": 40,
+                "ocrTimeoutSeconds": 20,
+                "orientationConfidence": 3
+              },
+              "ordinal": 1,
+              "rowCount": 1,
+              "startRow": 1
+            }
+          },
+          "successfulAttemptsWithTimings": 0,
+          "failedOrLegacyAttemptsWithoutTimings": 17,
+          "stages": {
+            "probe": {
+              "sourceMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "sandboxMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "artifactUploadMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "totalMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              }
+            },
+            "process": {
+              "sourceMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "sandboxMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "artifactUploadMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "totalMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              }
+            }
+          },
+          "peakOverlappingPersistedAttempts": 1,
+          "artifactBytes": "42310",
+          "artifactSamplingPolicy": "all successful units (<=32)",
+          "artifactSamples": [
+            {
+              "artifactId": "19335403-be35-4015-9907-399221ce965c",
+              "unitId": "7b272381-de75-45b3-bce2-4cb899be0c7f",
+              "kind": "pdf_page",
+              "page": 1,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "10a6587f-fa6f-4305-a7d4-8db3bc6b80ad",
+              "unitId": "41f142c9-7e13-43fd-a720-1ed79c2ead3d",
+              "kind": "pdf_page",
+              "page": 2,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "8a1cecd8-0773-4fe7-9a66-648a8c2d8a7c",
+              "unitId": "0212d77a-c6ce-4fa0-a4fe-61d5194909c3",
+              "kind": "pdf_page",
+              "page": 3,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "1f88ff2f-5437-43f1-afbd-5658160820ff",
+              "unitId": "beeb116f-c99a-4b99-aade-0de77516f887",
+              "kind": "pdf_page",
+              "page": 4,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "de84f679-b8ed-45d8-9134-09ade4494aa8",
+              "unitId": "252231da-928d-438b-a10c-bfc3b69ae7c9",
+              "kind": "pdf_page",
+              "page": 5,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "b9ea54c5-00ae-4a76-932f-dbbe58752a46",
+              "unitId": "655aa935-e5d3-4664-a35a-f9f455cc5e53",
+              "kind": "pdf_page",
+              "page": 6,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "1f0030e1-3bed-42b9-9e9d-529ad706ee5c",
+              "unitId": "15bb9400-79a4-46f6-b195-a83d2e8b1754",
+              "kind": "pdf_page",
+              "page": 7,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "75b6ac6b-5d18-46ef-a5cf-1ae02b3a9e9f",
+              "unitId": "5aa75ae9-a1ba-4522-a2e7-49769f7e9934",
+              "kind": "pdf_page",
+              "page": 8,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "0ddd40bd-a3d9-42f6-8cec-7cd51e561f19",
+              "unitId": "fc868c11-a81b-42df-8c10-2b2254f84ec7",
+              "kind": "pdf_page",
+              "page": 9,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "404f2fc5-5b37-44e6-8d62-aab71bbf2471",
+              "unitId": "f0883ce8-c3f8-4346-9adc-ee37fc555425",
+              "kind": "pdf_page",
+              "page": 10,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "a0b02a06-646c-4a1e-a529-4113edd6e3a4",
+              "unitId": "e33c4f33-a437-4bdc-9614-e16743f800ab",
+              "kind": "pdf_page",
+              "page": 11,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "c63a5404-c6bd-473e-8bfe-7b2da0dbf80b",
+              "unitId": "7e9313da-c8ba-4445-8ba4-8d604702e315",
+              "kind": "pdf_page",
+              "page": 12,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "1c2459a3-84d5-470a-a139-0e27cc74395f",
+              "unitId": "5052d743-33f8-4023-9e34-d4ca415e840c",
+              "kind": "pdf_page",
+              "page": 13,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "70cd18f2-b523-4390-a21e-3306965802b1",
+              "unitId": "b1d79d6d-39ec-4f4f-a79b-ef219f7bc79d",
+              "kind": "pdf_page",
+              "page": 14,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "21672bec-0e70-474c-bf04-3f500f941583",
+              "unitId": "608f9f42-efa0-487b-a2f3-8ada2570f4aa",
+              "kind": "pdf_page",
+              "page": 15,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "e4f8f41d-e71a-4712-979f-c771e1fb7231",
+              "unitId": "226d12f2-7f5e-467c-9d48-d60925068664",
+              "kind": "pdf_page",
+              "page": 16,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            }
+          ]
+        }
+      ],
+      "verifiedProgressSamples": 29,
+      "processorMemoryByProgressQuartile": [
+        {
+          "progressPercent": [0, 25],
+          "samples": 4,
+          "sampledPeakCgroupBytes": 142790656
+        },
+        {
+          "progressPercent": [25, 50],
+          "samples": 2,
+          "sampledPeakCgroupBytes": 125038592
+        },
+        {
+          "progressPercent": [50, 75],
+          "samples": 3,
+          "sampledPeakCgroupBytes": 136724480
+        },
+        {
+          "progressPercent": [75, 100],
+          "samples": 3,
+          "sampledPeakCgroupBytes": 143663104
+        }
+      ],
+      "cpuByService": {
+        "api": {
+          "cpuOneCorePercent": 17.17648498392198,
+          "counterResetsExcluded": 0
+        },
+        "worker": {
+          "cpuOneCorePercent": 19.334168785358962,
+          "counterResetsExcluded": 0
+        },
+        "document-processor": {
+          "cpuOneCorePercent": 97.07649759953601,
+          "counterResetsExcluded": 0
+        },
+        "postgres": {
+          "cpuOneCorePercent": 9.172471660297472,
+          "counterResetsExcluded": 0
+        },
+        "redis": {
+          "cpuOneCorePercent": 5.115539965642879,
+          "counterResetsExcluded": 0
+        },
+        "minio": {
+          "cpuOneCorePercent": 7.694216162566892,
+          "counterResetsExcluded": 0
+        }
+      }
+    },
+    {
+      "name": "sweep-worker-2",
+      "jobs": [
+        {
+          "jobId": "db68f4f9-f2c8-4c6b-b3c3-afb4517d6cdc",
+          "configuration": {
+            "pipelineVersion": "adapters-v1",
+            "runVersion": 1,
+            "sourceHash": "bf9833893788d9b070a729a206aa8f8a153525a22d19a8b1cdf9e4b86ea5d26f",
+            "sourceBytes": "5821",
+            "options": {
+              "maxRows": 500000,
+              "maxCells": 5000000,
+              "maxPages": 1000,
+              "maxPixels": 40000000,
+              "maxSheets": 100,
+              "durationMs": 30000,
+              "maxColumns": 512,
+              "memoryBytes": 1073741824,
+              "rowsPerUnit": 500,
+              "maxCellChars": 32768,
+              "maxFileBytes": 536870912,
+              "maxZipEntries": 10000,
+              "maxArtifactBytes": 2097152,
+              "maxCompressionRatio": 200,
+              "maxDecompressedBytes": 536870912
+            },
+            "representativeUnitOptions": {
+              "kind": "pdf_page",
+              "adapter": {
+                "dpi": 200,
+                "psm": 6,
+                "deskew": true,
+                "locale": "neutral",
+                "ocrMode": "auto",
+                "encoding": "auto",
+                "language": "eng",
+                "dateOrder": "iso",
+                "delimiter": "auto",
+                "preprocess": "grayscale",
+                "orientation": true,
+                "maxSkewDegrees": 5,
+                "minWordConfidence": 40,
+                "ocrTimeoutSeconds": 20,
+                "orientationConfidence": 3
+              },
+              "ordinal": 2,
+              "rowCount": 1,
+              "startRow": 1
+            }
+          },
+          "successfulAttemptsWithTimings": 0,
+          "failedOrLegacyAttemptsWithoutTimings": 37,
+          "stages": {
+            "probe": {
+              "sourceMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "sandboxMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "artifactUploadMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "totalMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              }
+            },
+            "process": {
+              "sourceMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "sandboxMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "artifactUploadMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              },
+              "totalMs": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              }
+            }
+          },
+          "peakOverlappingPersistedAttempts": 2,
+          "artifactBytes": "23845",
+          "artifactSamplingPolicy": "all successful units (<=32)",
+          "artifactSamples": [
+            {
+              "artifactId": "0dae571f-b32e-4fe1-abf2-e5e4bc615c37",
+              "unitId": "f03dd22c-afbc-4728-9ff4-a1cd01b5e24a",
+              "kind": "pdf_page",
+              "page": 1,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "9cd1b67d-a677-4f1c-89d0-0f88dc34b4ac",
+              "unitId": "165f6af9-71a6-4500-936a-15e3bb1ec10c",
+              "kind": "pdf_page",
+              "page": 5,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "4eb8ea34-4685-43a2-9318-ae5f0037efb6",
+              "unitId": "66aa0af0-3d25-4d11-a56b-3086f7794bed",
+              "kind": "pdf_page",
+              "page": 6,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 42,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9761904761904762
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "a518cb95-3b45-4412-94b7-6a13edf94843",
+              "unitId": "32b17af6-d918-4d5a-a230-d89a4675ecf1",
+              "kind": "pdf_page",
+              "page": 10,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "d875973c-dfe7-48df-829a-09ec053f8920",
+              "unitId": "5f02faf7-dc0b-4e0f-8214-c34b16ecb54a",
+              "kind": "pdf_page",
+              "page": 11,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "01b8f6bc-f737-480c-84e3-acef2d8b5969",
+              "unitId": "c12e406f-d475-4e4a-bb28-d1086d62709b",
+              "kind": "pdf_page",
+              "page": 14,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "beaced44-ab64-45b2-a293-fae6e758744a",
+              "unitId": "29aebcba-e7c5-4b83-abb8-07d6a80d97d0",
+              "kind": "pdf_page",
+              "page": 12,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "a2c6913b-8f95-438b-90c1-768322821137",
+              "unitId": "e0c2d5d8-5d4d-446e-b266-0949cd3adb23",
+              "kind": "pdf_page",
+              "page": 16,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            },
+            {
+              "artifactId": "1412250d-4b68-4e7c-83f4-914e5a8ec55e",
+              "unitId": "fd2a55f9-56b9-48d2-8b1b-af5ab4289795",
+              "kind": "pdf_page",
+              "page": 15,
+              "digitalWords": 8,
+              "ocrWords": 0,
+              "engines": [
+                {
+                  "name": "pdfplumber",
+                  "version": "0.11.11",
+                  "configuration": {}
+                },
+                {
+                  "name": "pypdfium2",
+                  "version": "5.15.2",
+                  "configuration": {}
+                }
+              ],
+              "quality": {
+                "digitalCharacterCount": 43,
+                "digitalWordCount": 8,
+                "digitalAlphanumericFraction": 0.9767441860465116
+              },
+              "warnings": []
+            }
+          ]
+        }
+      ],
+      "verifiedProgressSamples": 23,
+      "processorMemoryByProgressQuartile": [
+        {
+          "progressPercent": [0, 25],
+          "samples": 3,
+          "sampledPeakCgroupBytes": 144191488
+        },
+        {
+          "progressPercent": [25, 50],
+          "samples": 2,
+          "sampledPeakCgroupBytes": 127598592
+        },
+        {
+          "progressPercent": [50, 75],
+          "samples": 2,
+          "sampledPeakCgroupBytes": 143368192
+        },
+        {
+          "progressPercent": [75, 100],
+          "samples": 2,
+          "sampledPeakCgroupBytes": 128901120
+        }
+      ],
+      "cpuByService": {
+        "api": {
+          "cpuOneCorePercent": 16.304841076817212,
+          "counterResetsExcluded": 0
+        },
+        "worker": {
+          "cpuOneCorePercent": 26.883209149448444,
+          "counterResetsExcluded": 0
+        },
+        "document-processor": {
+          "cpuOneCorePercent": 78.40505887972222,
+          "counterResetsExcluded": 0
+        },
+        "postgres": {
+          "cpuOneCorePercent": 10.681798834609873,
+          "counterResetsExcluded": 0
+        },
+        "redis": {
+          "cpuOneCorePercent": 5.627296614872021,
+          "counterResetsExcluded": 0
+        },
+        "minio": {
+          "cpuOneCorePercent": 7.684160467379984,
+          "counterResetsExcluded": 0
+        }
+      }
+    }
+  ],
+  "actualChildren": {
+    "status": "not_run",
+    "reason": "Optional children observer file unavailable"
+  }
+}

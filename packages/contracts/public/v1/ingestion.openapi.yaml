@@ -1,0 +1,138 @@
+openapi: 3.1.0
+info:
+  title: Document Intelligence ingestion extension
+  version: 1.1.0
+  description: Upload and processing routes under the existing public API prefix. See docs/ingestion.md for limits, states and recovery semantics.
+security: [{ bearerAuth: [] }]
+paths:
+  /api/v1/upload-batches:
+    post:
+      parameters: [{ $ref: '#/components/parameters/Idempotency' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [files]
+              additionalProperties: false
+              properties:
+                files:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [clientId, name, byteLength]
+                    properties:
+                      clientId: { type: string, format: uuid }
+                      name: { type: string, minLength: 1, maxLength: 255 }
+                      byteLength: { type: integer, minimum: 0, maximum: 9007199254740991 }
+      responses:
+        '201': { description: Batch with individual file admission outcomes }
+        '409': { description: Idempotency key was used with a different manifest }
+        '413': { description: Batch file count exceeds configured admission limit }
+  /api/v1/upload-batches/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      responses:
+        '200': { description: Batch and independent upload/processing outcomes }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/documents/{id}/content:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    put:
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        '200':
+          {
+            description: Sealed source metadata and current run,
+            or previous immutable result on repeated PUT,
+          }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Active upload lease, cancellation or expired admission }
+        '413': { description: File exceeds byte limit }
+        '415': { description: Unsupported media content or request content type }
+        '422': { description: Empty, mismatched or invalid upload content }
+        '429': { description: Active upload capacity is full }
+  /api/v1/documents/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      responses:
+        '200': { description: Document metadata, separate review state and current run progress }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/documents/{id}/runs:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      responses:
+        '200': { description: Latest 50 historical run versions }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/documents/{id}/reprocess:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      parameters: [{ $ref: '#/components/parameters/Idempotency' }]
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '202': { description: New versioned run over the immutable source }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Source is not sealed or concurrent run changed }
+  /api/v1/jobs/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      responses:
+        '200': { description: Persisted job and aggregate unit progress }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/jobs/{id}/units:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      parameters:
+        - { name: after, in: query, schema: { type: string, maxLength: 200 } }
+      responses:
+        '200': { description: Up to 50 units with artifact IDs, attempts and nextCursor }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/jobs/{id}/cancel:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '200': { description: Cancelled run with successful partial artifacts retained }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Run already completed or unsupported kind }
+  /api/v1/jobs/{id}/retry-failed:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '202': { description: Failed units requeued, successful units retained }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Invalid current-run retry state or unsealed source }
+  /api/v1/artifacts/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      responses:
+        '200': { description: Authorized normalized or structure JSON artifact stream }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    Idempotency:
+      { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+  requestBodies:
+    Reason:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [reason]
+            properties:
+              reason: { type: string, minLength: 1, maxLength: 500 }
+  responses:
+    NotFound: { description: Resource not found in the caller's organization }

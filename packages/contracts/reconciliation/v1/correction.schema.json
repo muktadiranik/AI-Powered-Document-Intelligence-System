@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "fromVersionId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "expectedRevision": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "reason": { "type": "string", "minLength": 1, "maxLength": 1000 },
+    "fields": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "invoiceNumber",
+          "invoiceDate",
+          "supplierName",
+          "customerName",
+          "currency",
+          "subtotal",
+          "tax",
+          "total"
+        ]
+      },
+      "additionalProperties": { "$ref": "#/$defs/__schema0" }
+    },
+    "lineItems": {
+      "default": [],
+      "maxItems": 200,
+      "type": "array",
+      "items": { "$ref": "#/$defs/__schema2" }
+    }
+  },
+  "required": ["fromVersionId", "reason", "fields", "lineItems"],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "object",
+      "properties": {
+        "raw": {
+          "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 2000 }, { "type": "null" }]
+        },
+        "value": {
+          "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 2000 }, { "type": "null" }]
+        },
+        "evidenceIds": {
+          "minItems": 1,
+          "maxItems": 20,
+          "type": "array",
+          "items": { "$ref": "#/$defs/__schema1" }
+        },
+        "unavailableReason": {
+          "anyOf": [
+            { "type": "string", "enum": ["missing", "ambiguous", "unreadable", "unsupported"] },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": ["raw", "value", "evidenceIds", "unavailableReason"],
+      "additionalProperties": false
+    },
+    "__schema1": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "lineItemId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "description",
+              "code",
+              "quantity",
+              "unit",
+              "unitPrice",
+              "discount",
+              "tax",
+              "lineAmount"
+            ]
+          },
+          "additionalProperties": { "$ref": "#/$defs/__schema0" }
+        }
+      },
+      "required": ["lineItemId", "fields"],
+      "additionalProperties": false
+    }
+  }
+}

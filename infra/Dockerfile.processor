@@ -1,0 +1,15 @@
+# syntax=docker/dockerfile:1
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 UV_PYTHON_DOWNLOADS=never
+RUN rm -f /etc/apt/apt.conf.d/docker-clean
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt,sharing=locked apt-get -o Acquire::Retries=3 update && apt-get -o Acquire::Retries=3 install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd libgomp1 ca-certificates
+RUN pip install --no-cache-dir uv==0.13.1
+WORKDIR /app/services/document-processor
+COPY services/document-processor/pyproject.toml services/document-processor/uv.lock ./
+COPY services/document-processor/src ./src
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev
+ENV PATH="/app/services/document-processor/.venv/bin:$PATH"
+ENV OMP_THREAD_LIMIT=2 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+USER 10001:10001
+EXPOSE 8000
+CMD ["uvicorn", "document_processor.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--limit-concurrency", "8", "--timeout-graceful-shutdown", "60"]

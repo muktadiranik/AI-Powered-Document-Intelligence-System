@@ -1,0 +1,14 @@
+# Deterministic transport tests only. Never use the fake provider to assess semantic quality.
+services:
+  api:
+    environment:
+      EMBEDDING_PROVIDER: fake
+      EMBEDDING_MODEL: FAKE-bag-of-words
+      EMBEDDING_MODEL_VERSION: test-v1
+      EMBEDDING_DIMENSIONS: 32
+  worker:
+    environment:
+      EMBEDDING_PROVIDER: fake
+      EMBEDDING_MODEL: FAKE-bag-of-words
+      EMBEDDING_MODEL_VERSION: test-v1
+      EMBEDDING_DIMENSIONS: 32

@@ -1,0 +1,38 @@
+{
+  "services": {
+    "api": {
+      "environment": {
+        "WORKER_CONCURRENCY": "4",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "4",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      }
+    },
+    "worker": {
+      "environment": {
+        "WORKER_CONCURRENCY": "4",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "4",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      }
+    },
+    "document-processor": {
+      "environment": {
+        "PROCESSOR_CONCURRENCY": "2",
+        "PROCESSOR_MAX_UNIT_MEMORY_BYTES": "536870912",
+        "PROCESSOR_CACHE_BYTES": "134217728",
+        "PROCESSOR_MEMORY_BUDGET_BYTES": "1879048192"
+      }
+    }
+  }
+}

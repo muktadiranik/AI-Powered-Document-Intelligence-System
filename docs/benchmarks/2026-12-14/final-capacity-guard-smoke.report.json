@@ -1,0 +1,1352 @@
+{
+  "schemaVersion": "1.0",
+  "startedAt": "2026-12-14T08:43:22.854Z",
+  "mode": "safe",
+  "scenario": "batch",
+  "synthetic": true,
+  "purpose": "Stress and recovery; no representative accuracy or production daily capacity claim",
+  "command": "npm run bench:run -- --scenario batch --uploads 2 --workers 2 --digital-pages 16 --ocr-pages 8 --output test-results/performance/final-capacity-guard-smoke",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-8750H CPU @ 2.20GHz",
+    "logicalCpus": 12,
+    "ramBytes": 34203754496,
+    "node": "v26.12.0"
+  },
+  "limits": {
+    "uploads": 2,
+    "workers": 2,
+    "processorSlots": 2,
+    "digitalPages": 16,
+    "ocrPages": 8,
+    "timeoutMsPerCase": 3600000
+  },
+  "provider": {
+    "enabled": false,
+    "provider": "disabled",
+    "model": null,
+    "runBudgetUsd": "0",
+    "dailyBudgetUsd": "0",
+    "billedCost": null
+  },
+  "cases": [
+    {
+      "name": "batch-uploads-2",
+      "startedAt": "2026-12-14T08:44:05.741Z",
+      "profile": {
+        "WORKER_CONCURRENCY": "2",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      },
+      "jobs": [
+        "90e15354-ffdf-45bb-8dfb-e5d834432664",
+        "a3208d15-b44d-409c-90e0-c20b36f68f24",
+        "0b08fa23-91c5-4004-aea2-3f89d455246f",
+        "4c923893-579f-4e91-b414-62ca4800d360",
+        "e1eaca1d-2bc6-4208-979d-45895820b09f",
+        "8100d41b-c7c1-4a2f-ac04-9ba6e505e329",
+        "3d8b46c5-fb6d-4159-832a-7686b182d40a",
+        "505fd8f1-74f8-4318-b5a9-e9fc6fd78677"
+      ],
+      "documents": [
+        "5086599f-766b-49ca-bf6b-53d68b95ca92",
+        "8bb56957-7295-4ceb-b360-f629dba1631d",
+        "a8956eef-90e3-4f8e-8bad-a602eca14769",
+        "d6415415-d024-48c9-ad07-b7bc5e3e8bf3",
+        "a35fc3d8-5fbf-424b-bb6b-15a26c60ce5d",
+        "c3267c98-c63a-41b6-a298-4bd958e3a7ed",
+        "593b2b83-f161-4537-aaf3-bd06ef2689b6",
+        "08f45842-5398-4e95-b670-31eafce267ec"
+      ],
+      "uploadResults": [
+        {
+          "file": "digital-invoice.pdf",
+          "documentId": "5086599f-766b-49ca-bf6b-53d68b95ca92",
+          "status": 200,
+          "elapsedMs": 252.53429999999935,
+          "response": {
+            "id": "5086599f-766b-49ca-bf6b-53d68b95ca92",
+            "name": "digital-invoice.pdf",
+            "uploadBatchId": "c982f26b-7b37-4fbe-b9b9-5fef44b0aeb3",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "623",
+            "sha256": "a0e71c824d263cfc998647e610625871695c5022e0718bc72a5bb005c1c2d3eb",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "29f50a3a-227f-4501-9d6f-f60ea99f1f4a",
+            "currentJobId": "90e15354-ffdf-45bb-8dfb-e5d834432664",
+            "createdAt": "2026-12-14T08:44:08.986Z",
+            "job": {
+              "id": "90e15354-ffdf-45bb-8dfb-e5d834432664",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "5086599f-766b-49ca-bf6b-53d68b95ca92",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:44:09.018Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "invoice.jpg",
+          "documentId": "8bb56957-7295-4ceb-b360-f629dba1631d",
+          "status": 200,
+          "elapsedMs": 253.98470000000088,
+          "response": {
+            "id": "8bb56957-7295-4ceb-b360-f629dba1631d",
+            "name": "invoice.jpg",
+            "uploadBatchId": "c982f26b-7b37-4fbe-b9b9-5fef44b0aeb3",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "10414",
+            "sha256": "b5a2bb883294be0b54c3f9fa229fa5342ad119f3f38b87bf9de3149b418bd943",
+            "format": "jpeg",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "135ed3ff-f0ad-44c2-8541-c3132cc2924c",
+            "currentJobId": "a3208d15-b44d-409c-90e0-c20b36f68f24",
+            "createdAt": "2026-12-14T08:44:09.169Z",
+            "job": {
+              "id": "a3208d15-b44d-409c-90e0-c20b36f68f24",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "8bb56957-7295-4ceb-b360-f629dba1631d",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:44:09.174Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "invoice.png",
+          "documentId": "a8956eef-90e3-4f8e-8bad-a602eca14769",
+          "status": 200,
+          "elapsedMs": 118.732600000003,
+          "response": {
+            "id": "a8956eef-90e3-4f8e-8bad-a602eca14769",
+            "name": "invoice.png",
+            "uploadBatchId": "c982f26b-7b37-4fbe-b9b9-5fef44b0aeb3",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "7584",
+            "sha256": "2b22363bd9722e2760ad33b94b87963bb079b3e6f99470e169f2a0c8fa6836bc",
+            "format": "png",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "e9e5c3e9-d785-4e66-891c-ab4ab5930654",
+            "currentJobId": "0b08fa23-91c5-4004-aea2-3f89d455246f",
+            "createdAt": "2026-12-14T08:44:09.204Z",
+            "job": {
+              "id": "0b08fa23-91c5-4004-aea2-3f89d455246f",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "a8956eef-90e3-4f8e-8bad-a602eca14769",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:44:09.209Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "two-frames.tiff",
+          "documentId": "d6415415-d024-48c9-ad07-b7bc5e3e8bf3",
+          "status": 200,
+          "elapsedMs": 121.10169999999925,
+          "response": {
+            "id": "d6415415-d024-48c9-ad07-b7bc5e3e8bf3",
+            "name": "two-frames.tiff",
+            "uploadBatchId": "c982f26b-7b37-4fbe-b9b9-5fef44b0aeb3",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "13632",
+            "sha256": "4d69eb0395c92c7b22afd1cc8303183fefa48247cab6559d662701d7998531da",
+            "format": "tiff",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "51c7953b-a4e1-43ad-9bd1-e41b26acb83e",
+            "currentJobId": "4c923893-579f-4e91-b414-62ca4800d360",
+            "createdAt": "2026-12-14T08:44:09.237Z",
+            "job": {
+              "id": "4c923893-579f-4e91-b414-62ca4800d360",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "d6415415-d024-48c9-ad07-b7bc5e3e8bf3",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:44:09.242Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "two-sheets.xlsx",
+          "documentId": "a35fc3d8-5fbf-424b-bb6b-15a26c60ce5d",
+          "status": 200,
+          "elapsedMs": 94.8205999999991,
+          "response": {
+            "id": "a35fc3d8-5fbf-424b-bb6b-15a26c60ce5d",
+            "name": "two-sheets.xlsx",
+            "uploadBatchId": "c982f26b-7b37-4fbe-b9b9-5fef44b0aeb3",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "5430",
+            "sha256": "c1a7811e08b254e30f55997a1209b1179c672fc444739dd13eb23c58bbdbeb12",
+            "format": "xlsx",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "6aa203a1-4ad2-4f69-9733-a6328bd403e6",
+            "currentJobId": "e1eaca1d-2bc6-4208-979d-45895820b09f",
+            "createdAt": "2026-12-14T08:44:09.267Z",
+            "job": {
+              "id": "e1eaca1d-2bc6-4208-979d-45895820b09f",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "a35fc3d8-5fbf-424b-bb6b-15a26c60ce5d",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:44:09.276Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "legacy.xls",
+          "documentId": "c3267c98-c63a-41b6-a298-4bd958e3a7ed",
+          "status": 200,
+          "elapsedMs": 99.69640000000072,
+          "response": {
+            "id": "c3267c98-c63a-41b6-a298-4bd958e3a7ed",
+            "name": "legacy.xls",
+            "uploadBatchId": "c982f26b-7b37-4fbe-b9b9-5fef44b0aeb3",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "5632",
+            "sha256": "16c484fb9d1fcfc611dfffbe4d0d38b5b43e353ec8598870c058a5b37552ad52",
+            "format": "xls",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "d899fa13-8a9f-4324-87a1-df19ce1cb78d",
+            "currentJobId": "8100d41b-c7c1-4a2f-ac04-9ba6e505e329",
+            "createdAt": "2026-12-14T08:44:09.301Z",
+            "job": {
+              "id": "8100d41b-c7c1-4a2f-ac04-9ba6e505e329",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "c3267c98-c63a-41b6-a298-4bd958e3a7ed",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:44:09.305Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "transactions.csv",
+          "documentId": "593b2b83-f161-4537-aaf3-bd06ef2689b6",
+          "status": 200,
+          "elapsedMs": 208.3721000000005,
+          "response": {
+            "id": "593b2b83-f161-4537-aaf3-bd06ef2689b6",
+            "name": "transactions.csv",
+            "uploadBatchId": "c982f26b-7b37-4fbe-b9b9-5fef44b0aeb3",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "205",
+            "sha256": "f855dffb5a854e03da618e50348f3fc0f7c844f7bbd43e1c9bd9cb823b568ec4",
+            "format": "csv",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "1eb703ce-f116-4074-8154-480974dd887a",
+            "currentJobId": "3d8b46c5-fb6d-4159-832a-7686b182d40a",
+            "createdAt": "2026-12-14T08:44:09.330Z",
+            "job": {
+              "id": "3d8b46c5-fb6d-4159-832a-7686b182d40a",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "593b2b83-f161-4537-aaf3-bd06ef2689b6",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:44:09.333Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "corrupted.pdf",
+          "documentId": "08f45842-5398-4e95-b670-31eafce267ec",
+          "status": 200,
+          "elapsedMs": 216.41949999999633,
+          "response": {
+            "id": "08f45842-5398-4e95-b670-31eafce267ec",
+            "name": "corrupted.pdf",
+            "uploadBatchId": "c982f26b-7b37-4fbe-b9b9-5fef44b0aeb3",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "42",
+            "sha256": "23f2d8766c738373698e23c44c705193076d71774933f4505964e3b27ce54200",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "2deecfca-d572-44a7-a55c-ac86ce2af0f3",
+            "currentJobId": "505fd8f1-74f8-4318-b5a9-e9fc6fd78677",
+            "createdAt": "2026-12-14T08:44:09.352Z",
+            "job": {
+              "id": "505fd8f1-74f8-4318-b5a9-e9fc6fd78677",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "08f45842-5398-4e95-b670-31eafce267ec",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:44:09.356Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        }
+      ],
+      "checks": {
+        "deployment": [
+          {
+            "name": "/docintel-foundation-api-1",
+            "imageId": "sha256:86a09e2f210c34a188f0ae1c43c2b848008f96851bea4b613ea0a946a078a93a",
+            "image": "docintel-node:foundation",
+            "memoryBytes": 1073741824,
+            "nanoCpus": 0,
+            "pidsLimit": null
+          },
+          {
+            "name": "/docintel-foundation-document-processor-1",
+            "imageId": "sha256:60f5edc9431c6560a368cbd721a9c7db8a848af5b3a6be9b549c24403c752a66",
+            "image": "docintel-foundation-document-processor",
+            "memoryBytes": 2147483648,
+            "nanoCpus": 2000000000,
+            "pidsLimit": 64
+          },
+          {
+            "name": "/docintel-foundation-minio-1",
+            "imageId": "sha256:cbd057a9b5ba4228d89b2b170bbba0037ef4c2ec47b520af8baf0f99d1399107",
+            "image": "docintel-minio:source-pinned",
+            "memoryBytes": 1073741824,
+            "nanoCpus": 0,
+            "pidsLimit": null
+          },
+          {
+            "name": "/docintel-foundation-postgres-1",
+            "imageId": "sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061",
+            "image": "pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061",
+            "memoryBytes": 1073741824,
+            "nanoCpus": 0,
+            "pidsLimit": null
+          },
+          {
+            "name": "/docintel-foundation-redis-1",
+            "imageId": "sha256:c2f846a0f0768d6b8049518442de3de14b71e07e12a1450fcb2573602ac0dcf3",
+            "image": "redis:8.2-alpine@sha256:c2f846a0f0768d6b8049518442de3de14b71e07e12a1450fcb2573602ac0dcf3",
+            "memoryBytes": 536870912,
+            "nanoCpus": 0,
+            "pidsLimit": null
+          },
+          {
+            "name": "/docintel-foundation-web-1",
+            "imageId": "sha256:505cce7fd414330528accc9af4de5ced50ff5c90142d7aaba8fdb0e30e0e451f",
+            "image": "docintel-foundation-web",
+            "memoryBytes": 134217728,
+            "nanoCpus": 0,
+            "pidsLimit": null
+          },
+          {
+            "name": "/docintel-foundation-worker-1",
+            "imageId": "sha256:86a09e2f210c34a188f0ae1c43c2b848008f96851bea4b613ea0a946a078a93a",
+            "image": "docintel-node:foundation",
+            "memoryBytes": 1073741824,
+            "nanoCpus": 0,
+            "pidsLimit": null
+          }
+        ],
+        "independentFileOutcomes": [
+          {
+            "file": "digital-invoice.pdf",
+            "jobId": "90e15354-ffdf-45bb-8dfb-e5d834432664"
+          },
+          {
+            "file": "invoice.jpg",
+            "jobId": "a3208d15-b44d-409c-90e0-c20b36f68f24"
+          },
+          {
+            "file": "invoice.png",
+            "jobId": "0b08fa23-91c5-4004-aea2-3f89d455246f"
+          },
+          {
+            "file": "two-frames.tiff",
+            "jobId": "4c923893-579f-4e91-b414-62ca4800d360"
+          },
+          {
+            "file": "two-sheets.xlsx",
+            "jobId": "e1eaca1d-2bc6-4208-979d-45895820b09f"
+          },
+          {
+            "file": "legacy.xls",
+            "jobId": "8100d41b-c7c1-4a2f-ac04-9ba6e505e329"
+          },
+          {
+            "file": "transactions.csv",
+            "jobId": "3d8b46c5-fb6d-4159-832a-7686b182d40a"
+          },
+          {
+            "file": "corrupted.pdf",
+            "jobId": "505fd8f1-74f8-4318-b5a9-e9fc6fd78677"
+          }
+        ],
+        "apiResponsivenessTarget": {
+          "target": "p95 <= 1000ms and no non-200 probes",
+          "met": true,
+          "non200": 0
+        },
+        "persistedProgressArithmetic": "passed for every sampled progress response",
+        "zeroLlmCalls": true
+      },
+      "measurements": {
+        "wallMs": 31017.017200000002,
+        "jobs": [
+          {
+            "jobId": "90e15354-ffdf-45bb-8dfb-e5d834432664",
+            "documentId": "5086599f-766b-49ca-bf6b-53d68b95ca92",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 2,
+              "completed": 2,
+              "succeeded": 2,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 15215,
+            "initialQueueWaitMs": 1976,
+            "perUnitCreationToFirstClaim": {
+              "count": 2,
+              "p50Ms": 1929,
+              "p95Ms": 7944,
+              "maxMs": 7944
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 2259,
+                "p95Ms": 2259,
+                "maxMs": 2259,
+                "cumulativeWorkMs": 2259
+              },
+              "process": {
+                "count": 1,
+                "p50Ms": 3045,
+                "p95Ms": 3045,
+                "maxMs": 3045,
+                "cumulativeWorkMs": 3045
+              }
+            },
+            "successfulPdfPages": 1,
+            "pagesPerMinuteIncludingQueue": 3.9434768320736118,
+            "units": 2,
+            "artifacts": 2,
+            "attempts": 2,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "a3208d15-b44d-409c-90e0-c20b36f68f24",
+            "documentId": "8bb56957-7295-4ceb-b360-f629dba1631d",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 2,
+              "completed": 2,
+              "succeeded": 2,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 15205,
+            "initialQueueWaitMs": 1917,
+            "perUnitCreationToFirstClaim": {
+              "count": 2,
+              "p50Ms": 1907,
+              "p95Ms": 7839,
+              "maxMs": 7839
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 2160,
+                "p95Ms": 2160,
+                "maxMs": 2160,
+                "cumulativeWorkMs": 2160
+              },
+              "process": {
+                "count": 1,
+                "p50Ms": 3298,
+                "p95Ms": 3298,
+                "maxMs": 3298,
+                "cumulativeWorkMs": 3298
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 2,
+            "artifacts": 2,
+            "attempts": 2,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "0b08fa23-91c5-4004-aea2-3f89d455246f",
+            "documentId": "a8956eef-90e3-4f8e-8bad-a602eca14769",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 2,
+              "completed": 2,
+              "succeeded": 2,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 19396,
+            "initialQueueWaitMs": 4162,
+            "perUnitCreationToFirstClaim": {
+              "count": 2,
+              "p50Ms": 4157,
+              "p95Ms": 8960,
+              "maxMs": 8960
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1933,
+                "p95Ms": 1933,
+                "maxMs": 1933,
+                "cumulativeWorkMs": 1933
+              },
+              "process": {
+                "count": 1,
+                "p50Ms": 4346,
+                "p95Ms": 4346,
+                "maxMs": 4346,
+                "cumulativeWorkMs": 4346
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 2,
+            "artifacts": 2,
+            "attempts": 2,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "4c923893-579f-4e91-b414-62ca4800d360",
+            "documentId": "d6415415-d024-48c9-ad07-b7bc5e3e8bf3",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 3,
+              "completed": 3,
+              "succeeded": 3,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 23066,
+            "initialQueueWaitMs": 4134,
+            "perUnitCreationToFirstClaim": {
+              "count": 3,
+              "p50Ms": 8858,
+              "p95Ms": 13082,
+              "maxMs": 13082
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 2188,
+                "p95Ms": 2188,
+                "maxMs": 2188,
+                "cumulativeWorkMs": 2188
+              },
+              "process": {
+                "count": 2,
+                "p50Ms": 3667,
+                "p95Ms": 4440,
+                "maxMs": 4440,
+                "cumulativeWorkMs": 8107
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 3,
+            "artifacts": 3,
+            "attempts": 3,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "e1eaca1d-2bc6-4208-979d-45895820b09f",
+            "documentId": "a35fc3d8-5fbf-424b-bb6b-15a26c60ce5d",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 3,
+              "completed": 3,
+              "succeeded": 3,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 25241,
+            "initialQueueWaitMs": 6068,
+            "perUnitCreationToFirstClaim": {
+              "count": 3,
+              "p50Ms": 13318,
+              "p95Ms": 13577,
+              "maxMs": 13577
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 3435,
+                "p95Ms": 3435,
+                "maxMs": 3435,
+                "cumulativeWorkMs": 3435
+              },
+              "process": {
+                "count": 2,
+                "p50Ms": 2165,
+                "p95Ms": 2270,
+                "maxMs": 2270,
+                "cumulativeWorkMs": 4435
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 3,
+            "artifacts": 3,
+            "attempts": 3,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "8100d41b-c7c1-4a2f-ac04-9ba6e505e329",
+            "documentId": "c3267c98-c63a-41b6-a298-4bd958e3a7ed",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 2,
+              "completed": 2,
+              "succeeded": 2,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 22755,
+            "initialQueueWaitMs": 6348,
+            "perUnitCreationToFirstClaim": {
+              "count": 2,
+              "p50Ms": 6341,
+              "p95Ms": 10172,
+              "maxMs": 10172
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 3070,
+                "p95Ms": 3070,
+                "maxMs": 3070,
+                "cumulativeWorkMs": 3070
+              },
+              "process": {
+                "count": 1,
+                "p50Ms": 3168,
+                "p95Ms": 3168,
+                "maxMs": 3168,
+                "cumulativeWorkMs": 3168
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 2,
+            "artifacts": 2,
+            "attempts": 2,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "3d8b46c5-fb6d-4159-832a-7686b182d40a",
+            "documentId": "593b2b83-f161-4537-aaf3-bd06ef2689b6",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 2,
+              "completed": 2,
+              "succeeded": 2,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 27042,
+            "initialQueueWaitMs": 9428,
+            "perUnitCreationToFirstClaim": {
+              "count": 2,
+              "p50Ms": 9425,
+              "p95Ms": 13366,
+              "maxMs": 13366
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 2275,
+                "p95Ms": 2275,
+                "maxMs": 2275,
+                "cumulativeWorkMs": 2275
+              },
+              "process": {
+                "count": 1,
+                "p50Ms": 1981,
+                "p95Ms": 1981,
+                "maxMs": 1981,
+                "cumulativeWorkMs": 1981
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 2,
+            "artifacts": 2,
+            "attempts": 2,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "505fd8f1-74f8-4318-b5a9-e9fc6fd78677",
+            "documentId": "08f45842-5398-4e95-b670-31eafce267ec",
+            "status": "failed",
+            "errorCode": "CORRUPT_INPUT",
+            "progress": {
+              "total": 1,
+              "completed": 1,
+              "succeeded": 0,
+              "failed": 1,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 0,
+              "discoveryComplete": false
+            },
+            "jobEndToEndMs": 11805,
+            "initialQueueWaitMs": 9456,
+            "perUnitCreationToFirstClaim": {
+              "count": 1,
+              "p50Ms": 9452,
+              "p95Ms": 9452,
+              "maxMs": 9452
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 2331,
+                "p95Ms": 2331,
+                "maxMs": 2331,
+                "cumulativeWorkMs": 2331
+              },
+              "process": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 1,
+            "artifacts": 0,
+            "attempts": 1,
+            "retries": 0,
+            "failedAttempts": 1,
+            "errorCodes": {
+              "CORRUPT_INPUT": 1
+            }
+          }
+        ],
+        "services": {
+          "api": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 171794432,
+            "firstCgroupBytes": 139935744,
+            "lastCgroupBytes": 157708288,
+            "lifetimePeakBytes": 275349504,
+            "cpuOneCorePercent": 28.732130438865024
+          },
+          "worker": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 209809408,
+            "firstCgroupBytes": 209809408,
+            "lastCgroupBytes": 191447040,
+            "lifetimePeakBytes": 247103488,
+            "cpuOneCorePercent": 31.557834888564052
+          },
+          "document-processor": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 161103872,
+            "firstCgroupBytes": 107749376,
+            "lastCgroupBytes": 108904448,
+            "lifetimePeakBytes": 244514816,
+            "cpuOneCorePercent": 168.75970400291305
+          },
+          "postgres": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 118784000,
+            "firstCgroupBytes": 91541504,
+            "lastCgroupBytes": 112324608,
+            "lifetimePeakBytes": 133029888,
+            "cpuOneCorePercent": 15.018804745672844
+          },
+          "redis": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 11751424,
+            "firstCgroupBytes": 10895360,
+            "lastCgroupBytes": 11579392,
+            "lifetimePeakBytes": 26066944,
+            "cpuOneCorePercent": 5.026400105674534
+          },
+          "minio": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 178151424,
+            "firstCgroupBytes": 176992256,
+            "lastCgroupBytes": 173146112,
+            "lifetimePeakBytes": 382914560,
+            "cpuOneCorePercent": 9.750663868118606
+          }
+        },
+        "apiLatency": {
+          "count": 35,
+          "p50Ms": 26.767400000004272,
+          "p95Ms": 270.13840000001073,
+          "maxMs": 679.0288
+        },
+        "databaseBefore": {
+          "databaseBytes": "39646899",
+          "inserted": "42795",
+          "updated": "52279",
+          "deleted": "3100",
+          "blocksRead": "5701",
+          "blocksHit": "7660764",
+          "tempBytes": "0"
+        },
+        "databaseAfter": {
+          "databaseBytes": "39835315",
+          "inserted": "43000",
+          "updated": "52712",
+          "deleted": "3100",
+          "blocksRead": "5703",
+          "blocksHit": "7707318",
+          "tempBytes": "0"
+        },
+        "objectVersions": [
+          {
+            "documentId": "5086599f-766b-49ca-bf6b-53d68b95ca92",
+            "versions": 3,
+            "bytes": 3488
+          },
+          {
+            "documentId": "8bb56957-7295-4ceb-b360-f629dba1631d",
+            "versions": 3,
+            "bytes": 13693
+          },
+          {
+            "documentId": "a8956eef-90e3-4f8e-8bad-a602eca14769",
+            "versions": 3,
+            "bytes": 10862
+          },
+          {
+            "documentId": "d6415415-d024-48c9-ad07-b7bc5e3e8bf3",
+            "versions": 4,
+            "bytes": 20155
+          },
+          {
+            "documentId": "a35fc3d8-5fbf-424b-bb6b-15a26c60ce5d",
+            "versions": 4,
+            "bytes": 12412
+          },
+          {
+            "documentId": "c3267c98-c63a-41b6-a298-4bd958e3a7ed",
+            "versions": 3,
+            "bytes": 8330
+          },
+          {
+            "documentId": "593b2b83-f161-4537-aaf3-bd06ef2689b6",
+            "versions": 3,
+            "bytes": 7947
+          },
+          {
+            "documentId": "08f45842-5398-4e95-b670-31eafce267ec",
+            "versions": 1,
+            "bytes": 42
+          }
+        ],
+        "llmCalls": [],
+        "telemetryErrors": []
+      },
+      "elapsedMs": 28896.011100000003,
+      "finishedAt": "2026-12-14T08:44:37.400Z"
+    }
+  ],
+  "notRun": [
+    "Live provider concurrency, token usage and spend: no credentialed calls; safe mode forcibly disables LLM and embeddings",
+    "Full 1,000-page scanned and mixed OCR workloads: safe mode limits OCR pages per file"
+  ],
+  "dockerHost": {
+    "cpus": 12,
+    "memoryBytes": 16692027392,
+    "os": "Docker Desktop",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "architecture": "x86_64",
+    "dockerServer": "29.8.2"
+  },
+  "composeVersions": [
+    {
+      "Command": "\"docker-entrypoint.s…\"",
+      "CreatedAt": "2026-12-14 14:38:44 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "5ca524ca7d99",
+      "Image": "docintel-node:foundation",
+      "Labels": "com.docker.compose.project=docintel-foundation,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,com.docker.compose.service=api,com.docker.compose.oneoff=False,com.docker.compose.replace=api-1,com.docker.compose.version=5.6.0,desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/3000/tcp=127.0.0.1:3000,com.docker.compose.config-hash=dbe2d3da8ba0eae11245a0c4983a43234043b9982ebc0e3da6a7f68242b70646,com.docker.compose.container-number=1,com.docker.compose.depends_on=,com.docker.compose.image=sha256:94aac83d0fdb0f884cc77262e7d78e224fc84f08d9b583d393dee256dfb46cb2",
+      "LocalVolumes": "0",
+      "Mounts": "",
+      "Name": "docintel-foundation-api-1",
+      "Names": "docintel-foundation-api-1",
+      "Networks": "docintel-foundation_backend",
+      "Ports": "127.0.0.1:3000->3000/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 3000,
+          "PublishedPort": 3000,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "4 minutes ago",
+      "Service": "api",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 4 minutes (healthy)"
+    },
+    {
+      "Command": "\"uvicorn document_pr…\"",
+      "CreatedAt": "2026-12-14 14:41:09 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "08a2a4c746a6",
+      "Image": "docintel-foundation-document-processor",
+      "Labels": "com.docker.compose.version=5.6.0,desktop.docker.io/ports.scheme=v2,com.docker.compose.image=sha256:18d4654a0bd66ba0655409aa26b80210db638feb3050cd876a3d7a5685082779,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,com.docker.compose.service=document-processor,com.docker.compose.config-hash=a0dbd34adc78247ebdbd87877228bbf2e2340e93b073375e4c3f641f699958e0,com.docker.compose.container-number=1,com.docker.compose.depends_on=,com.docker.compose.project=docintel-foundation,com.docker.compose.replace=document-processor-1",
+      "LocalVolumes": "0",
+      "Mounts": "",
+      "Name": "docintel-foundation-document-processor-1",
+      "Names": "docintel-foundation-document-processor-1",
+      "Networks": "docintel-foundation_processor",
+      "Ports": "8000/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "",
+          "TargetPort": 8000,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "2 minutes ago",
+      "Service": "document-processor",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 2 minutes (healthy)"
+    },
+    {
+      "Command": "\"minio server /data …\"",
+      "CreatedAt": "2026-12-12 21:33:13 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "c7a5df46b459",
+      "Image": "sha256:cbd057a9b5ba4228d89b2b170bbba0037ef4c2ec47b520af8baf0f99d1399107",
+      "Labels": "com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,com.docker.compose.service=minio,com.docker.compose.version=5.6.0,desktop.docker.io/ports.scheme=v2,com.docker.compose.image=sha256:24bc64e82ff1477ccfe1121cf1e4b265da57d38f5e0ba8e3269dd08f4312b5da,com.docker.compose.oneoff=False,com.docker.compose.project=docintel-foundation,com.docker.compose.replace=minio-1,desktop.docker.io/ports/9000/tcp=127.0.0.1:19000,desktop.docker.io/ports/9001/tcp=127.0.0.1:19001,com.docker.compose.config-hash=432ae6cbd9cf41a6cde3a535fa6c3558b752f483387414089e0cbfe71706c2d5,com.docker.compose.container-number=1,com.docker.compose.depends_on=",
+      "LocalVolumes": "1",
+      "Mounts": "docintel-found…",
+      "Name": "docintel-foundation-minio-1",
+      "Names": "docintel-foundation-minio-1",
+      "Networks": "docintel-foundation_backend,docintel-foundation_processor",
+      "Ports": "127.0.0.1:19000->9000/tcp, 127.0.0.1:19001->9001/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 9000,
+          "PublishedPort": 19000,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 9001,
+          "PublishedPort": 19001,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "41 hours ago",
+      "Service": "minio",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 17 hours (healthy)"
+    },
+    {
+      "Command": "\"docker-entrypoint.s…\"",
+      "CreatedAt": "2026-12-12 20:42:20 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "2b104654b751",
+      "Image": "pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061",
+      "Labels": "com.docker.compose.config-hash=50763679aa0374894ef181c44db103c1015a5e24cb0a209ae156c290e71abe15,com.docker.compose.service=postgres,com.docker.compose.version=5.6.0,desktop.docker.io/binds/1/Target=/docker-entrypoint-initdb.d/01-roles.sh,desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/5432/tcp=127.0.0.1:55432,com.docker.compose.container-number=1,com.docker.compose.project=docintel-foundation,com.docker.compose.replace=postgres-1,com.docker.compose.depends_on=,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,desktop.docker.io/binds/1/SourceKind=hostFile,com.docker.compose.image=sha256:daa6fb8da6420762abb3c120329cc5718851dc0eedff0e7cfbdbf88f0d3dd5a2,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,desktop.docker.io/binds/1/Source=D:\\Data\\Python\\AI-Powered Document Intelligence System\\infra\\postgres\\init-roles.sh",
+      "LocalVolumes": "1",
+      "Mounts": "/run/desktop/m…,docintel-found…",
+      "Name": "docintel-foundation-postgres-1",
+      "Names": "docintel-foundation-postgres-1",
+      "Networks": "docintel-foundation_backend",
+      "Ports": "127.0.0.1:55432->5432/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 5432,
+          "PublishedPort": 55432,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "42 hours ago",
+      "Service": "postgres",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 17 hours (healthy)"
+    },
+    {
+      "Command": "\"docker-entrypoint.s…\"",
+      "CreatedAt": "2026-12-12 20:42:20 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "3458f1548dd5",
+      "Image": "redis:8.2-alpine@sha256:c2f846a0f0768d6b8049518442de3de14b71e07e12a1450fcb2573602ac0dcf3",
+      "Labels": "com.docker.compose.container-number=1,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.replace=redis-1,desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/6379/tcp=127.0.0.1:56379,com.docker.compose.config-hash=d16e21f6a69653547fa57e4167c45f2574ad2ef268af1ab197636bdb941cac62,com.docker.compose.depends_on=,com.docker.compose.image=sha256:4bb14c07ce857ce857405c3403df345b53639b25473bb57fc909d396f10eebb9,com.docker.compose.project=docintel-foundation,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,com.docker.compose.service=redis,com.docker.compose.version=5.6.0",
+      "LocalVolumes": "1",
+      "Mounts": "docintel-found…",
+      "Name": "docintel-foundation-redis-1",
+      "Names": "docintel-foundation-redis-1",
+      "Networks": "docintel-foundation_backend",
+      "Ports": "127.0.0.1:56379->6379/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 6379,
+          "PublishedPort": 56379,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "42 hours ago",
+      "Service": "redis",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 17 hours (healthy)"
+    },
+    {
+      "Command": "\"/docker-entrypoint.…\"",
+      "CreatedAt": "2026-12-13 21:13:08 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "bdb6da63dde9",
+      "Image": "docintel-foundation-web",
+      "Labels": "com.docker.compose.config-hash=f5153835de6055c4067ad8d3c0c8d83b9fda98e0f0176bb153392d0803b4b52b,com.docker.compose.container-number=1,com.docker.compose.depends_on=,com.docker.compose.project=docintel-foundation,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,com.docker.compose.service=web,desktop.docker.io/ports.scheme=v2,com.docker.compose.image=sha256:c70d922c8b369897168c57f317a2ad32d6ce31fb2f20eb6fff13bf0e225eba58,com.docker.compose.oneoff=False,com.docker.compose.replace=web-1,com.docker.compose.version=5.6.0,desktop.docker.io/ports/8080/tcp=127.0.0.1:15173,maintainer=NGINX Docker Maintainers <docker-maint@nginx.com>",
+      "LocalVolumes": "0",
+      "Mounts": "",
+      "Name": "docintel-foundation-web-1",
+      "Names": "docintel-foundation-web-1",
+      "Networks": "docintel-foundation_backend",
+      "Ports": "127.0.0.1:15173->8080/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 8080,
+          "PublishedPort": 15173,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "18 hours ago",
+      "Service": "web",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 18 hours (healthy)"
+    },
+    {
+      "Command": "\"docker-entrypoint.s…\"",
+      "CreatedAt": "2026-12-14 14:38:45 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "5289f252c651",
+      "Image": "docintel-node:foundation",
+      "Labels": "com.docker.compose.config-hash=9602af207b503ed76c6a6b53a346aeed80a7055309e967525141fab05808bd36,com.docker.compose.container-number=1,com.docker.compose.image=sha256:94aac83d0fdb0f884cc77262e7d78e224fc84f08d9b583d393dee256dfb46cb2,com.docker.compose.project=docintel-foundation,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.service=worker,com.docker.compose.version=5.6.0,desktop.docker.io/ports.scheme=v2,com.docker.compose.depends_on=api:service_healthy:false,document-processor:service_healthy:false,com.docker.compose.oneoff=False,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,com.docker.compose.replace=worker-1,desktop.docker.io/ports/3001/tcp=127.0.0.1:3001",
+      "LocalVolumes": "0",
+      "Mounts": "",
+      "Name": "docintel-foundation-worker-1",
+      "Names": "docintel-foundation-worker-1",
+      "Networks": "docintel-foundation_backend,docintel-foundation_processor",
+      "Ports": "127.0.0.1:3001->3001/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 3001,
+          "PublishedPort": 3001,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "4 minutes ago",
+      "Service": "worker",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 4 minutes (healthy)"
+    }
+  ],
+  "containers": [
+    "docintel-node:foundation",
+    "docintel-foundation-document-processor",
+    "docintel-minio:source-pinned",
+    "pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061",
+    "redis:8.2-alpine@sha256:c2f846a0f0768d6b8049518442de3de14b71e07e12a1450fcb2573602ac0dcf3",
+    "docintel-foundation-web",
+    "docintel-node:foundation"
+  ],
+  "sources": {
+    "synthetic": true,
+    "purpose": "Repeated-template stress only; no extraction accuracy claim",
+    "files": [
+      {
+        "path": "digital.pdf",
+        "pages": 16,
+        "kind": "digital",
+        "bytes": 5821,
+        "sha256": "bf9833893788d9b070a729a206aa8f8a153525a22d19a8b1cdf9e4b86ea5d26f"
+      },
+      {
+        "path": "scan.pdf",
+        "pages": 8,
+        "kind": "scan",
+        "bytes": 36979,
+        "sha256": "4775157773e1b73e9fb78d1a65af01303bc0eb2c91f5b31abf6ca4a0b5a65ef3"
+      },
+      {
+        "path": "mixed.pdf",
+        "pages": 8,
+        "kind": "mixed",
+        "bytes": 37179,
+        "sha256": "d880045663821bf5ca5db86c9d10ef1429d6ea3d652b8ef84a94b13a0edcc53b"
+      },
+      {
+        "path": "pilot.pdf",
+        "pages": 16,
+        "kind": "digital",
+        "bytes": 5821,
+        "sha256": "bf9833893788d9b070a729a206aa8f8a153525a22d19a8b1cdf9e4b86ea5d26f"
+      },
+      {
+        "path": "recovery.pdf",
+        "pages": 24,
+        "kind": "mixed",
+        "bytes": 42099,
+        "sha256": "3594e5779adc95d59230f8b8c9c2678542f3867457c47262829355dc3d0a9954"
+      }
+    ]
+  },
+  "processorVersions": "{\"python\": \"3.12.16 (main, Nov 24 2026, 05:00:45) [GCC 12.2.0]\", \"packages\": {\"pdfplumber\": \"0.11.11\", \"pypdfium2\": \"5.15.2\", \"pandas\": \"3.1.2\", \"openpyxl\": \"3.1.5\", \"Pillow\": \"13.0.0\"}}",
+  "ocrVersion": "tesseract 5.3.0",
+  "originalConfigurationRestored": true,
+  "finishedAt": "2026-12-14T08:45:00.163Z"
+}

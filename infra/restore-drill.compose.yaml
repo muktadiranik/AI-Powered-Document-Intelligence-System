@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: ${RESTORE_POSTGRES_IMAGE:?Authenticated manifest required}
+    pull_policy: never
+    environment:
+      POSTGRES_USER: docintel_owner
+      POSTGRES_DB: docintel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Local configuration required}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Local configuration required}
+      DISPATCH_DB_PASSWORD: ${DISPATCH_DB_PASSWORD:?Local configuration required}
+    volumes:
+      - postgres-drill:/var/lib/postgresql/data
+      - ./postgres/init-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U docintel_owner -d docintel']
+      interval: 2s
+      timeout: 3s
+      retries: 40
+    networks: [drill]
+    mem_limit: 1g
+  minio:
+    image: ${RESTORE_MINIO_IMAGE:?Authenticated manifest required}
+    pull_policy: never
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Local configuration required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Local configuration required}
+    command: ['minio', 'server', '/data', '--console-address', ':9001']
+    volumes: ['minio-drill:/data']
+    networks: [drill]
+    mem_limit: 512m
+networks:
+  drill: { internal: true }
+volumes:
+  postgres-drill:
+  minio-drill:

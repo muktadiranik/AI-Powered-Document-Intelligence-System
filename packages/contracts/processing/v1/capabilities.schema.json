@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:docintel:processing:v1:capabilities",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "service", "processingImplemented", "ocr", "parsers"],
+  "properties": {
+    "contractVersion": { "const": "1.0" },
+    "service": { "const": "document-processor" },
+    "processingImplemented": { "const": false },
+    "ocr": { "type": "boolean" },
+    "parsers": { "type": "array", "items": { "type": "string" } }
+  }
+}

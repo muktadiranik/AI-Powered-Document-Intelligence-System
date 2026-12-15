@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "jsx": "react-jsx", "types": ["node", "vite/client"] },
+  "include": [
+    "scripts/**/*.ts",
+    "evaluation/**/*.ts",
+    "benchmarks/**/*.ts",
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "vitest.config.ts",
+    "prisma.config.ts"
+  ]
+}

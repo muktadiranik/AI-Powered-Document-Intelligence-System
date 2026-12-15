@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "financial-input-1.0" },
+    "organizationId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "invoiceId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "versionId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "invoiceNumber": { "$ref": "#/$defs/__schema0" },
+    "invoiceDate": { "$ref": "#/$defs/__schema0" },
+    "supplierName": { "$ref": "#/$defs/__schema0" },
+    "supplierIdentity": { "$ref": "#/$defs/__schema0" },
+    "customerName": { "$ref": "#/$defs/__schema0" },
+    "currency": { "$ref": "#/$defs/__schema0" },
+    "subtotal": { "$ref": "#/$defs/__schema5" },
+    "tax": { "$ref": "#/$defs/__schema5" },
+    "total": { "$ref": "#/$defs/__schema5" },
+    "discount": { "$ref": "#/$defs/__schema5" },
+    "discountRate": { "$ref": "#/$defs/__schema5" },
+    "charges": { "$ref": "#/$defs/__schema5" },
+    "rounding": { "$ref": "#/$defs/__schema5" },
+    "taxRate": { "$ref": "#/$defs/__schema5" },
+    "lines": { "maxItems": 2000, "type": "array", "items": { "$ref": "#/$defs/__schema6" } },
+    "conventions": {
+      "type": "object",
+      "properties": {
+        "documentKind": { "$ref": "#/$defs/__schema0" },
+        "signConvention": { "$ref": "#/$defs/__schema0" },
+        "taxMode": { "$ref": "#/$defs/__schema0" },
+        "subtotalBasis": { "$ref": "#/$defs/__schema0" },
+        "subtotalScope": { "$ref": "#/$defs/__schema0" },
+        "linesComplete": { "$ref": "#/$defs/__schema0" },
+        "adjustmentsComplete": { "$ref": "#/$defs/__schema0" },
+        "discountKind": { "$ref": "#/$defs/__schema0" },
+        "discountBasis": { "$ref": "#/$defs/__schema0" },
+        "chargesKind": { "$ref": "#/$defs/__schema0" },
+        "roundingKind": { "$ref": "#/$defs/__schema0" },
+        "taxBasis": { "$ref": "#/$defs/__schema0" },
+        "roundingStage": { "$ref": "#/$defs/__schema0" }
+      },
+      "required": [
+        "documentKind",
+        "signConvention",
+        "taxMode",
+        "subtotalBasis",
+        "subtotalScope",
+        "linesComplete",
+        "adjustmentsComplete",
+        "discountKind",
+        "discountBasis",
+        "chargesKind",
+        "roundingKind",
+        "taxBasis",
+        "roundingStage"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "organizationId",
+    "invoiceId",
+    "versionId",
+    "invoiceNumber",
+    "invoiceDate",
+    "supplierName",
+    "supplierIdentity",
+    "customerName",
+    "currency",
+    "subtotal",
+    "tax",
+    "total",
+    "discount",
+    "discountRate",
+    "charges",
+    "rounding",
+    "taxRate",
+    "lines",
+    "conventions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "object",
+      "properties": {
+        "value": { "$ref": "#/$defs/__schema1" },
+        "raw": { "$ref": "#/$defs/__schema2" },
+        "evidence": { "$ref": "#/$defs/__schema3" }
+      },
+      "required": ["value", "raw", "evidence"],
+      "additionalProperties": false
+    },
+    "__schema1": { "anyOf": [{ "type": "string", "maxLength": 2000 }, { "type": "null" }] },
+    "__schema2": { "anyOf": [{ "type": "string", "maxLength": 2000 }, { "type": "null" }] },
+    "__schema3": { "maxItems": 100, "type": "array", "items": { "$ref": "#/$defs/__schema4" } },
+    "__schema4": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "__schema5": {
+      "type": "object",
+      "properties": {
+        "value": { "$ref": "#/$defs/__schema1" },
+        "raw": { "$ref": "#/$defs/__schema2" },
+        "evidence": { "$ref": "#/$defs/__schema3" },
+        "currency": { "anyOf": [{ "$ref": "#/$defs/__schema0" }, { "type": "null" }] }
+      },
+      "required": ["value", "raw", "evidence", "currency"],
+      "additionalProperties": false
+    },
+    "__schema6": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "quantity": { "$ref": "#/$defs/__schema5" },
+        "unitPrice": { "$ref": "#/$defs/__schema5" },
+        "amount": { "$ref": "#/$defs/__schema5" },
+        "discount": { "$ref": "#/$defs/__schema5" },
+        "discountRate": { "$ref": "#/$defs/__schema5" },
+        "tax": { "$ref": "#/$defs/__schema5" },
+        "taxRate": { "$ref": "#/$defs/__schema5" },
+        "priceBasis": { "$ref": "#/$defs/__schema0" },
+        "quantityPriceBasis": { "$ref": "#/$defs/__schema0" },
+        "amountBasis": { "$ref": "#/$defs/__schema0" },
+        "discountKind": { "$ref": "#/$defs/__schema0" },
+        "discountBasis": { "$ref": "#/$defs/__schema0" },
+        "taxBasis": { "$ref": "#/$defs/__schema0" }
+      },
+      "required": [
+        "id",
+        "quantity",
+        "unitPrice",
+        "amount",
+        "discount",
+        "discountRate",
+        "tax",
+        "taxRate",
+        "priceBasis",
+        "quantityPriceBasis",
+        "amountBasis",
+        "discountKind",
+        "discountBasis",
+        "taxBasis"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

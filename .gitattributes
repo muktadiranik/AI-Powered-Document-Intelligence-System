@@ -1,0 +1,9 @@
+* text=auto eol=lf
+# Fixture bytes (including legacy CSV encodings and line endings) are immutable.
+tests/fixtures/** -text
+*.png binary
+*.jpg binary
+*.tiff binary
+*.pdf binary
+*.xlsx binary
+*.xls binary

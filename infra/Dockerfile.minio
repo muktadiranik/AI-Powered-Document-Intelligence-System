@@ -1,0 +1,22 @@
+# syntax=docker/dockerfile:1
+FROM golang:1.26-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS build
+ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOMAXPROCS=2 GOFLAGS=-p=2 GODEBUG=http2client=0
+WORKDIR /src/minio
+COPY .cache/sources/minio.tar.gz /tmp/minio.tar.gz
+RUN echo '71794c2df26aad0cc99e8421c58b7aa2dd55969f979b0e7d1e931042e9fabcd6  /tmp/minio.tar.gz' | sha256sum --check && tar -xzf /tmp/minio.tar.gz --strip-components=1 && rm /tmp/minio.tar.gz
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build go build -trimpath -ldflags="-s -w" -o /out/minio .
+WORKDIR /src/mc
+COPY .cache/sources/mc.tar.gz /tmp/mc.tar.gz
+RUN echo '167415edd21bc29f5360943dac64272aa5cda0a39f3070b15cfeca671c43d975  /tmp/mc.tar.gz' | sha256sum --check && tar -xzf /tmp/mc.tar.gz --strip-components=1 && rm /tmp/mc.tar.gz
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build go build -trimpath -ldflags="-s -w" -o /out/mc .
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=build /out/minio /out/mc /usr/local/bin/
+COPY infra/minio/init.sh /usr/local/bin/init-storage
+COPY --from=build /src/minio/LICENSE /licenses/minio-LICENSE
+COPY --from=build /src/mc/LICENSE /licenses/mc-LICENSE
+RUN mkdir /data && chown 10001:10001 /data
+ENV MC_CONFIG_DIR=/tmp/mc
+USER 10001:10001
+EXPOSE 9000 9001
+CMD ["minio", "server", "/data", "--console-address", ":9001"]

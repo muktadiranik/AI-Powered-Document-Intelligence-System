@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+**/dist
+**/.venv
+.env
+.env.*
+.git
+.cache/*
+!.cache/sources/
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+test-results
+packages/business/generated

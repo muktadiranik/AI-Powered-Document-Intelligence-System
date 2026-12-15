@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "ruleCode": { "type": "string" },
+    "ruleVersion": { "type": "string", "const": "financial-rules-1.0" },
+    "policyVersion": { "type": "string" },
+    "severity": { "type": "string", "enum": ["info", "warning", "error"] },
+    "outcome": {
+      "type": "string",
+      "enum": ["passed", "failed", "insufficient_evidence", "candidate"]
+    },
+    "affectedFields": { "type": "array", "items": { "type": "string" } },
+    "expected": { "type": ["string", "null"] },
+    "observed": { "type": ["string", "null"] },
+    "difference": { "type": ["string", "null"] },
+    "tolerance": { "type": ["string", "null"] },
+    "evidence": { "maxItems": 100000, "type": "array", "items": { "$ref": "#/$defs/__schema0" } },
+    "reviewRequired": { "type": "boolean" },
+    "reason": { "type": "string" },
+    "candidateInvoiceId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        { "type": "null" }
+      ]
+    },
+    "candidateVersionId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        { "type": "null" }
+      ]
+    },
+    "candidateType": {
+      "anyOf": [
+        { "type": "string", "enum": ["exact_candidate", "fuzzy_candidate"] },
+        { "type": "null" }
+      ]
+    }
+  },
+  "required": [
+    "ruleCode",
+    "ruleVersion",
+    "policyVersion",
+    "severity",
+    "outcome",
+    "affectedFields",
+    "expected",
+    "observed",
+    "difference",
+    "tolerance",
+    "evidence",
+    "reviewRequired",
+    "reason",
+    "candidateInvoiceId",
+    "candidateVersionId",
+    "candidateType"
+  ],
+  "additionalProperties": false,
+  "$defs": { "__schema0": { "type": "string" } }
+}

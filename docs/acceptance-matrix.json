@@ -1,0 +1,252 @@
+{
+  "reviewDate": "2026-12-14",
+  "decision": "not_accepted_as_complete",
+  "requirements": [
+    {
+      "id": "R01",
+      "status": "implemented",
+      "requirement": "R01 Implemented — multiple uploads",
+      "explicitTopics": "1",
+      "implementation": "`services/uploads.ts`, `file-signatures.ts`, storage adapter; `POST /upload-batches`, `PUT /documents/:id/content`; `/upload`, `/batches/:id`",
+      "automatedCoverage": "`ingestion.test.ts`, processing and browser upload suites",
+      "execution": "E02/E03: all seven formats, independent corrupt siblings, streaming/hash/idempotent manifest and immutable objects",
+      "limitations": "Malware gating is separate R21; supported resource limits can reject otherwise valid large files."
+    },
+    {
+      "id": "R02",
+      "status": "partial",
+      "requirement": "R02 Partial — digital/scanned/mixed PDF",
+      "explicitTopics": "2",
+      "implementation": "`pdf_adapter.py`, `ocr.py`, private `/internal/v2/units`; document preview",
+      "automatedCoverage": "`test_adapters.py`, `test_ocr_execution.py`, adapter acceptance; E05 coverage regression",
+      "execution": "E03: real digital words, scanned/mixed OCR, rotation and suppression; E05 retains digital text when OCR fails",
+      "limitations": "Fusion/provenance work, but separately persisted full native and OCR layer artifacts are not both retained: masking/suppression discards overlapping OCR words. Broad OCR quality remains unverified."
+    },
+    {
+      "id": "R03",
+      "status": "implemented",
+      "requirement": "R03 Implemented — images/TIFF",
+      "explicitTopics": "1, 2, 3",
+      "implementation": "`ocr.py`, image adapter, IR transforms; original/page preview",
+      "automatedCoverage": "Adapter/native fixtures for JPG/PNG/TIFF, rotation, skew, poor/blank/damaged images",
+      "execution": "E02/E03 exercise real files and two-frame TIFF; actual OCR in Linux",
+      "limitations": "Decoder recovery is limited by the codec; malformed frame headers can prevent discovery. Handwriting/other languages and representative poor scans are unverified."
+    },
+    {
+      "id": "R04",
+      "status": "partial",
+      "requirement": "R04 Partial — spreadsheets/CSV",
+      "explicitTopics": "1, 3",
+      "implementation": "`spreadsheet_adapter.py`, parsers, IR; `/documents/:id/sheets`, `/previews/:id`; sheet/table UI",
+      "automatedCoverage": "XLSX/XLS/CSV, hidden metadata, merged cells, encodings, formulas, cached/missing values, reordered/repeated headers",
+      "execution": "E02/E03 and real mapped reconciliation exercise all readers and multiple sheets",
+      "limitations": "Hidden-sheet inclusion has no configurable public control; global XLS structures are resource-limited; formulas are preserved, not executed/recalculated."
+    },
+    {
+      "id": "R05",
+      "status": "implemented",
+      "requirement": "R05 Implemented — explicit input/processing failures",
+      "explicitTopics": "1, 12",
+      "implementation": "Signature/ZIP/parser policy, worker verification, pipeline; jobs/units/errors/previews",
+      "automatedCoverage": "Corrupt/password/macro/external-link/size/time tests; coverage recovery",
+      "execution": "E03 independent failures; E05 actual OCR dependency loss gives partial status, explicit unit failure and retained evidence",
+      "limitations": "Some damaged containers cannot expose individual recoverable units; error explanations are intentionally content-free."
+    },
+    {
+      "id": "R06",
+      "status": "partial",
+      "requirement": "R06 Partial — invoice headers/items",
+      "explicitTopics": "6",
+      "implementation": "`contracts/src/invoice.ts`, `invoice/input.ts`, provider/validation and extraction service; `/documents/:id/invoice-extractions`, invoice detail/lines",
+      "automatedCoverage": "`invoice-extraction.test.ts`, worker tests, fake-labelled CSV integration",
+      "execution": "E03/E09 prove schemas, worker persistence and grounded fixture observations; required fields and decimal strings are represented",
+      "limitations": "**No live PDF/image invoice extraction verified.** Default fake provider recognizes labelled rows and only scripts limited line content. Full tax components, document discounts/charges, net/gross fields and typed credit-note extraction are not fully in the output contract."
+    },
+    {
+      "id": "R07",
+      "status": "partial",
+      "requirement": "R07 Partial — no invention / uncertainty",
+      "explicitTopics": "7",
+      "implementation": "Null/raw/normalized/candidate schemas, grounding validator and prompt files; unavailable/conflict UI",
+      "automatedCoverage": "Missing, ambiguous currency/date, invalid JSON, refusal, fabricated normalization/evidence and injection cases",
+      "execution": "E01/E03 enforce deterministic rejection/null behavior",
+      "limitations": "No measured live hallucination/missing-value accuracy. Conflicting candidates are preserved but unavailable-reason enum uses ambiguity rather than an explicit `conflicting` value. Grounding cannot prove all model facts true."
+    },
+    {
+      "id": "R08",
+      "status": "partial",
+      "requirement": "R08 Partial — multiple/spanning invoices",
+      "explicitTopics": "5",
+      "implementation": "Bounded atoms/chunk overlap and `groupFragments`; invoice selector",
+      "automatedCoverage": "Grouping/continuation/distinct equal rows/missing-page tests; labelled multi-invoice worker test",
+      "execution": "E01/E03 exercise deterministic grouping; source multi-page PDF actually processes",
+      "limitations": "Live boundary detection unverified. **Manual split/merge/grouping-revision API and UI are missing**; corrections copy existing grouping. Long invoice grouping across a 1,000-page live model run is unverified."
+    },
+    {
+      "id": "R09",
+      "status": "implemented",
+      "requirement": "R09 Implemented — field/source evidence",
+      "explicitTopics": "2, 6, 7",
+      "implementation": "IR source references/coordinates/cells, field evidence, grounding checks; `/extraction-versions/:id/evidence`, preview and source links",
+      "automatedCoverage": "Quotes/locators/rotated mappings and real source-navigation browser tests",
+      "execution": "E03/E05/E09: immutable original/artifact references, digital coordinates, actual OCR/cells and correction evidence",
+      "limitations": "Populated financial fixtures are controlled/fake where stated. Evidence validity tests are not representative extraction/evidence quality measurements."
+    },
+    {
+      "id": "R10",
+      "status": "partial",
+      "requirement": "R10 Partial — financial arithmetic",
+      "explicitTopics": "8",
+      "implementation": "Decimal.js policy/financial engine, from-extraction adapter, shared assessment service; findings/review screens",
+      "automatedCoverage": "Rounding, inclusive/exclusive tax, discounts, credits, charges, invalid/missing operands",
+      "execution": "E01/E03: real engine and persisted findings; E07 six labelled FIN.TOTAL cases",
+      "limitations": "Engine supports evidence-backed conventions, but automatic extraction leaves them unknown and **there is no public API/UI for submitting reviewed calculation conventions**. Many arithmetic findings correctly remain `insufficient_evidence`; broad financial verification is not complete."
+    },
+    {
+      "id": "R11",
+      "status": "implemented",
+      "requirement": "R11 Implemented — duplicate candidates",
+      "explicitTopics": "8",
+      "implementation": "`validation/duplicates.ts`, scoped duplicate repository and assessment; findings UI",
+      "automatedCoverage": "Same bytes versus business identity, exact/fuzzy/missing number/foreign tenant",
+      "execution": "E03 actual hashes and persisted controlled identity candidates; E07 four labelled duplicate-pair cases",
+      "limitations": "Supplier-name matching is not legal identity proof; fuzzy candidates require review; no automatic merge/delete or measured business-corpus precision."
+    },
+    {
+      "id": "R12",
+      "status": "implemented",
+      "requirement": "R12 Implemented — reconciliation module",
+      "explicitTopics": "9, 10",
+      "implementation": "Reconciliation repositories/engine/service, versioned profiles/mappings; comparison APIs and `/reconciliations`",
+      "automatedCoverage": "PDF/PDF and PDF/XLSX/XLS/CSV, reordered rows, ambiguity/duplicates, currency/FX/aggregation/line differences",
+      "execution": "E03 real parsing/queues/results; E09 PDF/PDF mismatch/correction and sheet-2 XLSX comparison",
+      "limitations": "PDF financial observations in these tests are controlled fixtures; the comparison module is verified independently of the unverified upstream live extraction. Human ambiguity dispositions do not turn fuzzy similarity into equality."
+    },
+    {
+      "id": "R13",
+      "status": "partial",
+      "requirement": "R13 Partial — status/reprocessing",
+      "explicitTopics": "11, 12",
+      "implementation": "Pipeline, outbox/cleanup, leases/attempts/current-artifact pointers; job/progress/retry/reprocess APIs and screens",
+      "automatedCoverage": "Duplicate delivery, SIGKILL/WORKER_LOST, backoff, failed-only retry, full versions, partial pages, cancellation",
+      "execution": "E03 real interruptions/outages and bounded 1,000-page discovery/cancellation; E05 partial OCR recovery retains earlier artifacts",
+      "limitations": "Retry wait is encoded as queued plus availableAt; skipped is not a distinct UI/status count. Native OCR misconfiguration requires restoration before retry; old artifacts remain history."
+    },
+    {
+      "id": "R14",
+      "status": "partial",
+      "requirement": "R14 Partial — corrections/review",
+      "explicitTopics": "13",
+      "implementation": "Corrections/review services and audited revisions; `If-Match`, `/invoices/:id/corrections`, versions/reviews; editable headers/lines/history",
+      "automatedCoverage": "Optimistic conflicts, reason/evidence, old/new snapshots, validation/search refresh and stale comparison tests",
+      "execution": "E03/E09 real API and browser corrections preserve original version and rerun assessment",
+      "limitations": "Header/line value workflows work; **grouping edits and split/merge revisions are absent**. Advanced convention review is also absent (R10)."
+    },
+    {
+      "id": "R15",
+      "status": "implemented",
+      "requirement": "R15 Implemented — keyword retrieval",
+      "explicitTopics": "14",
+      "implementation": "Parameterized FTS repository/search service, current generation/version guards; `/search`, `/documents/:id/reindex`; search/evidence UI",
+      "automatedCoverage": "Runtime filters, exact identifier, isolation, cursor, corrections, source-text regression",
+      "execution": "E03 baseline plus E04 affected rerun after fixing source omission",
+      "limitations": "Existing documents need explicit reindex to acquire the new source projection. Original-source hits carry no current invoice/amount values; financial filters apply to invoice-linked chunks. Search quality/100,000-chunk latency is unverified."
+    },
+    {
+      "id": "R16",
+      "status": "partial",
+      "requirement": "R16 Partial — semantic/hybrid",
+      "explicitTopics": "14",
+      "implementation": "Embedding adapter/ledger, pgvector exact cosine and rank fusion; search modes",
+      "automatedCoverage": "Fake provider vectors, dimensions/version mismatch, degraded keyword behavior, stale index, budget tests",
+      "execution": "E03/E04/E09 use actual PostgreSQL vectors/ranking with **FAKE** embeddings",
+      "limitations": "**Live semantic integration/relevance unverified**, as requested. No representative recall/MRR/nDCG evaluation or large filtered-vector capacity measurement. Cross-replica embedding admission/rate limiting remains a deployment gap."
+    },
+    {
+      "id": "R17",
+      "status": "partial",
+      "requirement": "R17 Partial — React workflows",
+      "explicitTopics": "15",
+      "implementation": "React routing/query/forms/session, uploads/library/document/review/search/comparison/activity pages, bounded PDF canvas/table windows",
+      "automatedCoverage": "Nine real Playwright flows plus four RTL tests; responsive/error/permissions/history/evidence",
+      "execution": "E03 and affected final browser rerun; frontend reaches real Express",
+      "limitations": "Missing split/merge and convention editor; no exhaustive keyboard/screen-reader/accessibility audit or 1,000-page browser resource measurement."
+    },
+    {
+      "id": "R18",
+      "status": "partial",
+      "requirement": "R18 Partial — REST/auth/org scope",
+      "explicitTopics": "16",
+      "implementation": "JWT/OIDC membership/RBAC, runtime contracts, middleware/repositories/RLS, OpenAPI; all public screens",
+      "automatedCoverage": "Supertest, real API/processing/correction/search/reconciliation/operations isolation; 401/403/404",
+      "execution": "E01/E03/E04/E08; authorized short-lived file access and viewer denial exercised",
+      "limitations": "Broad controls are verified; **every endpoint × all roles × two organizations has not been exhaustively enumerated**. Production OIDC/PKCE provisioning and admin membership/provider-policy management are not delivered as complete workflows."
+    },
+    {
+      "id": "R19",
+      "status": "implemented",
+      "requirement": "R19 Implemented — durable/private boundaries",
+      "explicitTopics": "11",
+      "implementation": "BullMQ dispatcher/Node consumers, private Python supervisor and signed fixed-origin storage references",
+      "automatedCoverage": "Duplicate delivery, expired leases, lost worker, Redis/processor outages, URL/tenant/body-bound authorization",
+      "execution": "E02/E03/E05/E08 show actual queue→Node→Python→S3→Node DB path; Python has no DB/provider credentials",
+      "limitations": "Current private contract is **v2**, an intentional versioned successor to the planning document's v1. At-least-once provider charges can remain uncertain after a lost reply; reservations are conservative."
+    },
+    {
+      "id": "R20",
+      "status": "partial",
+      "requirement": "R20 Partial — large bounds/fairness",
+      "explicitTopics": "4, 17",
+      "implementation": "Bounded pages/frames/chunks, global permits, per-job windows, sandbox limits, standalone/full-stack benchmark runners",
+      "automatedCoverage": "Bounds, resource/permit policy, partial/cancel/recovery and benchmark-metric unit tests",
+      "execution": "E06 fresh 1,000-page digital adapter completion; E03 1,000-page unit discovery/cancel and explicit 1,001 rejection",
+      "limitations": "**No fresh full-stack 1,000-page scanned/mixed run**, no all-service exact peak/scratch proof, no per-tenant quota/fairness proof, no 100,000-chunk/10-reader target trial. Earlier full-stack digital measurements are historical and are not a fresh acceptance rerun."
+    },
+    {
+      "id": "R21",
+      "status": "partial",
+      "requirement": "R21 Partial — untrusted input",
+      "explicitTopics": "16",
+      "implementation": "Type/ZIP/pixel/CPU/memory/deadline controls, native sandbox, no Python egress, strict extraction/no tools, safe React/attachments/log redaction",
+      "automatedCoverage": "Parser/security/injection/unsafe-text/authenticated-source tests and native sandbox probes",
+      "execution": "E02/E03/E05 exercise limits, no source markup execution and denied access",
+      "limitations": "**Malware scanner/verdict-driven quarantine and export/formula-injection policy are missing**; there is no CSV export feature. Kernel/network/TLS/secret-manager operations and native/OCI/Go scans remain deployment work."
+    },
+    {
+      "id": "R22",
+      "status": "implemented",
+      "requirement": "R22 Implemented — reproducible foundation",
+      "explicitTopics": "Stack",
+      "implementation": "Workspaces, manifests/lockfiles/config, Dockerfiles/Compose, Prisma SQL/RLS/vector migrations, CI and setup guides",
+      "automatedCoverage": "Builds, startup/readiness, populated migration upgrade, isolated empty-database migrations",
+      "execution": "E01/E03/E08 and isolated migration rerun; no repository/volume reset",
+      "limitations": "This repository has no Git metadata; changes are in the workspace. Local topology is not a production HA/TLS deployment; license/native/image review remains open."
+    },
+    {
+      "id": "R23",
+      "status": "partial",
+      "requirement": "R23 Partial — evaluation",
+      "explicitTopics": "17",
+      "implementation": "Dataset/prediction contracts, frozen synthetic split checks, metrics/scoring/capture/rules and benchmark runners",
+      "automatedCoverage": "Metric denominators, split leakage, failure/null accounting, real normalization/OCR",
+      "execution": "E07 reports actual small synthetic OCR/rules/latencies/resources; E06 large digital adapter timing",
+      "limitations": "**No independently annotated representative corpus, live header/line/boundary/hallucination measurements, search relevance scorer or agreed business quality thresholds.** Held-out model evaluation and provider billed cost are unverified."
+    },
+    {
+      "id": "R24",
+      "status": "partial",
+      "requirement": "R24 Partial — operations/recovery",
+      "explicitTopics": "11, 17",
+      "implementation": "Redacted correlation logs, tenant operations/private queue metrics, retention/all-version purge, graceful shutdown, encrypted snapshot/isolated restore",
+      "automatedCoverage": "Operational outage/drain/deletion tests and restore/migration scripts",
+      "execution": "Fresh behavior/regressions plus explicitly referenced operational/restore evidence; readiness actually checked",
+      "limitations": "Local integrity/drain drills do not establish production RPO/RTO, managed/distributed/PITR restore, independent deletion-journal replay, external alerts, legal holds or off-host key escrow."
+    }
+  ],
+  "statusCounts": {
+    "implemented": 9,
+    "partial": 15,
+    "missing": 0,
+    "unverified": 0
+  }
+}

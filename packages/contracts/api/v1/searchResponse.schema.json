@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "status": { "type": "string", "enum": ["ready", "queued"] },
+    "requestedMode": { "type": "string", "enum": ["keyword", "semantic", "hybrid"] },
+    "effectiveMode": { "type": "string", "enum": ["keyword", "semantic", "hybrid"] },
+    "queryJobId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        { "type": "null" }
+      ]
+    },
+    "fallbackReason": { "type": ["string", "null"] },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "documentName": { "type": "string" },
+          "invoiceId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "versionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "invoiceNumber": { "type": ["string", "null"] },
+          "supplier": { "type": ["string", "null"] },
+          "customer": { "type": ["string", "null"] },
+          "date": { "type": ["string", "null"] },
+          "currency": { "type": ["string", "null"] },
+          "total": {
+            "anyOf": [
+              { "type": "string", "pattern": "^-?(?:0|[1-9]\\d{0,25})(?:\\.\\d{1,12})?$" },
+              { "type": "null" }
+            ]
+          },
+          "processingStatus": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "partial",
+              "partially_succeeded",
+              "cancelled"
+            ]
+          },
+          "reviewStatus": { "type": "string" },
+          "snippet": { "type": "string" },
+          "score": { "type": "number" },
+          "source": {
+            "type": "object",
+            "propertyNames": { "type": "string" },
+            "additionalProperties": {}
+          },
+          "embedding": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "provider": { "type": "string" },
+                  "model": { "type": "string" },
+                  "version": { "type": "string" },
+                  "dimensions": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["provider", "model", "version", "dimensions"]
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "documentId",
+          "documentName",
+          "invoiceId",
+          "versionId",
+          "invoiceNumber",
+          "supplier",
+          "customer",
+          "date",
+          "currency",
+          "total",
+          "processingStatus",
+          "reviewStatus",
+          "snippet",
+          "score",
+          "source",
+          "embedding"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "nextCursor": { "type": ["string", "null"] },
+    "indexing": {
+      "type": "object",
+      "properties": {
+        "currentDocuments": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "pendingDocuments": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "semanticDocuments": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": ["currentDocuments", "pendingDocuments", "semanticDocuments"],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "status",
+    "requestedMode",
+    "effectiveMode",
+    "queryJobId",
+    "fallbackReason",
+    "items",
+    "nextCursor",
+    "indexing"
+  ],
+  "additionalProperties": false
+}

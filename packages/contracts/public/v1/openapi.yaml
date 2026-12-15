@@ -1,0 +1,195 @@
+openapi: 3.1.0
+info:
+  title: Document Intelligence Foundation API
+  version: 1.0.0
+  description: Foundation endpoints. See ingestion.openapi.yaml for upload and processing extensions under the same API prefix.
+servers: [{ url: 'http://localhost:3000' }]
+security: [{ bearerAuth: [] }]
+paths:
+  /health/live:
+    get:
+      security: []
+      responses:
+        '200': { description: Process is alive }
+  /health/ready:
+    get:
+      security: []
+      responses:
+        '200':
+          {
+            description: All required dependencies are available,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Readiness' } } },
+          }
+        '503':
+          {
+            description: A required dependency is unavailable,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Readiness' } } },
+          }
+  /api/v1/me:
+    get:
+      parameters: [{ $ref: '#/components/parameters/Organization' }]
+      responses:
+        '200':
+          {
+            description: Verified organization identity,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Identity' } } },
+          }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/documents:
+    get:
+      parameters:
+        - { $ref: '#/components/parameters/Organization' }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Tenant-scoped document summaries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, status, createdAt]
+                      properties:
+                        id: { type: string, format: uuid }
+                        name: { type: string }
+                        status: { type: string }
+                        createdAt: { type: string, format: date-time }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/system/checks:
+    post:
+      x-required-roles: [reviewer, admin]
+      parameters:
+        - { $ref: '#/components/parameters/Organization' }
+        - {
+            name: Idempotency-Key,
+            in: header,
+            required: true,
+            schema: { type: string, format: uuid },
+          }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false } } }
+      responses:
+        '202':
+          description: Database command and outbox committed; execution is asynchronous
+          headers: { Location: { schema: { type: string } } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/jobs/{id}:
+    get:
+      parameters:
+        - { $ref: '#/components/parameters/Organization' }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          {
+            description: Tenant-scoped job state,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } },
+          }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Job is absent or belongs to another organization }
+  /api/v1/admin/foundation:
+    get:
+      x-required-roles: [admin]
+      responses:
+        '200':
+          {
+            description: Foundation scope,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            contractVersion: { const: '1.0' },
+                            processingImplemented: { const: false },
+                          },
+                      },
+                  },
+              },
+          }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Organization:
+      name: X-Organization-Id
+      in: header
+      description: Optional if the token contains organizationId. Membership is always checked.
+      schema: { type: string, format: uuid }
+  responses:
+    BadRequest:
+      {
+        description: Invalid request,
+        content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+      }
+    Unauthorized:
+      {
+        description: Missing,
+        invalid or expired bearer token,
+        content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+      }
+    Forbidden:
+      {
+        description: Membership,
+        role or origin does not permit access,
+        content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+      }
+  schemas:
+    Readiness:
+      type: object
+      required: [status, checks]
+      properties:
+        status: { enum: [ready, not_ready] }
+        checks: { type: object, additionalProperties: { enum: [up, down] } }
+    Identity:
+      type: object
+      required: [userId, organizationId, role, displayName]
+      properties:
+        userId: { type: string, format: uuid }
+        organizationId: { type: string, format: uuid }
+        role: { enum: [viewer, reviewer, admin] }
+        displayName: { type: string }
+    Job:
+      type: object
+      required: [id, status, kind, createdAt, result, errorCode]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string }
+        kind: { type: string }
+        createdAt: { type: string, format: date-time }
+        result: {}
+        errorCode: { type: [string, 'null'] }
+    DecimalString:
+      type: string
+      pattern: '^-?(?:0|[1-9]\d{0,25})(?:\.\d{1,12})?$'
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            requestId: { type: string, format: uuid }

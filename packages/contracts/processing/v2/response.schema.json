@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "contractVersion": { "type": "string", "const": "2.0" },
+    "unitId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "attemptId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "idempotencyKey": { "type": "string", "maxLength": 200 },
+    "status": { "type": "string", "enum": ["succeeded", "failed", "cancelled"] },
+    "artifact": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "key": { "type": "string", "maxLength": 512 },
+            "versionId": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "byteLength": { "type": "integer", "exclusiveMinimum": 0, "maximum": 4194304 }
+          },
+          "required": ["key", "versionId", "sha256", "byteLength"],
+          "additionalProperties": false
+        },
+        { "type": "null" }
+      ]
+    },
+    "structure": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "format": {
+              "type": "string",
+              "enum": ["pdf", "jpeg", "png", "tiff", "xlsx", "xls", "csv"]
+            },
+            "pageCount": { "type": "integer", "minimum": 0, "maximum": 1000 },
+            "sheets": {
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "ordinal": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "name": { "type": "string", "maxLength": 255 },
+                  "rows": { "type": "integer", "minimum": 0, "maximum": 500000 },
+                  "columns": { "type": "integer", "minimum": 0, "maximum": 512 },
+                  "hidden": { "type": "boolean" }
+                },
+                "required": ["ordinal", "name", "rows", "columns", "hidden"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["format", "pageCount", "sheets"],
+          "additionalProperties": false
+        },
+        { "type": "null" }
+      ]
+    },
+    "warnings": {
+      "maxItems": 20,
+      "type": "array",
+      "items": { "type": "string", "maxLength": 200 }
+    },
+    "timingsMs": {
+      "type": "object",
+      "properties": {
+        "sourceMs": { "type": "number", "minimum": 0 },
+        "sandboxMs": { "type": "number", "minimum": 0 },
+        "artifactUploadMs": { "type": "number", "minimum": 0 },
+        "totalMs": { "type": "number", "minimum": 0 }
+      },
+      "required": ["sourceMs", "sandboxMs", "artifactUploadMs", "totalMs"],
+      "additionalProperties": false
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "code": { "type": "string", "maxLength": 64 },
+            "message": { "type": "string", "maxLength": 500 },
+            "retryable": { "type": "boolean" }
+          },
+          "required": ["code", "message", "retryable"],
+          "additionalProperties": false
+        },
+        { "type": "null" }
+      ]
+    }
+  },
+  "required": [
+    "contractVersion",
+    "unitId",
+    "attemptId",
+    "idempotencyKey",
+    "status",
+    "artifact",
+    "structure",
+    "warnings",
+    "error"
+  ],
+  "additionalProperties": false
+}

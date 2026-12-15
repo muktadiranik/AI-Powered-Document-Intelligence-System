@@ -1,0 +1,1427 @@
+{
+  "documents": [
+    {
+      "annotationComplete": true,
+      "category": "invoice",
+      "expectedStatus": "succeeded",
+      "format": "pdf",
+      "id": "digital",
+      "invoices": [
+        {
+          "category": "invoice",
+          "headers": {
+            "currency": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "USD"
+            },
+            "customerName": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "Example Company"
+            },
+            "invoiceDate": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "invoiceNumber": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "INV-DIG-1001"
+            },
+            "subtotal": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "supplierName": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "Example Limited"
+            },
+            "tax": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "total": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "123.45"
+            }
+          },
+          "id": "digital-1001",
+          "lines": [
+            {
+              "fields": {
+                "code": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "description": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "Office supplies"
+                },
+                "discount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "lineAmount": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "100.00"
+                },
+                "quantity": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "2"
+                },
+                "tax": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unit": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unitPrice": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                }
+              },
+              "id": "digital-1001-line-1"
+            },
+            {
+              "fields": {
+                "code": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "description": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "Service fee"
+                },
+                "discount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "lineAmount": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "23.45"
+                },
+                "quantity": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "1"
+                },
+                "tax": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unit": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unitPrice": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                }
+              },
+              "id": "digital-1001-line-2"
+            }
+          ],
+          "units": ["page:1"]
+        }
+      ],
+      "nearDuplicateGroup": "legacy-adapter-family",
+      "notes": [
+        "Synthetic diagnostic only; annotations have not received independent human adjudication."
+      ],
+      "path": "tests/fixtures/adapters/digital.pdf",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "digital",
+      "sha256": "4eb978671b5f9f6b4e42902a23bfd31bd27e47acbcfeba20628bdc73006b69b0",
+      "split": "development",
+      "templateFamily": "legacy-adapter-family",
+      "transcripts": []
+    },
+    {
+      "annotationComplete": true,
+      "category": "invoice",
+      "expectedStatus": "succeeded",
+      "format": "png",
+      "id": "png",
+      "invoices": [
+        {
+          "category": "invoice",
+          "headers": {
+            "currency": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "USD"
+            },
+            "customerName": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "Example Company"
+            },
+            "invoiceDate": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "invoiceNumber": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "INV-OCR-2047"
+            },
+            "subtotal": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "100.00"
+            },
+            "supplierName": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "Example Supplier Limited"
+            },
+            "tax": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "23.45"
+            },
+            "total": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "123.45"
+            }
+          },
+          "id": "ocr-2047",
+          "lines": [
+            {
+              "fields": {
+                "code": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "description": {
+                  "candidates": [],
+                  "evidence": ["frame:1"],
+                  "state": "present",
+                  "value": "Office supplies"
+                },
+                "discount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "lineAmount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "quantity": {
+                  "candidates": [],
+                  "evidence": ["frame:1"],
+                  "state": "present",
+                  "value": "2"
+                },
+                "tax": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unit": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unitPrice": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                }
+              },
+              "id": "ocr-2047-line-1"
+            }
+          ],
+          "units": ["frame:1"]
+        }
+      ],
+      "nearDuplicateGroup": "legacy-adapter-family",
+      "notes": [
+        "Synthetic diagnostic only; annotations have not received independent human adjudication."
+      ],
+      "path": "tests/fixtures/adapters/scan.png",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "scanned",
+      "sha256": "805b30850bb0cee34f8d9bde156a0a49ffc49abb89f97ff34190dad2364ab949",
+      "split": "development",
+      "templateFamily": "legacy-adapter-family",
+      "transcripts": [
+        {
+          "text": "INVOICE INV-OCR-2047\nExample Supplier Limited\nCustomer Example Company\nOffice supplies quantity 2\nSubtotal USD 100.00\nTax USD 23.45\nTotal USD 123.45\nPayment due 2026-12-31",
+          "unit": "frame:1"
+        }
+      ]
+    },
+    {
+      "annotationComplete": true,
+      "category": "invoice",
+      "expectedStatus": "succeeded",
+      "format": "jpeg",
+      "id": "jpeg",
+      "invoices": [
+        {
+          "category": "invoice",
+          "headers": {
+            "currency": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "USD"
+            },
+            "customerName": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "Example Company"
+            },
+            "invoiceDate": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "invoiceNumber": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "INV-OCR-2047"
+            },
+            "subtotal": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "100.00"
+            },
+            "supplierName": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "Example Supplier Limited"
+            },
+            "tax": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "23.45"
+            },
+            "total": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "123.45"
+            }
+          },
+          "id": "ocr-2047",
+          "lines": [
+            {
+              "fields": {
+                "code": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "description": {
+                  "candidates": [],
+                  "evidence": ["frame:1"],
+                  "state": "present",
+                  "value": "Office supplies"
+                },
+                "discount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "lineAmount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "quantity": {
+                  "candidates": [],
+                  "evidence": ["frame:1"],
+                  "state": "present",
+                  "value": "2"
+                },
+                "tax": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unit": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unitPrice": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                }
+              },
+              "id": "ocr-2047-line-1"
+            }
+          ],
+          "units": ["frame:1"]
+        }
+      ],
+      "nearDuplicateGroup": "legacy-adapter-family",
+      "notes": [
+        "Synthetic diagnostic only; annotations have not received independent human adjudication."
+      ],
+      "path": "tests/fixtures/adapters/scan.jpg",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "scanned",
+      "sha256": "e24bd536a77f41e6272f13932ef40f031fe9aa7fa7a0e23ad3d17c3e1139db8f",
+      "split": "development",
+      "templateFamily": "legacy-adapter-family",
+      "transcripts": [
+        {
+          "text": "INVOICE INV-OCR-2047\nExample Supplier Limited\nCustomer Example Company\nOffice supplies quantity 2\nSubtotal USD 100.00\nTax USD 23.45\nTotal USD 123.45\nPayment due 2026-12-31",
+          "unit": "frame:1"
+        }
+      ]
+    },
+    {
+      "annotationComplete": true,
+      "category": "invoice",
+      "expectedStatus": "succeeded",
+      "format": "tiff",
+      "id": "tiff",
+      "invoices": [
+        {
+          "category": "invoice",
+          "headers": {
+            "currency": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "USD"
+            },
+            "customerName": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "Example Company"
+            },
+            "invoiceDate": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "invoiceNumber": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "INV-OCR-2047"
+            },
+            "subtotal": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "100.00"
+            },
+            "supplierName": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "Example Supplier Limited"
+            },
+            "tax": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "23.45"
+            },
+            "total": {
+              "candidates": [],
+              "evidence": ["frame:1"],
+              "state": "present",
+              "value": "123.45"
+            }
+          },
+          "id": "ocr-2047",
+          "lines": [
+            {
+              "fields": {
+                "code": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "description": {
+                  "candidates": [],
+                  "evidence": ["frame:1"],
+                  "state": "present",
+                  "value": "Office supplies"
+                },
+                "discount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "lineAmount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "quantity": {
+                  "candidates": [],
+                  "evidence": ["frame:1"],
+                  "state": "present",
+                  "value": "2"
+                },
+                "tax": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unit": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unitPrice": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                }
+              },
+              "id": "ocr-2047-line-1"
+            }
+          ],
+          "units": ["frame:1"]
+        }
+      ],
+      "nearDuplicateGroup": "legacy-adapter-family",
+      "notes": [
+        "Synthetic diagnostic only; annotations have not received independent human adjudication."
+      ],
+      "path": "tests/fixtures/adapters/frames.tiff",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "scanned",
+      "sha256": "40cfdf932096eef7c59646fedd998f22751b9f9acbab3329e05d8885d24076ae",
+      "split": "development",
+      "templateFamily": "legacy-adapter-family",
+      "transcripts": [
+        {
+          "text": "INVOICE INV-OCR-2047\nExample Supplier Limited\nCustomer Example Company\nOffice supplies quantity 2\nSubtotal USD 100.00\nTax USD 23.45\nTotal USD 123.45\nPayment due 2026-12-31",
+          "unit": "frame:1"
+        }
+      ]
+    },
+    {
+      "annotationComplete": false,
+      "category": "invoice",
+      "expectedStatus": "succeeded",
+      "format": "pdf",
+      "id": "mixed",
+      "invoices": [],
+      "nearDuplicateGroup": "legacy-adapter-family",
+      "notes": [
+        "Deliberately conflicting mixed-page identifiers; invoice boundaries not adjudicated. Excluded only from invoice label metrics, included in processing outcomes and OCR."
+      ],
+      "path": "tests/fixtures/adapters/mixed-document.pdf",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "mixed",
+      "sha256": "176613d4eedeb32b9965e6016eb937c85bec60f1755ad3f5c828a74b909d9de3",
+      "split": "development",
+      "templateFamily": "legacy-adapter-family",
+      "transcripts": [
+        {
+          "text": "INVOICE INV-OCR-2047\nExample Supplier Limited\nCustomer Example Company\nOffice supplies quantity 2\nSubtotal USD 100.00\nTax USD 23.45\nTotal USD 123.45\nPayment due 2026-12-31",
+          "unit": "page:2"
+        }
+      ]
+    },
+    {
+      "annotationComplete": false,
+      "category": "raw_spreadsheet",
+      "expectedStatus": "succeeded",
+      "format": "xlsx",
+      "id": "xlsx",
+      "invoices": [],
+      "nearDuplicateGroup": "legacy-adapter-family",
+      "notes": [
+        "Raw provenance fixture, not adjudicated invoice interpretation; absent formula caches and multiple sheets are tested independently."
+      ],
+      "path": "tests/fixtures/adapters/provenance.xlsx",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "digital",
+      "sha256": "04d378c64061688c757441e19d32e45375ca02f71f0261ca82a51beb0310c88d",
+      "split": "development",
+      "templateFamily": "legacy-adapter-family",
+      "transcripts": []
+    },
+    {
+      "annotationComplete": false,
+      "category": "raw_spreadsheet",
+      "expectedStatus": "succeeded",
+      "format": "xls",
+      "id": "xls",
+      "invoices": [],
+      "nearDuplicateGroup": "legacy-adapter-family",
+      "notes": [
+        "Raw provenance fixture, not adjudicated invoice interpretation; absent formula caches and multiple sheets are tested independently."
+      ],
+      "path": "tests/fixtures/adapters/provenance.xls",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "digital",
+      "sha256": "f70f162802fd8c6685af77613cac38b67410f88c99af335a5ecefd747dfffc4f",
+      "split": "development",
+      "templateFamily": "legacy-adapter-family",
+      "transcripts": []
+    },
+    {
+      "annotationComplete": false,
+      "category": "raw_spreadsheet",
+      "expectedStatus": "succeeded",
+      "format": "csv",
+      "id": "csv",
+      "invoices": [],
+      "nearDuplicateGroup": "legacy-adapter-family",
+      "notes": [
+        "Raw provenance fixture, not adjudicated invoice interpretation; absent formula caches and multiple sheets are tested independently."
+      ],
+      "path": "tests/fixtures/adapters/utf16.csv",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "digital",
+      "sha256": "d7f3e1765a7e4da97cbdf5edb236af4c60ee30bfd06453e389d20fa0bf5bacc2",
+      "split": "development",
+      "templateFamily": "legacy-adapter-family",
+      "transcripts": []
+    },
+    {
+      "annotationComplete": false,
+      "category": "unreadable",
+      "expectedStatus": "succeeded",
+      "format": "png",
+      "id": "poor",
+      "invoices": [],
+      "nearDuplicateGroup": "legacy-adapter-family",
+      "notes": ["No reliable transcript; CER/WER not scored. Warnings required by parser tests."],
+      "path": "tests/fixtures/adapters/unreadable.png",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "poor",
+      "sha256": "6ee4305366ed712519a6b804d73778fa5950d6044cfe75e71b9a8e8d87c146af",
+      "split": "development",
+      "templateFamily": "legacy-adapter-family",
+      "transcripts": []
+    },
+    {
+      "annotationComplete": false,
+      "category": "corrupt",
+      "expectedStatus": "failed",
+      "format": "pdf",
+      "id": "corrupt",
+      "invoices": [],
+      "nearDuplicateGroup": "legacy-adapter-family",
+      "notes": [
+        "Synthetic diagnostic only; annotations have not received independent human adjudication."
+      ],
+      "path": "tests/fixtures/adapters/damaged.pdf",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "invalid",
+      "sha256": "0320c7adc2c9c3515a2d0c90f7b608fad3223058ac5e70bf02f019ff87450ef5",
+      "split": "development",
+      "templateFamily": "legacy-adapter-family",
+      "transcripts": []
+    },
+    {
+      "annotationComplete": false,
+      "category": "password",
+      "expectedStatus": "failed",
+      "format": "pdf",
+      "id": "password",
+      "invoices": [],
+      "nearDuplicateGroup": "legacy-adapter-family",
+      "notes": [
+        "Synthetic diagnostic only; annotations have not received independent human adjudication."
+      ],
+      "path": "tests/fixtures/adapters/password.pdf",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "invalid",
+      "sha256": "c4d6f1d3c8588a03386f32d23009c76c19995fe1db146282272fb6b02325e9d7",
+      "split": "development",
+      "templateFamily": "legacy-adapter-family",
+      "transcripts": []
+    },
+    {
+      "annotationComplete": true,
+      "category": "invoice",
+      "expectedStatus": "succeeded",
+      "format": "pdf",
+      "id": "multi",
+      "invoices": [
+        {
+          "category": "invoice",
+          "headers": {
+            "currency": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "USD"
+            },
+            "customerName": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "Juniper Works"
+            },
+            "invoiceDate": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "2026-10-18"
+            },
+            "invoiceNumber": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "DEV-778"
+            },
+            "subtotal": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "100"
+            },
+            "supplierName": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "Northwind Digital"
+            },
+            "tax": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "20"
+            },
+            "total": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "120"
+            }
+          },
+          "id": "dev-778",
+          "lines": [
+            {
+              "fields": {
+                "code": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "CON"
+                },
+                "description": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "Consulting"
+                },
+                "discount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "lineAmount": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "60"
+                },
+                "quantity": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "1"
+                },
+                "tax": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unit": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unitPrice": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "60"
+                }
+              },
+              "id": "dev-778-line-1"
+            },
+            {
+              "fields": {
+                "code": {
+                  "candidates": [],
+                  "evidence": ["page:2"],
+                  "state": "present",
+                  "value": "TRN"
+                },
+                "description": {
+                  "candidates": [],
+                  "evidence": ["page:2"],
+                  "state": "present",
+                  "value": "Training"
+                },
+                "discount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "lineAmount": {
+                  "candidates": [],
+                  "evidence": ["page:2"],
+                  "state": "present",
+                  "value": "40"
+                },
+                "quantity": {
+                  "candidates": [],
+                  "evidence": ["page:2"],
+                  "state": "present",
+                  "value": "2"
+                },
+                "tax": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unit": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unitPrice": {
+                  "candidates": [],
+                  "evidence": ["page:2"],
+                  "state": "present",
+                  "value": "20"
+                }
+              },
+              "id": "dev-778-line-2"
+            }
+          ],
+          "units": ["page:1", "page:2"]
+        },
+        {
+          "category": "receipt",
+          "headers": {
+            "currency": {
+              "candidates": [],
+              "evidence": ["page:3"],
+              "state": "present",
+              "value": "USD"
+            },
+            "customerName": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "invoiceDate": {
+              "candidates": [],
+              "evidence": ["page:3"],
+              "state": "present",
+              "value": "2026-10-19"
+            },
+            "invoiceNumber": {
+              "candidates": [],
+              "evidence": ["page:3"],
+              "state": "present",
+              "value": "RCPT-779"
+            },
+            "subtotal": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "supplierName": {
+              "candidates": [],
+              "evidence": ["page:3"],
+              "state": "present",
+              "value": "Cedar Cafe"
+            },
+            "tax": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "total": {
+              "candidates": [],
+              "evidence": ["page:3"],
+              "state": "present",
+              "value": "20"
+            }
+          },
+          "id": "dev-779",
+          "lines": [
+            {
+              "fields": {
+                "code": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "description": {
+                  "candidates": [],
+                  "evidence": ["page:3"],
+                  "state": "present",
+                  "value": "Coffee"
+                },
+                "discount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "lineAmount": {
+                  "candidates": [],
+                  "evidence": ["page:3"],
+                  "state": "present",
+                  "value": "20"
+                },
+                "quantity": {
+                  "candidates": [],
+                  "evidence": ["page:3"],
+                  "state": "present",
+                  "value": "4"
+                },
+                "tax": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unit": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unitPrice": {
+                  "candidates": [],
+                  "evidence": ["page:3"],
+                  "state": "present",
+                  "value": "5"
+                }
+              },
+              "id": "dev-779-line-1"
+            }
+          ],
+          "units": ["page:3"]
+        }
+      ],
+      "nearDuplicateGroup": "northwind-development-vertical",
+      "notes": [
+        "Synthetic diagnostic only; annotations have not received independent human adjudication."
+      ],
+      "path": "tests/fixtures/evaluation/development-multiple.pdf",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "digital",
+      "sha256": "68e459cd1c8a9536eba432603612e4f69ec36467dfdcef14a1a0245ded011c40",
+      "split": "development",
+      "templateFamily": "northwind-development-vertical",
+      "transcripts": []
+    },
+    {
+      "annotationComplete": true,
+      "category": "credit_note",
+      "expectedStatus": "succeeded",
+      "format": "pdf",
+      "id": "held_credit",
+      "invoices": [
+        {
+          "category": "credit_note",
+          "headers": {
+            "currency": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "USD"
+            },
+            "customerName": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "Pine Workshop"
+            },
+            "invoiceDate": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "2026-09-08"
+            },
+            "invoiceNumber": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "CN-HARBOR-09"
+            },
+            "subtotal": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "-45"
+            },
+            "supplierName": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "Harbor Logistics"
+            },
+            "tax": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "0"
+            },
+            "total": {
+              "candidates": [],
+              "evidence": ["page:1"],
+              "state": "present",
+              "value": "-45"
+            }
+          },
+          "id": "held-credit",
+          "lines": [
+            {
+              "fields": {
+                "code": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "CRATE"
+                },
+                "description": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "Returned crates"
+                },
+                "discount": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "lineAmount": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "-45"
+                },
+                "quantity": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "-3"
+                },
+                "tax": {
+                  "candidates": [],
+                  "evidence": [],
+                  "state": "missing",
+                  "value": null
+                },
+                "unit": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "crates"
+                },
+                "unitPrice": {
+                  "candidates": [],
+                  "evidence": ["page:1"],
+                  "state": "present",
+                  "value": "15"
+                }
+              },
+              "id": "held-credit-line-1"
+            }
+          ],
+          "units": ["page:1", "page:2"]
+        }
+      ],
+      "nearDuplicateGroup": "harbor-held-landscape-courier",
+      "notes": [
+        "Synthetic diagnostic only; annotations have not received independent human adjudication."
+      ],
+      "path": "tests/fixtures/evaluation/held-credit.pdf",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "digital",
+      "sha256": "d352a8cc8ffd91cdd0ed46f7ba37da95fb8844f4ef50e46c7fdcd704ebdc1408",
+      "split": "held_out",
+      "templateFamily": "harbor-held-landscape-courier",
+      "transcripts": []
+    },
+    {
+      "annotationComplete": true,
+      "category": "receipt",
+      "expectedStatus": "succeeded",
+      "format": "csv",
+      "id": "held_receipt",
+      "invoices": [
+        {
+          "category": "receipt",
+          "headers": {
+            "currency": {
+              "candidates": [],
+              "evidence": ["sheet:1:row:2"],
+              "state": "present",
+              "value": "EUR"
+            },
+            "customerName": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "invoiceDate": {
+              "candidates": [],
+              "evidence": ["sheet:1:row:2"],
+              "state": "present",
+              "value": "2026-08-22"
+            },
+            "invoiceNumber": {
+              "candidates": [],
+              "evidence": ["sheet:1:row:2"],
+              "state": "present",
+              "value": "RCPT-COPPER-42"
+            },
+            "subtotal": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "supplierName": {
+              "candidates": [],
+              "evidence": ["sheet:1:row:2"],
+              "state": "present",
+              "value": "Copper Bakery"
+            },
+            "tax": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "total": {
+              "candidates": [],
+              "evidence": ["sheet:1:row:2"],
+              "state": "present",
+              "value": "7.50"
+            }
+          },
+          "id": "held-receipt",
+          "lines": [],
+          "units": ["sheet:1:row:2"]
+        }
+      ],
+      "nearDuplicateGroup": "copper-held-delimited-receipt",
+      "notes": [
+        "Synthetic diagnostic only; annotations have not received independent human adjudication."
+      ],
+      "path": "tests/fixtures/evaluation/held-receipt.csv",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "digital",
+      "sha256": "74935023441422ed53bcb2eadbc19a69aa62f1140367dce8cddaae49f009a54a",
+      "split": "held_out",
+      "templateFamily": "copper-held-delimited-receipt",
+      "transcripts": []
+    },
+    {
+      "annotationComplete": true,
+      "category": "ambiguous_currency",
+      "expectedStatus": "succeeded",
+      "format": "csv",
+      "id": "uncertain",
+      "invoices": [
+        {
+          "category": "invoice",
+          "headers": {
+            "currency": {
+              "candidates": ["USD", "CAD"],
+              "evidence": ["sheet:1:row:2:column:4"],
+              "state": "uncertain",
+              "value": null
+            },
+            "customerName": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "invoiceDate": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "invoiceNumber": {
+              "candidates": [],
+              "evidence": ["sheet:1:row:2"],
+              "state": "present",
+              "value": "AMB-12"
+            },
+            "subtotal": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "supplierName": {
+              "candidates": [],
+              "evidence": ["sheet:1:row:2"],
+              "state": "present",
+              "value": "Maple Repair"
+            },
+            "tax": {
+              "candidates": [],
+              "evidence": [],
+              "state": "missing",
+              "value": null
+            },
+            "total": {
+              "candidates": [],
+              "evidence": ["sheet:1:row:2"],
+              "state": "present",
+              "value": "12.00"
+            }
+          },
+          "id": "amb-12",
+          "lines": [],
+          "units": ["sheet:1:row:2"]
+        }
+      ],
+      "nearDuplicateGroup": "maple-development-ambiguous",
+      "notes": [
+        "Synthetic diagnostic only; annotations have not received independent human adjudication."
+      ],
+      "path": "tests/fixtures/evaluation/ambiguous.csv",
+      "provenance": {
+        "annotationVersion": "1.0",
+        "author": "project implementation fixtures",
+        "generatedBy": "evaluation/generate_fixtures.py or tests/fixtures/generate_adapters.py; source bytes frozen by SHA-256",
+        "kind": "synthetic",
+        "license": "project test fixture; no third-party business data",
+        "reviewedBy": [],
+        "source": "repository-authored fixture"
+      },
+      "quality": "digital",
+      "sha256": "863f81111edee873117206ea03a76165432e9753917333af090d39cef1b6bad9",
+      "split": "development",
+      "templateFamily": "maple-development-ambiguous",
+      "transcripts": []
+    }
+  ],
+  "id": "synthetic-diagnostics",
+  "policyVersion": "evaluation-policy-1.0",
+  "schemaVersion": "evaluation-dataset-1.0",
+  "version": "1.0.0"
+}

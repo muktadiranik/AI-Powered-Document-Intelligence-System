@@ -1,0 +1,16 @@
+export const testEnvironment = {
+  NODE_ENV: 'test',
+  AUTH_MODE: 'local',
+  LOCAL_AUTH_ENABLED: 'true',
+  LOCAL_AUTH_SECRET: 'test-only-signing-key-that-is-long-enough',
+  CORS_ORIGINS: 'http://localhost:5173',
+  DATABASE_URL: 'postgresql://test:test@127.0.0.1:5432/test',
+  REDIS_URL: 'redis://127.0.0.1:6379',
+  S3_ENDPOINT: 'http://127.0.0.1:9000',
+  S3_BUCKET: 'documents',
+  S3_REGION: 'us-east-1',
+  S3_ACCESS_KEY: 'test',
+  S3_SECRET_KEY: 'test-only-storage-key-that-is-long-enough',
+  PROCESSOR_URL: 'http://127.0.0.1:8000',
+  PROCESSOR_SERVICE_TOKEN: 'test-only-service-key-that-is-long-enough',
+};

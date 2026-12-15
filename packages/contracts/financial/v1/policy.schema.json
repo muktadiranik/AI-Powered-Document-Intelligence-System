@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "currencyPrecision": {
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^[A-Z]{3}$" },
+      "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 4 }
+    },
+    "roundingMode": {
+      "type": "string",
+      "enum": ["half_up", "half_even", "down", "up", "floor", "ceil"]
+    },
+    "taxBaseRounding": { "type": "string", "enum": ["unrounded", "currency"] },
+    "lineTotalRounding": { "type": "string", "enum": ["combined", "components"] },
+    "defaultTolerance": { "$ref": "#/$defs/__schema0" },
+    "tolerances": {
+      "type": "object",
+      "propertyNames": { "type": "string", "maxLength": 100 },
+      "additionalProperties": { "$ref": "#/$defs/__schema0" }
+    },
+    "requiredFields": { "maxItems": 8, "type": "array", "items": { "$ref": "#/$defs/__schema1" } },
+    "duplicateDateDays": { "type": "integer", "minimum": 0, "maximum": 31 },
+    "duplicateNameThreshold": { "type": "number", "minimum": 0.5, "maximum": 1 }
+  },
+  "required": [
+    "version",
+    "currencyPrecision",
+    "roundingMode",
+    "taxBaseRounding",
+    "lineTotalRounding",
+    "defaultTolerance",
+    "tolerances",
+    "requiredFields",
+    "duplicateDateDays",
+    "duplicateNameThreshold"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": { "type": "string", "pattern": "^(?:0|[1-9]\\d{0,25})(?:\\.\\d{1,12})?$" },
+    "__schema1": {
+      "type": "string",
+      "enum": [
+        "invoiceNumber",
+        "invoiceDate",
+        "supplierName",
+        "customerName",
+        "currency",
+        "subtotal",
+        "tax",
+        "total"
+      ]
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "invoice-1.0" },
+    "classification": { "type": "string", "enum": ["supported", "unsupported", "unreadable"] },
+    "reason": { "anyOf": [{ "type": "string", "maxLength": 500 }, { "type": "null" }] },
+    "invoices": { "maxItems": 30, "type": "array", "items": { "$ref": "#/$defs/__schema0" } }
+  },
+  "required": ["schemaVersion", "classification", "reason", "invoices"],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "object",
+      "properties": {
+        "documentType": { "type": "string", "enum": ["invoice", "receipt"] },
+        "isContinuation": { "type": "boolean" },
+        "anchorIds": { "maxItems": 20, "type": "array", "items": { "$ref": "#/$defs/__schema1" } },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "invoiceNumber": { "$ref": "#/$defs/__schema2" },
+            "invoiceDate": { "$ref": "#/$defs/__schema2" },
+            "supplierName": { "$ref": "#/$defs/__schema2" },
+            "customerName": { "$ref": "#/$defs/__schema2" },
+            "subtotal": { "$ref": "#/$defs/__schema2" },
+            "tax": { "$ref": "#/$defs/__schema2" },
+            "total": { "$ref": "#/$defs/__schema2" },
+            "currency": { "$ref": "#/$defs/__schema2" }
+          },
+          "required": [
+            "invoiceNumber",
+            "invoiceDate",
+            "supplierName",
+            "customerName",
+            "subtotal",
+            "tax",
+            "total",
+            "currency"
+          ],
+          "additionalProperties": false
+        },
+        "lineItems": { "maxItems": 200, "type": "array", "items": { "$ref": "#/$defs/__schema5" } },
+        "warnings": { "maxItems": 20, "type": "array", "items": { "$ref": "#/$defs/__schema7" } }
+      },
+      "required": [
+        "documentType",
+        "isContinuation",
+        "anchorIds",
+        "fields",
+        "lineItems",
+        "warnings"
+      ],
+      "additionalProperties": false
+    },
+    "__schema1": { "type": "string", "maxLength": 200 },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "raw": {
+          "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 2000 }, { "type": "null" }]
+        },
+        "normalized": { "anyOf": [{ "type": "string", "maxLength": 2000 }, { "type": "null" }] },
+        "unavailableReason": {
+          "anyOf": [
+            { "type": "string", "enum": ["missing", "ambiguous", "unreadable", "unsupported"] },
+            { "type": "null" }
+          ]
+        },
+        "evidence": { "maxItems": 20, "type": "array", "items": { "$ref": "#/$defs/__schema3" } },
+        "candidates": { "maxItems": 10, "type": "array", "items": { "$ref": "#/$defs/__schema4" } }
+      },
+      "required": ["raw", "normalized", "unavailableReason", "evidence", "candidates"],
+      "additionalProperties": false
+    },
+    "__schema3": {
+      "type": "object",
+      "properties": {
+        "atomId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      },
+      "required": ["atomId", "quote"],
+      "additionalProperties": false
+    },
+    "__schema4": {
+      "type": "object",
+      "properties": {
+        "raw": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "normalized": { "anyOf": [{ "type": "string", "maxLength": 2000 }, { "type": "null" }] },
+        "evidence": {
+          "minItems": 1,
+          "maxItems": 20,
+          "type": "array",
+          "items": { "$ref": "#/$defs/__schema3" }
+        }
+      },
+      "required": ["raw", "normalized", "evidence"],
+      "additionalProperties": false
+    },
+    "__schema5": {
+      "type": "object",
+      "properties": {
+        "anchorIds": {
+          "minItems": 1,
+          "maxItems": 20,
+          "type": "array",
+          "items": { "$ref": "#/$defs/__schema6" }
+        },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "description": { "$ref": "#/$defs/__schema2" },
+            "code": { "$ref": "#/$defs/__schema2" },
+            "quantity": { "$ref": "#/$defs/__schema2" },
+            "unit": { "$ref": "#/$defs/__schema2" },
+            "unitPrice": { "$ref": "#/$defs/__schema2" },
+            "discount": { "$ref": "#/$defs/__schema2" },
+            "tax": { "$ref": "#/$defs/__schema2" },
+            "lineAmount": { "$ref": "#/$defs/__schema2" }
+          },
+          "required": [
+            "description",
+            "code",
+            "quantity",
+            "unit",
+            "unitPrice",
+            "discount",
+            "tax",
+            "lineAmount"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": ["anchorIds", "fields"],
+      "additionalProperties": false
+    },
+    "__schema6": { "type": "string", "maxLength": 200 },
+    "__schema7": { "type": "string", "maxLength": 300 }
+  }
+}

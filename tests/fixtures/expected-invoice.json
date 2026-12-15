@@ -1,0 +1,10 @@
+{
+  "invoiceNumber": "INV-0001",
+  "supplier": "Example Supplier",
+  "currency": "USD",
+  "subtotal": "100.00",
+  "tax": "5.00",
+  "total": "105.00",
+  "evidence": { "page": 1 },
+  "synthetic": true
+}

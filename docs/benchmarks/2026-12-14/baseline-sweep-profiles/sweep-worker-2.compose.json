@@ -1,0 +1,28 @@
+{
+  "services": {
+    "api": {
+      "environment": {
+        "WORKER_CONCURRENCY": "2",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      }
+    },
+    "worker": {
+      "environment": {
+        "WORKER_CONCURRENCY": "2",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "cpus": 12,
+  "memoryBytes": 16692027392,
+  "os": "Docker Desktop",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "architecture": "x86_64",
+  "dockerServer": "29.8.2"
+}

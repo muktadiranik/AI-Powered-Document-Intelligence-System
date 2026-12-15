@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "evaluation-rules-1.0",
+  "provenance": "Independently specified synthetic arithmetic and business-key cases; not model predictions or representative business data.",
+  "validation": [
+    {
+      "id": "exclusive_correct",
+      "changes": {},
+      "conventions": {},
+      "rule": "FIN.TOTAL",
+      "expectedOutcome": "passed"
+    },
+    {
+      "id": "exclusive_wrong",
+      "changes": { "total": "119" },
+      "conventions": {},
+      "rule": "FIN.TOTAL",
+      "expectedOutcome": "failed"
+    },
+    {
+      "id": "inclusive_correct",
+      "changes": { "subtotal": "120" },
+      "conventions": { "taxMode": "inclusive", "subtotalBasis": "gross" },
+      "rule": "FIN.TOTAL",
+      "expectedOutcome": "passed"
+    },
+    {
+      "id": "missing_tax",
+      "changes": { "tax": null },
+      "conventions": {},
+      "rule": "FIN.TOTAL",
+      "expectedOutcome": "insufficient_evidence"
+    },
+    {
+      "id": "credit_correct",
+      "changes": { "subtotal": "-100", "tax": "-20", "total": "-120" },
+      "conventions": { "documentKind": "credit_note" },
+      "rule": "FIN.TOTAL",
+      "expectedOutcome": "passed"
+    },
+    {
+      "id": "credit_wrong",
+      "changes": { "subtotal": "-100", "tax": "-20", "total": "-119" },
+      "conventions": { "documentKind": "credit_note" },
+      "rule": "FIN.TOTAL",
+      "expectedOutcome": "failed"
+    }
+  ],
+  "duplicates": [
+    {
+      "id": "exact",
+      "number": "INV-001",
+      "total": "120",
+      "foreignOrganization": false,
+      "expectedType": "exact_candidate"
+    },
+    {
+      "id": "amount_conflict",
+      "number": "INV-001",
+      "total": "121",
+      "foreignOrganization": false,
+      "expectedType": "fuzzy_candidate"
+    },
+    {
+      "id": "different_number",
+      "number": "OTHER-991",
+      "total": "120",
+      "foreignOrganization": false,
+      "expectedType": null
+    },
+    {
+      "id": "foreign",
+      "number": "INV-001",
+      "total": "120",
+      "foreignOrganization": true,
+      "expectedType": null
+    }
+  ],
+  "reconciliation": [
+    {
+      "id": "equal",
+      "left": [{ "id": "L1", "number": "INV-A", "total": "120" }],
+      "right": [{ "id": "R1", "number": "INV-A", "total": "120" }],
+      "expected": [{ "status": "matched", "leftIds": ["L1"], "rightIds": ["R1"] }]
+    },
+    {
+      "id": "conflicting_total",
+      "left": [{ "id": "L1", "number": "INV-A", "total": "120" }],
+      "right": [{ "id": "R1", "number": "INV-A", "total": "121" }],
+      "expected": [{ "status": "mismatched", "leftIds": ["L1"], "rightIds": ["R1"] }]
+    },
+    {
+      "id": "missing",
+      "left": [{ "id": "L1", "number": "INV-A", "total": "120" }],
+      "right": [],
+      "expected": [{ "status": "missing_from_right", "leftIds": ["L1"], "rightIds": [] }]
+    },
+    {
+      "id": "ambiguous_duplicates",
+      "left": [{ "id": "L1", "number": "INV-A", "total": "120" }],
+      "right": [
+        { "id": "R1", "number": "INV-A", "total": "120" },
+        { "id": "R2", "number": "INV-A", "total": "120" }
+      ],
+      "expected": [{ "status": "duplicate_candidate", "leftIds": ["L1"], "rightIds": ["R1", "R2"] }]
+    }
+  ]
+}

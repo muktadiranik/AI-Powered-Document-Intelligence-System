@@ -1,0 +1,382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "documentId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        { "type": "null" }
+      ]
+    },
+    "unitId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        { "type": "null" }
+      ]
+    },
+    "sourceName": { "type": "string" },
+    "kind": { "type": "string" },
+    "textBlocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string" },
+          "box": {
+            "type": "array",
+            "prefixItems": [
+              { "type": "number" },
+              { "type": "number" },
+              { "type": "number" },
+              { "type": "number" }
+            ],
+            "items": false,
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "polygon": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [{ "type": "number" }, { "type": "number" }],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "method": { "type": "string", "enum": ["digital", "ocr"] },
+          "confidence": { "type": "number" },
+          "source": {
+            "type": "object",
+            "properties": {
+              "page": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+              "frame": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+              "sheet": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+              "sheetName": { "type": "string" },
+              "row": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+              "column": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+              "address": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": ["text", "box", "polygon", "method", "source"],
+        "additionalProperties": false
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "object",
+            "properties": {
+              "page": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+              "frame": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+              "sheet": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+              "sheetName": { "type": "string" },
+              "row": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+              "column": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+              "address": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "row": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+                "cells": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "raw": { "type": "string" },
+                      "type": { "type": "string" },
+                      "column": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "address": { "type": "string" },
+                      "source": {
+                        "type": "object",
+                        "properties": {
+                          "page": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "frame": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "sheet": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "sheetName": { "type": "string" },
+                          "row": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "column": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "address": { "type": "string" }
+                        },
+                        "additionalProperties": false
+                      },
+                      "storageRaw": { "type": "string" },
+                      "numberFormat": { "type": "string" },
+                      "normalized": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": ["decimal", "date", "datetime", "boolean"]
+                          },
+                          "value": { "type": "string" }
+                        },
+                        "required": ["kind", "value"],
+                        "additionalProperties": false
+                      },
+                      "formula": { "type": "string" },
+                      "formulaTokens": { "type": "string" },
+                      "cachedValue": { "type": "string" },
+                      "cachedStatus": { "type": "string", "enum": ["absent", "potentially_stale"] },
+                      "mergedAnchor": { "type": "string" },
+                      "box": {
+                        "type": "array",
+                        "prefixItems": [
+                          { "type": "number" },
+                          { "type": "number" },
+                          { "type": "number" },
+                          { "type": "number" }
+                        ],
+                        "items": false,
+                        "minItems": 4,
+                        "maxItems": 4
+                      },
+                      "warnings": { "type": "array", "items": { "type": "string" } }
+                    },
+                    "required": ["raw", "type", "column", "source", "warnings"],
+                    "additionalProperties": false
+                  }
+                },
+                "blank": { "type": "boolean" },
+                "repeatedHeader": { "type": "boolean" }
+              },
+              "required": ["row", "cells", "blank", "repeatedHeader"],
+              "additionalProperties": false
+            }
+          },
+          "mergedRanges": { "type": "array", "items": { "type": "string" } },
+          "box": {
+            "type": "array",
+            "prefixItems": [
+              { "type": "number" },
+              { "type": "number" },
+              { "type": "number" },
+              { "type": "number" }
+            ],
+            "items": false,
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "required": ["source", "rows", "mergedRanges"],
+        "additionalProperties": false
+      }
+    },
+    "engines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "version": { "type": "string" },
+          "configuration": {
+            "type": "object",
+            "propertyNames": { "type": "string" },
+            "additionalProperties": {}
+          }
+        },
+        "required": ["name", "version", "configuration"],
+        "additionalProperties": false
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "quality": {
+      "type": "object",
+      "propertyNames": { "type": "string" },
+      "additionalProperties": {}
+    },
+    "transforms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": { "type": "string" },
+        "additionalProperties": {}
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "propertyNames": { "type": "string" },
+      "additionalProperties": {}
+    },
+    "text": { "type": "string" },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string" },
+          "box": {
+            "type": "array",
+            "prefixItems": [
+              { "type": "number" },
+              { "type": "number" },
+              { "type": "number" },
+              { "type": "number" }
+            ],
+            "items": false,
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "required": ["text", "box"],
+        "additionalProperties": false
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "row": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "raw": { "type": "string" },
+                "type": { "type": "string" },
+                "column": { "type": "integer", "exclusiveMinimum": 0, "maximum": 9007199254740991 },
+                "address": { "type": "string" },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "frame": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "sheet": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "sheetName": { "type": "string" },
+                    "row": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "column": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "address": { "type": "string" }
+                  },
+                  "additionalProperties": false
+                },
+                "storageRaw": { "type": "string" },
+                "numberFormat": { "type": "string" },
+                "normalized": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": ["decimal", "date", "datetime", "boolean"]
+                    },
+                    "value": { "type": "string" }
+                  },
+                  "required": ["kind", "value"],
+                  "additionalProperties": false
+                },
+                "formula": { "type": "string" },
+                "formulaTokens": { "type": "string" },
+                "cachedValue": { "type": "string" },
+                "cachedStatus": { "type": "string", "enum": ["absent", "potentially_stale"] },
+                "mergedAnchor": { "type": "string" },
+                "box": {
+                  "type": "array",
+                  "prefixItems": [
+                    { "type": "number" },
+                    { "type": "number" },
+                    { "type": "number" },
+                    { "type": "number" }
+                  ],
+                  "items": false,
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "warnings": { "type": "array", "items": { "type": "string" } }
+              },
+              "required": ["raw", "type", "column", "source", "warnings"],
+              "additionalProperties": false
+            }
+          },
+          "blank": { "type": "boolean" },
+          "repeatedHeader": { "type": "boolean" }
+        },
+        "required": ["row", "cells", "blank", "repeatedHeader"],
+        "additionalProperties": false
+      }
+    },
+    "page": { "type": "number" },
+    "frame": { "type": "number" },
+    "sheet": { "type": "number" },
+    "startRow": { "type": "number" }
+  },
+  "required": [
+    "schemaVersion",
+    "documentId",
+    "unitId",
+    "sourceName",
+    "kind",
+    "textBlocks",
+    "tables",
+    "engines",
+    "warnings",
+    "quality",
+    "transforms",
+    "metadata",
+    "text",
+    "regions"
+  ],
+  "additionalProperties": false
+}

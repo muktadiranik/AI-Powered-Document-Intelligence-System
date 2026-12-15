@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "maxLength": 240 },
+    "documentId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "versionId": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        { "type": "null" }
+      ]
+    },
+    "memberIds": {
+      "minItems": 1,
+      "maxItems": 2000,
+      "type": "array",
+      "items": { "$ref": "#/$defs/__schema0" }
+    },
+    "fields": {
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "$ref": "#/$defs/__schema1" },
+        "supplier": { "$ref": "#/$defs/__schema1" },
+        "supplierIdentity": { "$ref": "#/$defs/__schema1" },
+        "customer": { "$ref": "#/$defs/__schema1" },
+        "date": { "$ref": "#/$defs/__schema1" },
+        "currency": { "$ref": "#/$defs/__schema1" },
+        "subtotal": { "$ref": "#/$defs/__schema1" },
+        "tax": { "$ref": "#/$defs/__schema1" },
+        "total": { "$ref": "#/$defs/__schema1" }
+      },
+      "required": [
+        "invoiceNumber",
+        "supplier",
+        "supplierIdentity",
+        "customer",
+        "date",
+        "currency",
+        "subtotal",
+        "tax",
+        "total"
+      ],
+      "additionalProperties": false
+    },
+    "lines": { "maxItems": 2000, "type": "array", "items": { "$ref": "#/$defs/__schema3" } },
+    "warnings": { "maxItems": 100, "type": "array", "items": { "$ref": "#/$defs/__schema4" } }
+  },
+  "required": ["id", "documentId", "versionId", "memberIds", "fields", "lines", "warnings"],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": { "type": "string", "maxLength": 240 },
+    "__schema1": {
+      "type": "object",
+      "properties": {
+        "raw": { "anyOf": [{ "type": "string", "maxLength": 4000 }, { "type": "null" }] },
+        "value": { "anyOf": [{ "type": "string", "maxLength": 4000 }, { "type": "null" }] },
+        "unavailableReason": {
+          "anyOf": [{ "type": "string", "maxLength": 300 }, { "type": "null" }]
+        },
+        "evidence": { "maxItems": 100, "type": "array", "items": { "$ref": "#/$defs/__schema2" } }
+      },
+      "required": ["raw", "value", "unavailableReason", "evidence"],
+      "additionalProperties": false
+    },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 240 },
+        "documentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "versionId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            { "type": "null" }
+          ]
+        },
+        "artifactId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            { "type": "null" }
+          ]
+        },
+        "locator": {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": {}
+        },
+        "quote": { "type": "string", "maxLength": 4000 }
+      },
+      "required": ["id", "documentId", "versionId", "artifactId", "locator", "quote"],
+      "additionalProperties": false
+    },
+    "__schema3": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 240 },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "code": { "$ref": "#/$defs/__schema1" },
+            "description": { "$ref": "#/$defs/__schema1" },
+            "unit": { "$ref": "#/$defs/__schema1" },
+            "quantity": { "$ref": "#/$defs/__schema1" },
+            "unitPrice": { "$ref": "#/$defs/__schema1" },
+            "tax": { "$ref": "#/$defs/__schema1" },
+            "amount": { "$ref": "#/$defs/__schema1" }
+          },
+          "required": ["code", "description", "unit", "quantity", "unitPrice", "tax", "amount"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "fields"],
+      "additionalProperties": false
+    },
+    "__schema4": { "type": "string", "maxLength": 300 }
+  }
+}

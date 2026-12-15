@@ -1,0 +1,3 @@
+invoice_number,supplier,currency,subtotal,tax,total,description
+INV-0001,Example Supplier,USD,100.00,5.00,105.00,"Office supplies, December"
+INV-0002,Example Supplier,USD,-10.00,-0.50,-10.50,"Credit note"

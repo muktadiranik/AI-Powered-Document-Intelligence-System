@@ -1,0 +1,287 @@
+name: docintel-foundation
+
+x-app-environment: &app-environment
+  NODE_ENV: development
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-disabled}
+  EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+  EMBEDDING_MODEL_VERSION: ${EMBEDDING_MODEL_VERSION:-configured-v1}
+  EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-256}
+  EMBEDDING_TIMEOUT_MS: ${EMBEDDING_TIMEOUT_MS:-10000}
+  EMBEDDING_INPUT_USD_PER_MILLION: ${EMBEDDING_INPUT_USD_PER_MILLION:-0}
+  EMBEDDING_DAILY_BUDGET_USD: ${EMBEDDING_DAILY_BUDGET_USD:-0}
+  SEARCH_MAX_CHUNKS: ${SEARCH_MAX_CHUNKS:-2000}
+  API_HOST: 0.0.0.0
+  API_PORT: 3000
+  WORKER_PORT: 3001
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:15173,http://127.0.0.1:15173}
+  AUTH_MODE: ${AUTH_MODE:-local}
+  LOCAL_AUTH_ENABLED: ${LOCAL_AUTH_ENABLED:-true}
+  LOCAL_AUTH_SECRET: ${LOCAL_AUTH_SECRET:?Run npm run local:setup}
+  OIDC_ISSUER: ${OIDC_ISSUER:-}
+  OIDC_AUDIENCE: ${OIDC_AUDIENCE:-docintel-api}
+  OIDC_JWKS_URL: ${OIDC_JWKS_URL:-}
+  DATABASE_URL: postgresql://docintel_app:${APP_DB_PASSWORD:?Run npm run local:setup}@postgres:5432/docintel
+  REDIS_URL: redis://:${REDIS_PASSWORD:?Run npm run local:setup}@redis:6379
+  S3_ENDPOINT: http://minio:9000
+  S3_REGION: ${S3_REGION:-us-east-1}
+  S3_BUCKET: ${S3_BUCKET:-documents}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-docintel-app}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?Run npm run local:setup}
+  PROCESSOR_URL: http://document-processor:8000
+  PROCESSOR_SERVICE_TOKEN: ${PROCESSOR_SERVICE_TOKEN:?Run npm run local:setup}
+  READINESS_TIMEOUT_MS: ${READINESS_TIMEOUT_MS:-3000}
+  WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+  AUTH_MAX_TOKEN_SECONDS: ${AUTH_MAX_TOKEN_SECONDS:-900}
+  FILE_STREAM_TIMEOUT_MS: ${FILE_STREAM_TIMEOUT_MS:-60000}
+  SHUTDOWN_GRACE_MS: ${SHUTDOWN_GRACE_MS:-60000}
+  RETENTION_GRACE_SECONDS: ${RETENTION_GRACE_SECONDS:-600}
+  OPS_SCRAPE_TOKEN: ${OPS_SCRAPE_TOKEN:-}
+  RECONCILIATION_CONCURRENCY: ${RECONCILIATION_CONCURRENCY:-1}
+  RECONCILIATION_TIMEOUT_MS: ${RECONCILIATION_TIMEOUT_MS:-120000}
+  MAX_FILE_BYTES: ${MAX_FILE_BYTES:-536870912}
+  MAX_BATCH_BYTES: ${MAX_BATCH_BYTES:-1073741824}
+  MAX_FILES_PER_BATCH: ${MAX_FILES_PER_BATCH:-20}
+  MAX_PAGES: ${MAX_PAGES:-1000}
+  MAX_DECOMPRESSED_BYTES: ${MAX_DECOMPRESSED_BYTES:-536870912}
+  MAX_ZIP_ENTRIES: ${MAX_ZIP_ENTRIES:-10000}
+  MAX_COMPRESSION_RATIO: ${MAX_COMPRESSION_RATIO:-200}
+  MAX_ROWS: ${MAX_ROWS:-500000}
+  MAX_COLUMNS: ${MAX_COLUMNS:-512}
+  MAX_SHEETS: ${MAX_SHEETS:-100}
+  MAX_CELLS: ${MAX_CELLS:-5000000}
+  ROWS_PER_UNIT: ${ROWS_PER_UNIT:-500}
+  MAX_PIXELS: ${MAX_PIXELS:-40000000}
+  MAX_ARTIFACT_BYTES: ${MAX_ARTIFACT_BYTES:-2097152}
+  MAX_CELL_CHARS: ${MAX_CELL_CHARS:-32768}
+  UNIT_TIMEOUT_MS: ${UNIT_TIMEOUT_MS:-30000}
+  PROCESSOR_MEMORY_BYTES: ${PROCESSOR_MEMORY_BYTES:-1073741824}
+  UPLOAD_TIMEOUT_MS: ${UPLOAD_TIMEOUT_MS:-120000}
+  MAX_SCHEDULED_UNITS: ${MAX_SCHEDULED_UNITS:-4}
+  MAX_IN_FLIGHT_PER_JOB: ${MAX_IN_FLIGHT_PER_JOB:-2}
+  PROCESSOR_SLOTS: ${PROCESSOR_SLOTS:-1}
+  MAX_CONCURRENT_UPLOADS: ${MAX_CONCURRENT_UPLOADS:-2}
+  UPLOAD_START_TTL_MS: ${UPLOAD_START_TTL_MS:-900000}
+  API_RATE_LIMIT: ${API_RATE_LIMIT:-300}
+  OCR_MODE: ${OCR_MODE:-auto}
+  OCR_DPI: ${OCR_DPI:-200}
+  OCR_LANGUAGE: ${OCR_LANGUAGE:-eng}
+  OCR_ORIENTATION: ${OCR_ORIENTATION:-true}
+  OCR_ORIENTATION_CONFIDENCE: ${OCR_ORIENTATION_CONFIDENCE:-3}
+  OCR_DESKEW: ${OCR_DESKEW:-true}
+  OCR_PREPROCESS: ${OCR_PREPROCESS:-grayscale}
+  OCR_MIN_CONFIDENCE: ${OCR_MIN_CONFIDENCE:-40}
+  CSV_ENCODING: ${CSV_ENCODING:-auto}
+  CSV_DELIMITER: ${CSV_DELIMITER:-auto}
+  SPREADSHEET_LOCALE: ${SPREADSHEET_LOCALE:-neutral}
+  SPREADSHEET_DATE_ORDER: ${SPREADSHEET_DATE_ORDER:-iso}
+  LLM_PROVIDER: ${LLM_PROVIDER:-disabled}
+  LLM_MODEL: ${LLM_MODEL:-configure-a-supported-model}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_CONCURRENCY: ${LLM_CONCURRENCY:-1}
+  LLM_TIMEOUT_MS: ${LLM_TIMEOUT_MS:-30000}
+  LLM_MAX_INPUT_BYTES: ${LLM_MAX_INPUT_BYTES:-24000}
+  LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-4000}
+  LLM_MAX_ATTEMPTS: ${LLM_MAX_ATTEMPTS:-3}
+  LLM_INPUT_USD_PER_MILLION: ${LLM_INPUT_USD_PER_MILLION:-0}
+  LLM_OUTPUT_USD_PER_MILLION: ${LLM_OUTPUT_USD_PER_MILLION:-0}
+  LLM_RUN_BUDGET_USD: ${LLM_RUN_BUDGET_USD:-0}
+  LLM_DAILY_BUDGET_USD: ${LLM_DAILY_BUDGET_USD:-0}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    environment:
+      POSTGRES_USER: docintel_owner
+      POSTGRES_DB: docintel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run local:setup}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run npm run local:setup}
+      DISPATCH_DB_PASSWORD: ${DISPATCH_DB_PASSWORD:?Run npm run local:setup}
+    ports: ['127.0.0.1:${POSTGRES_PORT:-55432}:5432']
+    volumes:
+      [
+        'postgres-data:/var/lib/postgresql/data',
+        './infra/postgres/init-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro',
+      ]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U docintel_owner -d docintel']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+    mem_limit: 1g
+
+  redis:
+    image: redis:8.2-alpine@sha256:c2f846a0f0768d6b8049518442de3de14b71e07e12a1450fcb2573602ac0dcf3
+    environment: { REDIS_PASSWORD: '${REDIS_PASSWORD:?Run npm run local:setup}' }
+    command:
+      [
+        'sh',
+        '-c',
+        'exec redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy noeviction --requirepass "$$REDIS_PASSWORD"',
+      ]
+    ports: ['127.0.0.1:${REDIS_PORT:-56379}:6379']
+    volumes: ['redis-data:/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+    mem_limit: 512m
+
+  minio:
+    build: { context: ., dockerfile: infra/Dockerfile.minio }
+    image: docintel-minio:source-pinned
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-docintel-root}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Run npm run local:setup}
+    ports: ['127.0.0.1:${MINIO_PORT:-19000}:9000', '127.0.0.1:${MINIO_CONSOLE_PORT:-19001}:9001']
+    volumes: ['minio-data:/data']
+    tmpfs: ['/tmp:size=64m']
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'mc alias set local http://127.0.0.1:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" >/dev/null && mc ready local >/dev/null',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [backend, processor]
+    mem_limit: 1g
+
+  storage-init:
+    image: docintel-minio:source-pinned
+    command: ['sh', '/usr/local/bin/init-storage']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-docintel-root}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Run npm run local:setup}
+      S3_BUCKET: ${S3_BUCKET:-documents}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-docintel-app}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?Run npm run local:setup}
+    depends_on: { minio: { condition: service_healthy } }
+    tmpfs: ['/tmp:size=64m']
+    networks: [backend]
+
+  migrate:
+    build: { context: ., dockerfile: infra/Dockerfile.node }
+    image: docintel-node:foundation
+    command: ['sh', '-c', 'npm run db:migrate && node --import tsx scripts/seed.ts']
+    environment:
+      NODE_ENV: development
+      MIGRATION_DATABASE_URL: postgresql://docintel_owner:${POSTGRES_PASSWORD:?Run npm run local:setup}@postgres:5432/docintel
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [backend]
+
+  document-processor:
+    build: { context: ., dockerfile: infra/Dockerfile.processor }
+    environment:
+      NODE_ENV: development
+      PROCESSOR_SERVICE_TOKEN: ${PROCESSOR_SERVICE_TOKEN:?Run npm run local:setup}
+      PROCESSOR_STORAGE_ENDPOINT: http://minio:9000
+      PROCESSOR_STORAGE_BUCKET: ${S3_BUCKET:-documents}
+      PROCESSOR_CACHE_BYTES: ${PROCESSOR_CACHE_BYTES:-536870912}
+      PROCESSOR_CONCURRENCY: ${PROCESSOR_CONCURRENCY:-1}
+      PROCESSOR_MAX_UNIT_MEMORY_BYTES: ${PROCESSOR_MAX_UNIT_MEMORY_BYTES:-1073741824}
+      PROCESSOR_MEMORY_BUDGET_BYTES: ${PROCESSOR_MEMORY_BUDGET_BYTES:-1879048192}
+      PROCESSOR_CACHE_TTL_SECONDS: ${PROCESSOR_CACHE_TTL_SECONDS:-3600}
+    stop_grace_period: 75s
+    read_only: true
+    tmpfs: ['/tmp:size=2g']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 64
+    mem_limit: 2g
+    cpus: 2
+    networks: [processor]
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health/ready", timeout=3)',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  api:
+    stop_grace_period: 75s
+    image: docintel-node:foundation
+    environment: *app-environment
+    command: ['node', '--import', 'tsx', 'apps/api/src/index.ts']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      storage-init: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    ports: ['127.0.0.1:${API_PORT:-3000}:3000']
+    networks: [backend]
+    read_only: true
+    tmpfs: ['/tmp:size=64m']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 1g
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://127.0.0.1:3000/health/ready").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    stop_grace_period: 75s
+    image: docintel-node:foundation
+    restart: unless-stopped
+    command: ['node', '--import', 'tsx', 'apps/worker/src/index.ts']
+    environment:
+      <<: *app-environment
+      DISPATCH_DATABASE_URL: postgresql://docintel_dispatcher:${DISPATCH_DB_PASSWORD:?Run npm run local:setup}@postgres:5432/docintel
+    depends_on:
+      api: { condition: service_healthy }
+      document-processor: { condition: service_healthy }
+    ports: ['127.0.0.1:${WORKER_PORT:-3001}:3001']
+    networks: [backend, processor]
+    read_only: true
+    tmpfs: ['/tmp:size=64m']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 1g
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://127.0.0.1:3001/health/ready").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: { context: ., dockerfile: infra/Dockerfile.web }
+    depends_on: { api: { condition: service_healthy } }
+    ports: ['127.0.0.1:${WEB_PORT:-15173}:8080']
+    networks: [backend]
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:8080/']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 128m
+
+networks:
+  backend:
+  processor: { internal: true }
+volumes:
+  postgres-data:
+  redis-data:
+  minio-data:

@@ -1,0 +1,3034 @@
+{
+  "schemaVersion": "1.0",
+  "startedAt": "2026-12-14T08:03:02.430Z",
+  "mode": "safe",
+  "scenario": "all",
+  "synthetic": true,
+  "purpose": "Stress and recovery; no representative accuracy or production daily capacity claim",
+  "command": "npm run bench:run -- --mode safe --scenario all --allow-interruption --output test-results/performance/after-capacity --digital-pages 1000 --ocr-pages 16 --workers 2 --processor-slots 2 --uploads 2 --timeout-minutes 60",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-8750H CPU @ 2.20GHz",
+    "logicalCpus": 12,
+    "ramBytes": 34203754496,
+    "node": "v26.12.0"
+  },
+  "limits": {
+    "uploads": 2,
+    "workers": 2,
+    "processorSlots": 2,
+    "digitalPages": 1000,
+    "ocrPages": 16,
+    "timeoutMsPerCase": 3600000
+  },
+  "provider": {
+    "enabled": false,
+    "provider": "disabled",
+    "model": null,
+    "runBudgetUsd": "0",
+    "dailyBudgetUsd": "0",
+    "billedCost": null
+  },
+  "cases": [
+    {
+      "name": "sweep-worker-1",
+      "startedAt": "2026-12-14T08:03:34.141Z",
+      "profile": {
+        "WORKER_CONCURRENCY": "1",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      },
+      "jobs": ["9ea6772c-9b7f-4e9a-922e-59c28a05128b"],
+      "documents": ["851c9590-2305-4daa-894c-8a5941e654f5"],
+      "uploadResults": [
+        {
+          "file": "pilot.pdf",
+          "documentId": "851c9590-2305-4daa-894c-8a5941e654f5",
+          "status": 200,
+          "elapsedMs": 147.97090000000026,
+          "response": {
+            "id": "851c9590-2305-4daa-894c-8a5941e654f5",
+            "name": "pilot.pdf",
+            "uploadBatchId": "b6f8de25-79c8-44ed-b5f5-1661939cc2e6",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "5821",
+            "sha256": "bf9833893788d9b070a729a206aa8f8a153525a22d19a8b1cdf9e4b86ea5d26f",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "97f13df8-af45-480b-9aa7-dda3c879befd",
+            "currentJobId": "9ea6772c-9b7f-4e9a-922e-59c28a05128b",
+            "createdAt": "2026-12-14T08:03:35.315Z",
+            "job": {
+              "id": "9ea6772c-9b7f-4e9a-922e-59c28a05128b",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "851c9590-2305-4daa-894c-8a5941e654f5",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:03:35.325Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        }
+      ],
+      "checks": {
+        "apiResponsivenessTarget": {
+          "target": "p95 <= 1000ms and no non-200 probes",
+          "met": true,
+          "non200": 0
+        },
+        "persistedProgressArithmetic": "passed for every sampled progress response",
+        "zeroLlmCalls": true
+      },
+      "measurements": {
+        "wallMs": 41984.9611,
+        "jobs": [
+          {
+            "jobId": "9ea6772c-9b7f-4e9a-922e-59c28a05128b",
+            "documentId": "851c9590-2305-4daa-894c-8a5941e654f5",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 17,
+              "completed": 17,
+              "succeeded": 17,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 37458,
+            "initialQueueWaitMs": 1489,
+            "perUnitCreationToFirstClaim": {
+              "count": 17,
+              "p50Ms": 15367,
+              "p95Ms": 32293,
+              "maxMs": 32293
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 2116,
+                "p95Ms": 2116,
+                "maxMs": 2116,
+                "cumulativeWorkMs": 2116
+              },
+              "process": {
+                "count": 16,
+                "p50Ms": 1897,
+                "p95Ms": 2481,
+                "maxMs": 2481,
+                "cumulativeWorkMs": 31782
+              }
+            },
+            "successfulPdfPages": 16,
+            "pagesPerMinuteIncludingQueue": 25.628704148646484,
+            "units": 17,
+            "artifacts": 17,
+            "attempts": 17,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          }
+        ],
+        "services": {
+          "api": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 162091008,
+            "firstCgroupBytes": 145825792,
+            "lastCgroupBytes": 162091008,
+            "lifetimePeakBytes": 269488128,
+            "cpuOneCorePercent": 14.567693912105284
+          },
+          "worker": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 215064576,
+            "firstCgroupBytes": 215064576,
+            "lastCgroupBytes": 188428288,
+            "lifetimePeakBytes": 250036224,
+            "cpuOneCorePercent": 16.26470948912518
+          },
+          "document-processor": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 153686016,
+            "firstCgroupBytes": 107769856,
+            "lastCgroupBytes": 112300032,
+            "lifetimePeakBytes": 159428608,
+            "cpuOneCorePercent": 94.6575289047982
+          },
+          "postgres": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 76087296,
+            "firstCgroupBytes": 61878272,
+            "lastCgroupBytes": 74260480,
+            "lifetimePeakBytes": 80683008,
+            "cpuOneCorePercent": 7.99438530669196
+          },
+          "redis": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 14802944,
+            "firstCgroupBytes": 14532608,
+            "lastCgroupBytes": 11427840,
+            "lifetimePeakBytes": 26066944,
+            "cpuOneCorePercent": 4.456978135381284
+          },
+          "minio": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 139517952,
+            "firstCgroupBytes": 129695744,
+            "lastCgroupBytes": 133480448,
+            "lifetimePeakBytes": 258433024,
+            "cpuOneCorePercent": 7.514417459959305
+          }
+        },
+        "apiLatency": {
+          "count": 49,
+          "p50Ms": 13.536700000011479,
+          "p95Ms": 57.97660000000178,
+          "maxMs": 266.78250000000116
+        },
+        "databaseBefore": {
+          "databaseBytes": "32003763",
+          "inserted": "33090",
+          "updated": "35598",
+          "deleted": "2104",
+          "blocksRead": "4814",
+          "blocksHit": "5514587",
+          "tempBytes": "0"
+        },
+        "databaseAfter": {
+          "databaseBytes": "32077491",
+          "inserted": "33213",
+          "updated": "35843",
+          "deleted": "2109",
+          "blocksRead": "4836",
+          "blocksHit": "5545239",
+          "tempBytes": "0"
+        },
+        "objectVersions": [
+          {
+            "documentId": "851c9590-2305-4daa-894c-8a5941e654f5",
+            "versions": 18,
+            "bytes": 48131
+          }
+        ],
+        "llmCalls": [],
+        "telemetryErrors": []
+      },
+      "elapsedMs": 41182.082599999994,
+      "finishedAt": "2026-12-14T08:04:16.127Z"
+    },
+    {
+      "name": "sweep-worker-2",
+      "startedAt": "2026-12-14T08:04:30.861Z",
+      "profile": {
+        "WORKER_CONCURRENCY": "2",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      },
+      "jobs": ["43075cd5-c917-4b9a-bb9a-fe167c192478"],
+      "documents": ["6881faf3-ec46-4121-a142-8f1feb15a7aa"],
+      "uploadResults": [
+        {
+          "file": "pilot.pdf",
+          "documentId": "6881faf3-ec46-4121-a142-8f1feb15a7aa",
+          "status": 200,
+          "elapsedMs": 95.71080000000075,
+          "response": {
+            "id": "6881faf3-ec46-4121-a142-8f1feb15a7aa",
+            "name": "pilot.pdf",
+            "uploadBatchId": "05288e77-3f63-4c1c-8d36-a758849603eb",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "5821",
+            "sha256": "bf9833893788d9b070a729a206aa8f8a153525a22d19a8b1cdf9e4b86ea5d26f",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "97f13df8-af45-480b-9aa7-dda3c879befd",
+            "currentJobId": "43075cd5-c917-4b9a-bb9a-fe167c192478",
+            "createdAt": "2026-12-14T08:04:31.785Z",
+            "job": {
+              "id": "43075cd5-c917-4b9a-bb9a-fe167c192478",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "6881faf3-ec46-4121-a142-8f1feb15a7aa",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:04:31.793Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        }
+      ],
+      "checks": {
+        "apiResponsivenessTarget": {
+          "target": "p95 <= 1000ms and no non-200 probes",
+          "met": true,
+          "non200": 0
+        },
+        "persistedProgressArithmetic": "passed for every sampled progress response",
+        "zeroLlmCalls": true
+      },
+      "measurements": {
+        "wallMs": 24258.178,
+        "jobs": [
+          {
+            "jobId": "43075cd5-c917-4b9a-bb9a-fe167c192478",
+            "documentId": "6881faf3-ec46-4121-a142-8f1feb15a7aa",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 17,
+              "completed": 17,
+              "succeeded": 17,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 21108,
+            "initialQueueWaitMs": 1204,
+            "perUnitCreationToFirstClaim": {
+              "count": 17,
+              "p50Ms": 6723,
+              "p95Ms": 16136,
+              "maxMs": 16136
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1583,
+                "p95Ms": 1583,
+                "maxMs": 1583,
+                "cumulativeWorkMs": 1583
+              },
+              "process": {
+                "count": 16,
+                "p50Ms": 2071,
+                "p95Ms": 2734,
+                "maxMs": 2734,
+                "cumulativeWorkMs": 35140
+              }
+            },
+            "successfulPdfPages": 16,
+            "pagesPerMinuteIncludingQueue": 45.480386583285956,
+            "units": 17,
+            "artifacts": 17,
+            "attempts": 17,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          }
+        ],
+        "services": {
+          "api": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 172158976,
+            "firstCgroupBytes": 172158976,
+            "lastCgroupBytes": 153399296,
+            "lifetimePeakBytes": 265191424,
+            "cpuOneCorePercent": 16.033876672840893
+          },
+          "worker": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 208281600,
+            "firstCgroupBytes": 208281600,
+            "lastCgroupBytes": 163500032,
+            "lifetimePeakBytes": 249413632,
+            "cpuOneCorePercent": 24.242334321590597
+          },
+          "document-processor": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 174817280,
+            "firstCgroupBytes": 121196544,
+            "lastCgroupBytes": 167337984,
+            "lifetimePeakBytes": 199008256,
+            "cpuOneCorePercent": 166.56880762235826
+          },
+          "postgres": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 75280384,
+            "firstCgroupBytes": 63492096,
+            "lastCgroupBytes": 71258112,
+            "lifetimePeakBytes": 82145280,
+            "cpuOneCorePercent": 8.9980004771498
+          },
+          "redis": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 14602240,
+            "firstCgroupBytes": 11530240,
+            "lastCgroupBytes": 14602240,
+            "lifetimePeakBytes": 26066944,
+            "cpuOneCorePercent": 3.9466038828818752
+          },
+          "minio": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 133046272,
+            "firstCgroupBytes": 129581056,
+            "lastCgroupBytes": 130297856,
+            "lifetimePeakBytes": 258433024,
+            "cpuOneCorePercent": 6.667031789744403
+          }
+        },
+        "apiLatency": {
+          "count": 27,
+          "p50Ms": 16.0911000000051,
+          "p95Ms": 38.88060000000405,
+          "maxMs": 293.443299999999
+        },
+        "databaseBefore": {
+          "databaseBytes": "32077491",
+          "inserted": "33229",
+          "updated": "35848",
+          "deleted": "2109",
+          "blocksRead": "4836",
+          "blocksHit": "5549856",
+          "tempBytes": "0"
+        },
+        "databaseAfter": {
+          "databaseBytes": "32216755",
+          "inserted": "33347",
+          "updated": "36067",
+          "deleted": "2109",
+          "blocksRead": "4848",
+          "blocksHit": "5574062",
+          "tempBytes": "0"
+        },
+        "objectVersions": [
+          {
+            "documentId": "6881faf3-ec46-4121-a142-8f1feb15a7aa",
+            "versions": 18,
+            "bytes": 48131
+          }
+        ],
+        "llmCalls": [],
+        "telemetryErrors": []
+      },
+      "elapsedMs": 23670.485400000005,
+      "finishedAt": "2026-12-14T08:04:55.120Z"
+    },
+    {
+      "name": "digital",
+      "startedAt": "2026-12-14T08:04:56.778Z",
+      "profile": {
+        "WORKER_CONCURRENCY": "2",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      },
+      "jobs": ["efc67737-e2ae-4779-a8d5-ab812eb3e43e"],
+      "documents": ["23ac3a7e-9af7-49df-8b33-395139cd4ef8"],
+      "uploadResults": [
+        {
+          "file": "digital.pdf",
+          "documentId": "23ac3a7e-9af7-49df-8b33-395139cd4ef8",
+          "status": 200,
+          "elapsedMs": 178.31979999999749,
+          "response": {
+            "id": "23ac3a7e-9af7-49df-8b33-395139cd4ef8",
+            "name": "digital.pdf",
+            "uploadBatchId": "108f9481-2bd5-4385-aaca-85ba40480e49",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "340223",
+            "sha256": "260f1580e5808399c6fb026e74f3fd342868358ce415f0f7a11eb20a7503b70a",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": null,
+            "currentJobId": "efc67737-e2ae-4779-a8d5-ab812eb3e43e",
+            "createdAt": "2026-12-14T08:04:57.463Z",
+            "job": {
+              "id": "efc67737-e2ae-4779-a8d5-ab812eb3e43e",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "23ac3a7e-9af7-49df-8b33-395139cd4ef8",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:04:57.470Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        }
+      ],
+      "checks": {
+        "apiResponsivenessTarget": {
+          "target": "p95 <= 1000ms and no non-200 probes",
+          "met": true,
+          "non200": 0
+        },
+        "persistedProgressArithmetic": "passed for every sampled progress response",
+        "zeroLlmCalls": true
+      },
+      "measurements": {
+        "wallMs": 1531263.2602,
+        "jobs": [
+          {
+            "jobId": "efc67737-e2ae-4779-a8d5-ab812eb3e43e",
+            "documentId": "23ac3a7e-9af7-49df-8b33-395139cd4ef8",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 1001,
+              "completed": 1001,
+              "succeeded": 1001,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 1526831,
+            "initialQueueWaitMs": 1314,
+            "perUnitCreationToFirstClaim": {
+              "count": 1001,
+              "p50Ms": 798704,
+              "p95Ms": 1440634,
+              "maxMs": 1518896
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 2554,
+                "p95Ms": 2554,
+                "maxMs": 2554,
+                "cumulativeWorkMs": 2554
+              },
+              "process": {
+                "count": 1000,
+                "p50Ms": 2873,
+                "p95Ms": 4059,
+                "maxMs": 7199,
+                "cumulativeWorkMs": 3005482
+              }
+            },
+            "successfulPdfPages": 1000,
+            "pagesPerMinuteIncludingQueue": 39.29708003046834,
+            "units": 1001,
+            "artifacts": 1001,
+            "attempts": 1001,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          }
+        ],
+        "services": {
+          "api": {
+            "samples": 447,
+            "sampledPeakCgroupBytes": 215097344,
+            "firstCgroupBytes": 154046464,
+            "lastCgroupBytes": 183365632,
+            "lifetimePeakBytes": 265191424,
+            "cpuOneCorePercent": 11.471330105731658
+          },
+          "worker": {
+            "samples": 447,
+            "sampledPeakCgroupBytes": 225333248,
+            "firstCgroupBytes": 169099264,
+            "lastCgroupBytes": 207704064,
+            "lifetimePeakBytes": 249413632,
+            "cpuOneCorePercent": 15.170352766212705
+          },
+          "document-processor": {
+            "samples": 447,
+            "sampledPeakCgroupBytes": 207319040,
+            "firstCgroupBytes": 108412928,
+            "lastCgroupBytes": 108564480,
+            "lifetimePeakBytes": 217923584,
+            "cpuOneCorePercent": 192.20698433553537
+          },
+          "postgres": {
+            "samples": 447,
+            "sampledPeakCgroupBytes": 93540352,
+            "firstCgroupBytes": 77041664,
+            "lastCgroupBytes": 87666688,
+            "lifetimePeakBytes": 100548608,
+            "cpuOneCorePercent": 9.528711046318797
+          },
+          "redis": {
+            "samples": 447,
+            "sampledPeakCgroupBytes": 17825792,
+            "firstCgroupBytes": 11653120,
+            "lastCgroupBytes": 10874880,
+            "lifetimePeakBytes": 26066944,
+            "cpuOneCorePercent": 4.536570768276778
+          },
+          "minio": {
+            "samples": 447,
+            "sampledPeakCgroupBytes": 195280896,
+            "firstCgroupBytes": 130838528,
+            "lastCgroupBytes": 187158528,
+            "lifetimePeakBytes": 258433024,
+            "cpuOneCorePercent": 7.518636360871051
+          }
+        },
+        "apiLatency": {
+          "count": 1979,
+          "p50Ms": 13.14269999996759,
+          "p95Ms": 34.97609999997076,
+          "maxMs": 115.50759999995353
+        },
+        "databaseBefore": {
+          "databaseBytes": "32216755",
+          "inserted": "33363",
+          "updated": "36071",
+          "deleted": "2109",
+          "blocksRead": "4848",
+          "blocksHit": "5575506",
+          "tempBytes": "0"
+        },
+        "databaseAfter": {
+          "databaseBytes": "37189299",
+          "inserted": "40200",
+          "updated": "49118",
+          "deleted": "2924",
+          "blocksRead": "5603",
+          "blocksHit": "7240081",
+          "tempBytes": "0"
+        },
+        "objectVersions": [
+          {
+            "documentId": "23ac3a7e-9af7-49df-8b33-395139cd4ef8",
+            "versions": 1002,
+            "bytes": 3001075
+          }
+        ],
+        "llmCalls": [],
+        "telemetryErrors": []
+      },
+      "elapsedMs": 1530640.2025,
+      "finishedAt": "2026-12-14T08:30:28.047Z"
+    },
+    {
+      "name": "scan",
+      "startedAt": "2026-12-14T08:30:54.729Z",
+      "profile": {
+        "WORKER_CONCURRENCY": "2",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      },
+      "jobs": ["0df3ce25-97cb-43fd-801b-c9f752758361"],
+      "documents": ["3f9fcd4f-246c-4c4a-8735-e2ff7b92e4d7"],
+      "uploadResults": [
+        {
+          "file": "scan.pdf",
+          "documentId": "3f9fcd4f-246c-4c4a-8735-e2ff7b92e4d7",
+          "status": 200,
+          "elapsedMs": 158.54080000007525,
+          "response": {
+            "id": "3f9fcd4f-246c-4c4a-8735-e2ff7b92e4d7",
+            "name": "scan.pdf",
+            "uploadBatchId": "ea6fcb10-5a33-49f5-98e4-66963799f886",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "39236",
+            "sha256": "2ed351a7aebfe88a13821c565b75dc9df22031cbc58a947ea6b5363189c11c0e",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": null,
+            "currentJobId": "0df3ce25-97cb-43fd-801b-c9f752758361",
+            "createdAt": "2026-12-14T08:30:55.478Z",
+            "job": {
+              "id": "0df3ce25-97cb-43fd-801b-c9f752758361",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "3f9fcd4f-246c-4c4a-8735-e2ff7b92e4d7",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:30:55.492Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        }
+      ],
+      "checks": {
+        "apiResponsivenessTarget": {
+          "target": "p95 <= 1000ms and no non-200 probes",
+          "met": true,
+          "non200": 0
+        },
+        "persistedProgressArithmetic": "passed for every sampled progress response",
+        "zeroLlmCalls": true
+      },
+      "measurements": {
+        "wallMs": 42193.428699999815,
+        "jobs": [
+          {
+            "jobId": "0df3ce25-97cb-43fd-801b-c9f752758361",
+            "documentId": "3f9fcd4f-246c-4c4a-8735-e2ff7b92e4d7",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 17,
+              "completed": 17,
+              "succeeded": 17,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 37515,
+            "initialQueueWaitMs": 1920,
+            "perUnitCreationToFirstClaim": {
+              "count": 17,
+              "p50Ms": 14309,
+              "p95Ms": 30307,
+              "maxMs": 30307
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1856,
+                "p95Ms": 1856,
+                "maxMs": 1856,
+                "cumulativeWorkMs": 1856
+              },
+              "process": {
+                "count": 16,
+                "p50Ms": 3926,
+                "p95Ms": 6243,
+                "maxMs": 6243,
+                "cumulativeWorkMs": 66019
+              }
+            },
+            "successfulPdfPages": 16,
+            "pagesPerMinuteIncludingQueue": 25.589764094362256,
+            "units": 17,
+            "artifacts": 17,
+            "attempts": 17,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          }
+        ],
+        "services": {
+          "api": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 210292736,
+            "firstCgroupBytes": 210292736,
+            "lastCgroupBytes": 183222272,
+            "lifetimePeakBytes": 265191424,
+            "cpuOneCorePercent": 11.870282580893983
+          },
+          "worker": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 204382208,
+            "firstCgroupBytes": 176066560,
+            "lastCgroupBytes": 204382208,
+            "lifetimePeakBytes": 249413632,
+            "cpuOneCorePercent": 16.471401110711383
+          },
+          "document-processor": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 294875136,
+            "firstCgroupBytes": 109080576,
+            "lastCgroupBytes": 108810240,
+            "lifetimePeakBytes": 317603840,
+            "cpuOneCorePercent": 174.95934426264395
+          },
+          "postgres": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 104353792,
+            "firstCgroupBytes": 95981568,
+            "lastCgroupBytes": 96636928,
+            "lifetimePeakBytes": 108265472,
+            "cpuOneCorePercent": 9.28012884910815
+          },
+          "redis": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 11939840,
+            "firstCgroupBytes": 11038720,
+            "lastCgroupBytes": 10797056,
+            "lifetimePeakBytes": 26066944,
+            "cpuOneCorePercent": 5.111732153896278
+          },
+          "minio": {
+            "samples": 12,
+            "sampledPeakCgroupBytes": 321966080,
+            "firstCgroupBytes": 315351040,
+            "lastCgroupBytes": 316129280,
+            "lifetimePeakBytes": 333619200,
+            "cpuOneCorePercent": 7.24035693312518
+          }
+        },
+        "apiLatency": {
+          "count": 49,
+          "p50Ms": 13.988600000040606,
+          "p95Ms": 62.20109999994747,
+          "maxMs": 103.24449999979697
+        },
+        "databaseBefore": {
+          "databaseBytes": "38295219",
+          "inserted": "41225",
+          "updated": "49159",
+          "deleted": "2947",
+          "blocksRead": "5676",
+          "blocksHit": "7275339",
+          "tempBytes": "0"
+        },
+        "databaseAfter": {
+          "databaseBytes": "38385331",
+          "inserted": "41340",
+          "updated": "49383",
+          "deleted": "2947",
+          "blocksRead": "5679",
+          "blocksHit": "7301605",
+          "tempBytes": "0"
+        },
+        "objectVersions": [
+          {
+            "documentId": "3f9fcd4f-246c-4c4a-8735-e2ff7b92e4d7",
+            "versions": 18,
+            "bytes": 158808
+          }
+        ],
+        "llmCalls": [],
+        "telemetryErrors": []
+      },
+      "elapsedMs": 41527.16019999981,
+      "finishedAt": "2026-12-14T08:31:36.924Z"
+    },
+    {
+      "name": "mixed",
+      "startedAt": "2026-12-14T08:31:38.514Z",
+      "profile": {
+        "WORKER_CONCURRENCY": "2",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      },
+      "jobs": ["3bbbef25-4593-4438-9c88-e6db25377ad9"],
+      "documents": ["01bc3cb3-fa6a-4842-8bd7-8b9af1092e52"],
+      "uploadResults": [
+        {
+          "file": "mixed.pdf",
+          "documentId": "01bc3cb3-fa6a-4842-8bd7-8b9af1092e52",
+          "status": 200,
+          "elapsedMs": 208.2296999997925,
+          "response": {
+            "id": "01bc3cb3-fa6a-4842-8bd7-8b9af1092e52",
+            "name": "mixed.pdf",
+            "uploadBatchId": "d0c05f79-83d3-4c8a-aba4-222db68d315f",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "39639",
+            "sha256": "b319eefb3f4f59f2bb7a2c170e983ba04c47c394c79708294eae364c5562e1e9",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": null,
+            "currentJobId": "3bbbef25-4593-4438-9c88-e6db25377ad9",
+            "createdAt": "2026-12-14T08:31:39.151Z",
+            "job": {
+              "id": "3bbbef25-4593-4438-9c88-e6db25377ad9",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "01bc3cb3-fa6a-4842-8bd7-8b9af1092e52",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:31:39.154Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        }
+      ],
+      "checks": {
+        "apiResponsivenessTarget": {
+          "target": "p95 <= 1000ms and no non-200 probes",
+          "met": true,
+          "non200": 0
+        },
+        "persistedProgressArithmetic": "passed for every sampled progress response",
+        "zeroLlmCalls": true
+      },
+      "measurements": {
+        "wallMs": 30869.57660000003,
+        "jobs": [
+          {
+            "jobId": "3bbbef25-4593-4438-9c88-e6db25377ad9",
+            "documentId": "01bc3cb3-fa6a-4842-8bd7-8b9af1092e52",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 17,
+              "completed": 17,
+              "succeeded": 17,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 27127,
+            "initialQueueWaitMs": 2227,
+            "perUnitCreationToFirstClaim": {
+              "count": 17,
+              "p50Ms": 9599,
+              "p95Ms": 20589,
+              "maxMs": 20589
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1491,
+                "p95Ms": 1491,
+                "maxMs": 1491,
+                "cumulativeWorkMs": 1491
+              },
+              "process": {
+                "count": 16,
+                "p50Ms": 2518,
+                "p95Ms": 3670,
+                "maxMs": 3670,
+                "cumulativeWorkMs": 43228
+              }
+            },
+            "successfulPdfPages": 16,
+            "pagesPerMinuteIncludingQueue": 35.38909573487669,
+            "units": 17,
+            "artifacts": 17,
+            "attempts": 17,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          }
+        ],
+        "services": {
+          "api": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 187023360,
+            "firstCgroupBytes": 183746560,
+            "lastCgroupBytes": 184098816,
+            "lifetimePeakBytes": 265191424,
+            "cpuOneCorePercent": 9.242391845386368
+          },
+          "worker": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 221483008,
+            "firstCgroupBytes": 204292096,
+            "lastCgroupBytes": 205238272,
+            "lifetimePeakBytes": 249413632,
+            "cpuOneCorePercent": 13.222062927150475
+          },
+          "document-processor": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 202809344,
+            "firstCgroupBytes": 109473792,
+            "lastCgroupBytes": 109281280,
+            "lifetimePeakBytes": 317603840,
+            "cpuOneCorePercent": 162.40283166610567
+          },
+          "postgres": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 108617728,
+            "firstCgroupBytes": 101892096,
+            "lastCgroupBytes": 94220288,
+            "lifetimePeakBytes": 113221632,
+            "cpuOneCorePercent": 8.04090858575283
+          },
+          "redis": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 14512128,
+            "firstCgroupBytes": 10698752,
+            "lastCgroupBytes": 10719232,
+            "lifetimePeakBytes": 26066944,
+            "cpuOneCorePercent": 3.816849481357558
+          },
+          "minio": {
+            "samples": 9,
+            "sampledPeakCgroupBytes": 321740800,
+            "firstCgroupBytes": 316096512,
+            "lastCgroupBytes": 316571648,
+            "lifetimePeakBytes": 334082048,
+            "cpuOneCorePercent": 6.767355821027944
+          }
+        },
+        "apiLatency": {
+          "count": 37,
+          "p50Ms": 10.395699999993667,
+          "p95Ms": 26.521799999987707,
+          "maxMs": 32.572099999990314
+        },
+        "databaseBefore": {
+          "databaseBytes": "38385331",
+          "inserted": "41356",
+          "updated": "49387",
+          "deleted": "2947",
+          "blocksRead": "5679",
+          "blocksHit": "7302393",
+          "tempBytes": "0"
+        },
+        "databaseAfter": {
+          "databaseBytes": "38573747",
+          "inserted": "41500",
+          "updated": "49644",
+          "deleted": "2954",
+          "blocksRead": "5682",
+          "blocksHit": "7322737",
+          "tempBytes": "0"
+        },
+        "objectVersions": [
+          {
+            "documentId": "01bc3cb3-fa6a-4842-8bd7-8b9af1092e52",
+            "versions": 18,
+            "bytes": 120589
+          }
+        ],
+        "llmCalls": [],
+        "telemetryErrors": []
+      },
+      "elapsedMs": 30263.798900000053,
+      "finishedAt": "2026-12-14T08:32:09.384Z"
+    },
+    {
+      "name": "batch-uploads-2",
+      "startedAt": "2026-12-14T08:32:10.948Z",
+      "profile": {
+        "WORKER_CONCURRENCY": "2",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      },
+      "jobs": [
+        "d1cb615c-547c-4e0a-8369-8a8cfbfdc27f",
+        "dc372e90-906e-41f8-aa4f-8102c645d729",
+        "a0c00a05-a738-4d65-b36c-a30f8204b22c",
+        "f77fbc5a-9964-4ee5-8ef7-a33e152930fe",
+        "eb69a6c2-f3af-49ab-9d19-7b75b4b2bc85",
+        "8026ea76-5ff2-438e-b236-fb516ea4e132",
+        "a17a0248-90b3-45bc-a93a-2489e0e292e7",
+        "2d22e6b8-dac7-4234-a904-f71474bd77bd"
+      ],
+      "documents": [
+        "e4df07c6-bd96-4e07-a896-ae242c219acb",
+        "f64d401e-cdf4-499d-9e6c-83a6d3dd6ea5",
+        "2f7b3203-90d0-4521-87ed-70f3ecbfb7e3",
+        "0d9fb57d-993b-4621-b306-763e538606b4",
+        "7bb775a7-8daf-47be-ac65-497035b8cfaf",
+        "223dca24-7fd4-46f3-a67c-852b6cfc107b",
+        "a869ee37-9077-4ca0-8853-a88318886c8b",
+        "880f24bb-6ebd-4a73-a9ce-1bff2ddec210"
+      ],
+      "uploadResults": [
+        {
+          "file": "invoice.jpg",
+          "documentId": "f64d401e-cdf4-499d-9e6c-83a6d3dd6ea5",
+          "status": 200,
+          "elapsedMs": 69.42310000001453,
+          "response": {
+            "id": "f64d401e-cdf4-499d-9e6c-83a6d3dd6ea5",
+            "name": "invoice.jpg",
+            "uploadBatchId": "45d32217-bcae-429b-afc2-a751b3823b8a",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "10414",
+            "sha256": "b5a2bb883294be0b54c3f9fa229fa5342ad119f3f38b87bf9de3149b418bd943",
+            "format": "jpeg",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "135ed3ff-f0ad-44c2-8541-c3132cc2924c",
+            "currentJobId": "dc372e90-906e-41f8-aa4f-8102c645d729",
+            "createdAt": "2026-12-14T08:32:11.949Z",
+            "job": {
+              "id": "dc372e90-906e-41f8-aa4f-8102c645d729",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "f64d401e-cdf4-499d-9e6c-83a6d3dd6ea5",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:32:11.956Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "digital-invoice.pdf",
+          "documentId": "e4df07c6-bd96-4e07-a896-ae242c219acb",
+          "status": 200,
+          "elapsedMs": 72.82560000009835,
+          "response": {
+            "id": "e4df07c6-bd96-4e07-a896-ae242c219acb",
+            "name": "digital-invoice.pdf",
+            "uploadBatchId": "45d32217-bcae-429b-afc2-a751b3823b8a",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "623",
+            "sha256": "a0e71c824d263cfc998647e610625871695c5022e0718bc72a5bb005c1c2d3eb",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "29f50a3a-227f-4501-9d6f-f60ea99f1f4a",
+            "currentJobId": "d1cb615c-547c-4e0a-8369-8a8cfbfdc27f",
+            "createdAt": "2026-12-14T08:32:11.900Z",
+            "job": {
+              "id": "d1cb615c-547c-4e0a-8369-8a8cfbfdc27f",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "e4df07c6-bd96-4e07-a896-ae242c219acb",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:32:11.906Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "invoice.png",
+          "documentId": "2f7b3203-90d0-4521-87ed-70f3ecbfb7e3",
+          "status": 200,
+          "elapsedMs": 58.86479999986477,
+          "response": {
+            "id": "2f7b3203-90d0-4521-87ed-70f3ecbfb7e3",
+            "name": "invoice.png",
+            "uploadBatchId": "45d32217-bcae-429b-afc2-a751b3823b8a",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "7584",
+            "sha256": "2b22363bd9722e2760ad33b94b87963bb079b3e6f99470e169f2a0c8fa6836bc",
+            "format": "png",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "e9e5c3e9-d785-4e66-891c-ab4ab5930654",
+            "currentJobId": "a0c00a05-a738-4d65-b36c-a30f8204b22c",
+            "createdAt": "2026-12-14T08:32:11.977Z",
+            "job": {
+              "id": "a0c00a05-a738-4d65-b36c-a30f8204b22c",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "2f7b3203-90d0-4521-87ed-70f3ecbfb7e3",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:32:11.981Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "two-frames.tiff",
+          "documentId": "0d9fb57d-993b-4621-b306-763e538606b4",
+          "status": 200,
+          "elapsedMs": 63.580399999860674,
+          "response": {
+            "id": "0d9fb57d-993b-4621-b306-763e538606b4",
+            "name": "two-frames.tiff",
+            "uploadBatchId": "45d32217-bcae-429b-afc2-a751b3823b8a",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "13632",
+            "sha256": "4d69eb0395c92c7b22afd1cc8303183fefa48247cab6559d662701d7998531da",
+            "format": "tiff",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "51c7953b-a4e1-43ad-9bd1-e41b26acb83e",
+            "currentJobId": "f77fbc5a-9964-4ee5-8ef7-a33e152930fe",
+            "createdAt": "2026-12-14T08:32:11.998Z",
+            "job": {
+              "id": "f77fbc5a-9964-4ee5-8ef7-a33e152930fe",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "0d9fb57d-993b-4621-b306-763e538606b4",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:32:12.001Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "two-sheets.xlsx",
+          "documentId": "7bb775a7-8daf-47be-ac65-497035b8cfaf",
+          "status": 200,
+          "elapsedMs": 80.56730000022799,
+          "response": {
+            "id": "7bb775a7-8daf-47be-ac65-497035b8cfaf",
+            "name": "two-sheets.xlsx",
+            "uploadBatchId": "45d32217-bcae-429b-afc2-a751b3823b8a",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "5430",
+            "sha256": "c1a7811e08b254e30f55997a1209b1179c672fc444739dd13eb23c58bbdbeb12",
+            "format": "xlsx",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "6aa203a1-4ad2-4f69-9733-a6328bd403e6",
+            "currentJobId": "eb69a6c2-f3af-49ab-9d19-7b75b4b2bc85",
+            "createdAt": "2026-12-14T08:32:12.016Z",
+            "job": {
+              "id": "eb69a6c2-f3af-49ab-9d19-7b75b4b2bc85",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "7bb775a7-8daf-47be-ac65-497035b8cfaf",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:32:12.018Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "legacy.xls",
+          "documentId": "223dca24-7fd4-46f3-a67c-852b6cfc107b",
+          "status": 200,
+          "elapsedMs": 86.3397999999579,
+          "response": {
+            "id": "223dca24-7fd4-46f3-a67c-852b6cfc107b",
+            "name": "legacy.xls",
+            "uploadBatchId": "45d32217-bcae-429b-afc2-a751b3823b8a",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "5632",
+            "sha256": "16c484fb9d1fcfc611dfffbe4d0d38b5b43e353ec8598870c058a5b37552ad52",
+            "format": "xls",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "d899fa13-8a9f-4324-87a1-df19ce1cb78d",
+            "currentJobId": "8026ea76-5ff2-438e-b236-fb516ea4e132",
+            "createdAt": "2026-12-14T08:32:12.035Z",
+            "job": {
+              "id": "8026ea76-5ff2-438e-b236-fb516ea4e132",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "223dca24-7fd4-46f3-a67c-852b6cfc107b",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:32:12.038Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "transactions.csv",
+          "documentId": "a869ee37-9077-4ca0-8853-a88318886c8b",
+          "status": 200,
+          "elapsedMs": 68.87630000011995,
+          "response": {
+            "id": "a869ee37-9077-4ca0-8853-a88318886c8b",
+            "name": "transactions.csv",
+            "uploadBatchId": "45d32217-bcae-429b-afc2-a751b3823b8a",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "205",
+            "sha256": "f855dffb5a854e03da618e50348f3fc0f7c844f7bbd43e1c9bd9cb823b568ec4",
+            "format": "csv",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "1eb703ce-f116-4074-8154-480974dd887a",
+            "currentJobId": "a17a0248-90b3-45bc-a93a-2489e0e292e7",
+            "createdAt": "2026-12-14T08:32:12.062Z",
+            "job": {
+              "id": "a17a0248-90b3-45bc-a93a-2489e0e292e7",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "a869ee37-9077-4ca0-8853-a88318886c8b",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:32:12.068Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        },
+        {
+          "file": "corrupted.pdf",
+          "documentId": "880f24bb-6ebd-4a73-a9ce-1bff2ddec210",
+          "status": 200,
+          "elapsedMs": 63.747299999929965,
+          "response": {
+            "id": "880f24bb-6ebd-4a73-a9ce-1bff2ddec210",
+            "name": "corrupted.pdf",
+            "uploadBatchId": "45d32217-bcae-429b-afc2-a751b3823b8a",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "42",
+            "sha256": "23f2d8766c738373698e23c44c705193076d71774933f4505964e3b27ce54200",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "2deecfca-d572-44a7-a55c-ac86ce2af0f3",
+            "currentJobId": "2d22e6b8-dac7-4234-a904-f71474bd77bd",
+            "createdAt": "2026-12-14T08:32:12.084Z",
+            "job": {
+              "id": "2d22e6b8-dac7-4234-a904-f71474bd77bd",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "880f24bb-6ebd-4a73-a9ce-1bff2ddec210",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:32:12.087Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        }
+      ],
+      "checks": {
+        "independentFileOutcomes": [
+          {
+            "file": "digital-invoice.pdf",
+            "jobId": "d1cb615c-547c-4e0a-8369-8a8cfbfdc27f"
+          },
+          {
+            "file": "invoice.jpg",
+            "jobId": "dc372e90-906e-41f8-aa4f-8102c645d729"
+          },
+          {
+            "file": "invoice.png",
+            "jobId": "a0c00a05-a738-4d65-b36c-a30f8204b22c"
+          },
+          {
+            "file": "two-frames.tiff",
+            "jobId": "f77fbc5a-9964-4ee5-8ef7-a33e152930fe"
+          },
+          {
+            "file": "two-sheets.xlsx",
+            "jobId": "eb69a6c2-f3af-49ab-9d19-7b75b4b2bc85"
+          },
+          {
+            "file": "legacy.xls",
+            "jobId": "8026ea76-5ff2-438e-b236-fb516ea4e132"
+          },
+          {
+            "file": "transactions.csv",
+            "jobId": "a17a0248-90b3-45bc-a93a-2489e0e292e7"
+          },
+          {
+            "file": "corrupted.pdf",
+            "jobId": "2d22e6b8-dac7-4234-a904-f71474bd77bd"
+          }
+        ],
+        "apiResponsivenessTarget": {
+          "target": "p95 <= 1000ms and no non-200 probes",
+          "met": true,
+          "non200": 0
+        },
+        "persistedProgressArithmetic": "passed for every sampled progress response",
+        "zeroLlmCalls": true
+      },
+      "measurements": {
+        "wallMs": 24354.063099999912,
+        "jobs": [
+          {
+            "jobId": "d1cb615c-547c-4e0a-8369-8a8cfbfdc27f",
+            "documentId": "e4df07c6-bd96-4e07-a896-ae242c219acb",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 2,
+              "completed": 2,
+              "succeeded": 2,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 11406,
+            "initialQueueWaitMs": 1638,
+            "perUnitCreationToFirstClaim": {
+              "count": 2,
+              "p50Ms": 1631,
+              "p95Ms": 5822,
+              "maxMs": 5822
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1688,
+                "p95Ms": 1688,
+                "maxMs": 1688,
+                "cumulativeWorkMs": 1688
+              },
+              "process": {
+                "count": 1,
+                "p50Ms": 2267,
+                "p95Ms": 2267,
+                "maxMs": 2267,
+                "cumulativeWorkMs": 2267
+              }
+            },
+            "successfulPdfPages": 1,
+            "pagesPerMinuteIncludingQueue": 5.260389268805892,
+            "units": 2,
+            "artifacts": 2,
+            "attempts": 2,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "dc372e90-906e-41f8-aa4f-8102c645d729",
+            "documentId": "f64d401e-cdf4-499d-9e6c-83a6d3dd6ea5",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 2,
+              "completed": 2,
+              "succeeded": 2,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 11862,
+            "initialQueueWaitMs": 1622,
+            "perUnitCreationToFirstClaim": {
+              "count": 2,
+              "p50Ms": 1618,
+              "p95Ms": 6065,
+              "maxMs": 6065
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1653,
+                "p95Ms": 1653,
+                "maxMs": 1653,
+                "cumulativeWorkMs": 1653
+              },
+              "process": {
+                "count": 1,
+                "p50Ms": 2535,
+                "p95Ms": 2535,
+                "maxMs": 2535,
+                "cumulativeWorkMs": 2535
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 2,
+            "artifacts": 2,
+            "attempts": 2,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "a0c00a05-a738-4d65-b36c-a30f8204b22c",
+            "documentId": "2f7b3203-90d0-4521-87ed-70f3ecbfb7e3",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 2,
+              "completed": 2,
+              "succeeded": 2,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 13818,
+            "initialQueueWaitMs": 3403,
+            "perUnitCreationToFirstClaim": {
+              "count": 2,
+              "p50Ms": 3400,
+              "p95Ms": 6273,
+              "maxMs": 6273
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1685,
+                "p95Ms": 1685,
+                "maxMs": 1685,
+                "cumulativeWorkMs": 1685
+              },
+              "process": {
+                "count": 1,
+                "p50Ms": 2460,
+                "p95Ms": 2460,
+                "maxMs": 2460,
+                "cumulativeWorkMs": 2460
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 2,
+            "artifacts": 2,
+            "attempts": 2,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "f77fbc5a-9964-4ee5-8ef7-a33e152930fe",
+            "documentId": "0d9fb57d-993b-4621-b306-763e538606b4",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 3,
+              "completed": 3,
+              "succeeded": 3,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 16063,
+            "initialQueueWaitMs": 3391,
+            "perUnitCreationToFirstClaim": {
+              "count": 3,
+              "p50Ms": 6682,
+              "p95Ms": 8663,
+              "maxMs": 8663
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1764,
+                "p95Ms": 1764,
+                "maxMs": 1764,
+                "cumulativeWorkMs": 1764
+              },
+              "process": {
+                "count": 2,
+                "p50Ms": 2246,
+                "p95Ms": 2390,
+                "maxMs": 2390,
+                "cumulativeWorkMs": 4636
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 3,
+            "artifacts": 3,
+            "attempts": 3,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "eb69a6c2-f3af-49ab-9d19-7b75b4b2bc85",
+            "documentId": "7bb775a7-8daf-47be-ac65-497035b8cfaf",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 3,
+              "completed": 3,
+              "succeeded": 3,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 18023,
+            "initialQueueWaitMs": 5071,
+            "perUnitCreationToFirstClaim": {
+              "count": 3,
+              "p50Ms": 9104,
+              "p95Ms": 9245,
+              "maxMs": 9245
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1895,
+                "p95Ms": 1895,
+                "maxMs": 1895,
+                "cumulativeWorkMs": 1895
+              },
+              "process": {
+                "count": 2,
+                "p50Ms": 1815,
+                "p95Ms": 1839,
+                "maxMs": 1839,
+                "cumulativeWorkMs": 3654
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 3,
+            "artifacts": 3,
+            "attempts": 3,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "8026ea76-5ff2-438e-b236-fb516ea4e132",
+            "documentId": "223dca24-7fd4-46f3-a67c-852b6cfc107b",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 2,
+              "completed": 2,
+              "succeeded": 2,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 16169,
+            "initialQueueWaitMs": 5140,
+            "perUnitCreationToFirstClaim": {
+              "count": 2,
+              "p50Ms": 5135,
+              "p95Ms": 7415,
+              "maxMs": 7415
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1659,
+                "p95Ms": 1659,
+                "maxMs": 1659,
+                "cumulativeWorkMs": 1659
+              },
+              "process": {
+                "count": 1,
+                "p50Ms": 1960,
+                "p95Ms": 1960,
+                "maxMs": 1960,
+                "cumulativeWorkMs": 1960
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 2,
+            "artifacts": 2,
+            "attempts": 2,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "a17a0248-90b3-45bc-a93a-2489e0e292e7",
+            "documentId": "a869ee37-9077-4ca0-8853-a88318886c8b",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 2,
+              "completed": 2,
+              "succeeded": 2,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 19981,
+            "initialQueueWaitMs": 6815,
+            "perUnitCreationToFirstClaim": {
+              "count": 2,
+              "p50Ms": 6812,
+              "p95Ms": 8980,
+              "maxMs": 8980
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 2104,
+                "p95Ms": 2104,
+                "maxMs": 2104,
+                "cumulativeWorkMs": 2104
+              },
+              "process": {
+                "count": 1,
+                "p50Ms": 2083,
+                "p95Ms": 2083,
+                "maxMs": 2083,
+                "cumulativeWorkMs": 2083
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 2,
+            "artifacts": 2,
+            "attempts": 2,
+            "retries": 0,
+            "failedAttempts": 0,
+            "errorCodes": {}
+          },
+          {
+            "jobId": "2d22e6b8-dac7-4234-a904-f71474bd77bd",
+            "documentId": "880f24bb-6ebd-4a73-a9ce-1bff2ddec210",
+            "status": "failed",
+            "errorCode": "CORRUPT_INPUT",
+            "progress": {
+              "total": 1,
+              "completed": 1,
+              "succeeded": 0,
+              "failed": 1,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 0,
+              "discoveryComplete": false
+            },
+            "jobEndToEndMs": 9136,
+            "initialQueueWaitMs": 6929,
+            "perUnitCreationToFirstClaim": {
+              "count": 1,
+              "p50Ms": 6927,
+              "p95Ms": 6927,
+              "maxMs": 6927
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 2192,
+                "p95Ms": 2192,
+                "maxMs": 2192,
+                "cumulativeWorkMs": 2192
+              },
+              "process": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 1,
+            "artifacts": 0,
+            "attempts": 1,
+            "retries": 0,
+            "failedAttempts": 1,
+            "errorCodes": {
+              "CORRUPT_INPUT": 1
+            }
+          }
+        ],
+        "services": {
+          "api": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 189820928,
+            "firstCgroupBytes": 183263232,
+            "lastCgroupBytes": 189820928,
+            "lifetimePeakBytes": 265191424,
+            "cpuOneCorePercent": 14.88485185750723
+          },
+          "worker": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 214446080,
+            "firstCgroupBytes": 205705216,
+            "lastCgroupBytes": 214446080,
+            "lifetimePeakBytes": 249413632,
+            "cpuOneCorePercent": 21.65146681356058
+          },
+          "document-processor": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 190066688,
+            "firstCgroupBytes": 109568000,
+            "lastCgroupBytes": 109166592,
+            "lifetimePeakBytes": 317603840,
+            "cpuOneCorePercent": 167.5005657836184
+          },
+          "postgres": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 118571008,
+            "firstCgroupBytes": 104083456,
+            "lastCgroupBytes": 112054272,
+            "lifetimePeakBytes": 125796352,
+            "cpuOneCorePercent": 12.022366464954432
+          },
+          "redis": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 15351808,
+            "firstCgroupBytes": 15351808,
+            "lastCgroupBytes": 15269888,
+            "lifetimePeakBytes": 26066944,
+            "cpuOneCorePercent": 4.217925884834232
+          },
+          "minio": {
+            "samples": 7,
+            "sampledPeakCgroupBytes": 322904064,
+            "firstCgroupBytes": 317018112,
+            "lastCgroupBytes": 322904064,
+            "lifetimePeakBytes": 335732736,
+            "cpuOneCorePercent": 6.616720129291812
+          }
+        },
+        "apiLatency": {
+          "count": 27,
+          "p50Ms": 10.591099999845028,
+          "p95Ms": 24.847800000105053,
+          "maxMs": 28.168899999931455
+        },
+        "databaseBefore": {
+          "databaseBytes": "38573747",
+          "inserted": "41500",
+          "updated": "49644",
+          "deleted": "2954",
+          "blocksRead": "5682",
+          "blocksHit": "7322769",
+          "tempBytes": "0"
+        },
+        "databaseAfter": {
+          "databaseBytes": "38827699",
+          "inserted": "41721",
+          "updated": "50102",
+          "deleted": "2954",
+          "blocksRead": "5688",
+          "blocksHit": "7361321",
+          "tempBytes": "0"
+        },
+        "objectVersions": [
+          {
+            "documentId": "e4df07c6-bd96-4e07-a896-ae242c219acb",
+            "versions": 3,
+            "bytes": 3488
+          },
+          {
+            "documentId": "f64d401e-cdf4-499d-9e6c-83a6d3dd6ea5",
+            "versions": 3,
+            "bytes": 13693
+          },
+          {
+            "documentId": "2f7b3203-90d0-4521-87ed-70f3ecbfb7e3",
+            "versions": 3,
+            "bytes": 10862
+          },
+          {
+            "documentId": "0d9fb57d-993b-4621-b306-763e538606b4",
+            "versions": 4,
+            "bytes": 20155
+          },
+          {
+            "documentId": "7bb775a7-8daf-47be-ac65-497035b8cfaf",
+            "versions": 4,
+            "bytes": 12412
+          },
+          {
+            "documentId": "223dca24-7fd4-46f3-a67c-852b6cfc107b",
+            "versions": 3,
+            "bytes": 8330
+          },
+          {
+            "documentId": "a869ee37-9077-4ca0-8853-a88318886c8b",
+            "versions": 3,
+            "bytes": 7947
+          },
+          {
+            "documentId": "880f24bb-6ebd-4a73-a9ce-1bff2ddec210",
+            "versions": 1,
+            "bytes": 42
+          }
+        ],
+        "llmCalls": [],
+        "telemetryErrors": []
+      },
+      "elapsedMs": 23457.19949999987,
+      "finishedAt": "2026-12-14T08:32:35.303Z"
+    },
+    {
+      "name": "interruption-recovery",
+      "startedAt": "2026-12-14T08:32:36.804Z",
+      "profile": {
+        "WORKER_CONCURRENCY": "2",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      },
+      "jobs": ["74c0f8ad-dfff-4785-b1c9-a1def2c39509"],
+      "documents": ["752aa7f4-7cba-4465-a638-a57da16d3324"],
+      "uploadResults": [
+        {
+          "file": "recovery.pdf",
+          "documentId": "752aa7f4-7cba-4465-a638-a57da16d3324",
+          "status": 200,
+          "elapsedMs": 134.7331000000704,
+          "response": {
+            "id": "752aa7f4-7cba-4465-a638-a57da16d3324",
+            "name": "recovery.pdf",
+            "uploadBatchId": "73270cbb-0c9f-4a3b-becd-1bb4d731708a",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "42099",
+            "sha256": "3594e5779adc95d59230f8b8c9c2678542f3867457c47262829355dc3d0a9954",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": null,
+            "currentJobId": "74c0f8ad-dfff-4785-b1c9-a1def2c39509",
+            "createdAt": "2026-12-14T08:32:37.569Z",
+            "job": {
+              "id": "74c0f8ad-dfff-4785-b1c9-a1def2c39509",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "752aa7f4-7cba-4465-a638-a57da16d3324",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:32:37.573Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        }
+      ],
+      "checks": {
+        "committedBeforeInterruption": [
+          {
+            "id": "a0985758-9c96-4370-900c-df9d0246ba1e",
+            "attemptIds": ["8eb75ab5-2b4e-42d0-81c5-8fb489653548"],
+            "artifactIds": ["3f904c0f-f301-45ea-9f51-c05759b5057f"]
+          },
+          {
+            "id": "455b00a5-9d07-4c5a-b750-81cea0b31096",
+            "attemptIds": ["72613992-05ee-4a9c-98b1-31717d03f021"],
+            "artifactIds": ["e396d284-6f0c-4d8f-9401-a5333b6abe53"]
+          },
+          {
+            "id": "dc26efc4-1943-4540-91f2-eed6ade00c5f",
+            "attemptIds": ["5e9c5e1a-3534-4646-ab99-441c0bae51b2"],
+            "artifactIds": ["71483bfd-bd32-4711-b46a-b5b4f20b2b39"]
+          }
+        ],
+        "committedUnitsSurvivedWithoutRepeat": true,
+        "fiveDuplicateDeliveriesNoNewRecords": true,
+        "apiResponsivenessTarget": {
+          "target": "p95 <= 1000ms and no non-200 probes",
+          "met": true,
+          "non200": 0
+        },
+        "persistedProgressArithmetic": "passed for every sampled progress response",
+        "zeroLlmCalls": true
+      },
+      "measurements": {
+        "wallMs": 103569.41290000011,
+        "jobs": [
+          {
+            "jobId": "74c0f8ad-dfff-4785-b1c9-a1def2c39509",
+            "documentId": "752aa7f4-7cba-4465-a638-a57da16d3324",
+            "status": "succeeded",
+            "errorCode": null,
+            "progress": {
+              "total": 25,
+              "completed": 25,
+              "succeeded": 25,
+              "failed": 0,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 99097,
+            "initialQueueWaitMs": 1831,
+            "perUnitCreationToFirstClaim": {
+              "count": 25,
+              "p50Ms": 74230,
+              "p95Ms": 90547,
+              "maxMs": 93469
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1283,
+                "p95Ms": 1283,
+                "maxMs": 1283,
+                "cumulativeWorkMs": 1283
+              },
+              "process": {
+                "count": 26,
+                "p50Ms": 2899,
+                "p95Ms": 52437,
+                "maxMs": 53532,
+                "cumulativeWorkMs": 178439
+              }
+            },
+            "successfulPdfPages": 24,
+            "pagesPerMinuteIncludingQueue": 14.531216888503183,
+            "units": 25,
+            "artifacts": 25,
+            "attempts": 27,
+            "retries": 2,
+            "failedAttempts": 2,
+            "errorCodes": {
+              "WORKER_LOST": 2
+            }
+          }
+        ],
+        "services": {
+          "api": {
+            "samples": 30,
+            "sampledPeakCgroupBytes": 212684800,
+            "firstCgroupBytes": 185339904,
+            "lastCgroupBytes": 164327424,
+            "lifetimePeakBytes": 265191424,
+            "cpuOneCorePercent": 11.35941714469134
+          },
+          "worker": {
+            "samples": 27,
+            "sampledPeakCgroupBytes": 237576192,
+            "firstCgroupBytes": 210673664,
+            "lastCgroupBytes": 225501184,
+            "lifetimePeakBytes": 251449344,
+            "cpuOneCorePercent": null
+          },
+          "document-processor": {
+            "samples": 30,
+            "sampledPeakCgroupBytes": 238465024,
+            "firstCgroupBytes": 108949504,
+            "lastCgroupBytes": 109092864,
+            "lifetimePeakBytes": 317603840,
+            "cpuOneCorePercent": 84.82456373808988
+          },
+          "postgres": {
+            "samples": 30,
+            "sampledPeakCgroupBytes": 125612032,
+            "firstCgroupBytes": 125612032,
+            "lastCgroupBytes": 100884480,
+            "lifetimePeakBytes": 133029888,
+            "cpuOneCorePercent": 8.086826037074577
+          },
+          "redis": {
+            "samples": 30,
+            "sampledPeakCgroupBytes": 15282176,
+            "firstCgroupBytes": 10788864,
+            "lastCgroupBytes": 11464704,
+            "lifetimePeakBytes": 26066944,
+            "cpuOneCorePercent": 5.10741517700425
+          },
+          "minio": {
+            "samples": 30,
+            "sampledPeakCgroupBytes": 365928448,
+            "firstCgroupBytes": 256954368,
+            "lastCgroupBytes": 362049536,
+            "lifetimePeakBytes": 382050304,
+            "cpuOneCorePercent": 10.299169047690173
+          }
+        },
+        "apiLatency": {
+          "count": 129,
+          "p50Ms": 11.360399999888614,
+          "p95Ms": 38.25660000019707,
+          "maxMs": 90.12009999994189
+        },
+        "databaseBefore": {
+          "databaseBytes": "38827699",
+          "inserted": "41721",
+          "updated": "50102",
+          "deleted": "2954",
+          "blocksRead": "5688",
+          "blocksHit": "7361564",
+          "tempBytes": "0"
+        },
+        "databaseAfter": {
+          "databaseBytes": "39048883",
+          "inserted": "41968",
+          "updated": "50572",
+          "deleted": "3008",
+          "blocksRead": "5691",
+          "blocksHit": "7414291",
+          "tempBytes": "0"
+        },
+        "objectVersions": [
+          {
+            "documentId": "752aa7f4-7cba-4465-a638-a57da16d3324",
+            "versions": 26,
+            "bytes": 163637
+          }
+        ],
+        "llmCalls": [],
+        "telemetryErrors": []
+      },
+      "elapsedMs": 102848.18770000013,
+      "finishedAt": "2026-12-14T08:34:20.375Z"
+    },
+    {
+      "name": "partial-failure-reprocess",
+      "startedAt": "2026-12-14T08:34:21.829Z",
+      "profile": {
+        "WORKER_CONCURRENCY": "2",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      },
+      "jobs": ["167e24a0-1c74-4e96-8695-12c5955639d6"],
+      "documents": ["9612a283-5b71-4ec7-938a-ff3d5d6cb658"],
+      "uploadResults": [
+        {
+          "file": "resource-failure.pdf",
+          "documentId": "9612a283-5b71-4ec7-938a-ff3d5d6cb658",
+          "status": 200,
+          "elapsedMs": 114.73880000016652,
+          "response": {
+            "id": "9612a283-5b71-4ec7-938a-ff3d5d6cb658",
+            "name": "resource-failure.pdf",
+            "uploadBatchId": "ae656ae4-759e-4b91-9570-41647387534a",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "1159",
+            "sha256": "f15df87d008239293571b54e4dac4e9208954befea6c47341d5a20a209e594cc",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "5ac68723-4796-4852-b2fc-1a9480034766",
+            "currentJobId": "167e24a0-1c74-4e96-8695-12c5955639d6",
+            "createdAt": "2026-12-14T08:34:22.421Z",
+            "job": {
+              "id": "167e24a0-1c74-4e96-8695-12c5955639d6",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "9612a283-5b71-4ec7-938a-ff3d5d6cb658",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:34:22.426Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        }
+      ],
+      "checks": {
+        "successfulPagesPreserved": true,
+        "invalidPageRemainsExplicitFailureAfterRetry": [
+          {
+            "failure": {
+              "code": "LIMIT_EXCEEDED",
+              "message": "PDF page dimensions exceed raster budget",
+              "retryable": false
+            },
+            "attempts": 1
+          }
+        ],
+        "apiResponsivenessTarget": {
+          "target": "p95 <= 1000ms and no non-200 probes",
+          "met": true,
+          "non200": 0
+        },
+        "persistedProgressArithmetic": "passed for every sampled progress response",
+        "zeroLlmCalls": true
+      },
+      "measurements": {
+        "wallMs": 13917.400600000052,
+        "jobs": [
+          {
+            "jobId": "167e24a0-1c74-4e96-8695-12c5955639d6",
+            "documentId": "9612a283-5b71-4ec7-938a-ff3d5d6cb658",
+            "status": "partially_succeeded",
+            "errorCode": "LIMIT_EXCEEDED",
+            "progress": {
+              "total": 4,
+              "completed": 4,
+              "succeeded": 3,
+              "failed": 1,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 100,
+              "discoveryComplete": true
+            },
+            "jobEndToEndMs": 10732,
+            "initialQueueWaitMs": 1215,
+            "perUnitCreationToFirstClaim": {
+              "count": 4,
+              "p50Ms": 729,
+              "p95Ms": 2688,
+              "maxMs": 2688
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1285,
+                "p95Ms": 1285,
+                "maxMs": 1285,
+                "cumulativeWorkMs": 1285
+              },
+              "process": {
+                "count": 4,
+                "p50Ms": 1839,
+                "p95Ms": 2178,
+                "maxMs": 2178,
+                "cumulativeWorkMs": 7360
+              }
+            },
+            "successfulPdfPages": 2,
+            "pagesPerMinuteIncludingQueue": 11.181513231457323,
+            "units": 4,
+            "artifacts": 3,
+            "attempts": 5,
+            "retries": 1,
+            "failedAttempts": 2,
+            "errorCodes": {
+              "LIMIT_EXCEEDED": 2
+            }
+          }
+        ],
+        "services": {
+          "api": {
+            "samples": 4,
+            "sampledPeakCgroupBytes": 173240320,
+            "firstCgroupBytes": 164872192,
+            "lastCgroupBytes": 173240320,
+            "lifetimePeakBytes": 265191424,
+            "cpuOneCorePercent": 11.406135575343464
+          },
+          "worker": {
+            "samples": 4,
+            "sampledPeakCgroupBytes": 225878016,
+            "firstCgroupBytes": 221470720,
+            "lastCgroupBytes": 225878016,
+            "lifetimePeakBytes": 251449344,
+            "cpuOneCorePercent": 12.121551458106316
+          },
+          "document-processor": {
+            "samples": 4,
+            "sampledPeakCgroupBytes": 131682304,
+            "firstCgroupBytes": 109076480,
+            "lastCgroupBytes": 131682304,
+            "lifetimePeakBytes": 317603840,
+            "cpuOneCorePercent": 85.63604443627575
+          },
+          "postgres": {
+            "samples": 4,
+            "sampledPeakCgroupBytes": 109219840,
+            "firstCgroupBytes": 105938944,
+            "lastCgroupBytes": 109219840,
+            "lifetimePeakBytes": 133029888,
+            "cpuOneCorePercent": 8.115201777232121
+          },
+          "redis": {
+            "samples": 4,
+            "sampledPeakCgroupBytes": 15380480,
+            "firstCgroupBytes": 15306752,
+            "lastCgroupBytes": 10756096,
+            "lifetimePeakBytes": 26066944,
+            "cpuOneCorePercent": 4.8713145360381045
+          },
+          "minio": {
+            "samples": 4,
+            "sampledPeakCgroupBytes": 371245056,
+            "firstCgroupBytes": 362844160,
+            "lastCgroupBytes": 366714880,
+            "lifetimePeakBytes": 382050304,
+            "cpuOneCorePercent": 6.158851329043701
+          }
+        },
+        "apiLatency": {
+          "count": 15,
+          "p50Ms": 9.946500000078231,
+          "p95Ms": 27.749800000106916,
+          "maxMs": 27.749800000106916
+        },
+        "databaseBefore": {
+          "databaseBytes": "39048883",
+          "inserted": "41968",
+          "updated": "50572",
+          "deleted": "3008",
+          "blocksRead": "5691",
+          "blocksHit": "7416715",
+          "tempBytes": "0"
+        },
+        "databaseAfter": {
+          "databaseBytes": "39098035",
+          "inserted": "42018",
+          "updated": "50672",
+          "deleted": "3008",
+          "blocksRead": "5691",
+          "blocksHit": "7429488",
+          "tempBytes": "0"
+        },
+        "objectVersions": [
+          {
+            "documentId": "9612a283-5b71-4ec7-938a-ff3d5d6cb658",
+            "versions": 4,
+            "bytes": 4723
+          }
+        ],
+        "llmCalls": [],
+        "telemetryErrors": []
+      },
+      "elapsedMs": 13379.242899999954,
+      "finishedAt": "2026-12-14T08:34:35.749Z"
+    },
+    {
+      "name": "page-limit",
+      "startedAt": "2026-12-14T08:34:37.264Z",
+      "profile": {
+        "WORKER_CONCURRENCY": "2",
+        "PROCESSOR_SLOTS": "2",
+        "MAX_SCHEDULED_UNITS": "4",
+        "MAX_IN_FLIGHT_PER_JOB": "2",
+        "MAX_CONCURRENT_UPLOADS": "2",
+        "PROCESSOR_MEMORY_BYTES": "536870912",
+        "LLM_PROVIDER": "disabled",
+        "EMBEDDING_PROVIDER": "disabled",
+        "LOG_LEVEL": "warn"
+      },
+      "jobs": ["d0202cf2-8537-40dd-88e7-07630edd658d"],
+      "documents": ["ff1a1a63-9e2a-4343-8a96-8d2bbe784726"],
+      "uploadResults": [
+        {
+          "file": "over-page-limit.pdf",
+          "documentId": "ff1a1a63-9e2a-4343-8a96-8d2bbe784726",
+          "status": 200,
+          "elapsedMs": 113.83529999991879,
+          "response": {
+            "id": "ff1a1a63-9e2a-4343-8a96-8d2bbe784726",
+            "name": "over-page-limit.pdf",
+            "uploadBatchId": "cdb7aa18-599d-49a0-8290-1e2fffbf1200",
+            "uploadStatus": "stored",
+            "uploadError": null,
+            "byteLength": "289323",
+            "sha256": "acd9409aa240a878dc6c5b611104c1667f055c346dc501ba52eded37c867136d",
+            "format": "pdf",
+            "status": "queued",
+            "reviewStatus": "unreviewed",
+            "identicalContentToId": "6c0375ec-fd8d-4e24-bdf7-7ea3ab640cfb",
+            "currentJobId": "d0202cf2-8537-40dd-88e7-07630edd658d",
+            "createdAt": "2026-12-14T08:34:37.842Z",
+            "job": {
+              "id": "d0202cf2-8537-40dd-88e7-07630edd658d",
+              "organizationId": "22222222-2222-4222-8222-222222222222",
+              "documentId": "ff1a1a63-9e2a-4343-8a96-8d2bbe784726",
+              "kind": "document_processing",
+              "status": "queued",
+              "runVersion": 1,
+              "pipelineVersion": "adapters-v1",
+              "createdAt": "2026-12-14T08:34:37.848Z",
+              "finishedAt": null,
+              "errorCode": null,
+              "failure": null,
+              "result": null,
+              "attemptCount": 0,
+              "progress": {
+                "total": 1,
+                "completed": 0,
+                "succeeded": 0,
+                "failed": 0,
+                "cancelled": 0,
+                "queued": 1,
+                "running": 0,
+                "percent": 0,
+                "discoveryComplete": false
+              }
+            }
+          }
+        }
+      ],
+      "checks": {
+        "pageLimitExplicitFailure": true,
+        "apiResponsivenessTarget": {
+          "target": "p95 <= 1000ms and no non-200 probes",
+          "met": true,
+          "non200": 0
+        },
+        "persistedProgressArithmetic": "passed for every sampled progress response",
+        "zeroLlmCalls": true
+      },
+      "measurements": {
+        "wallMs": 7340.694799999939,
+        "jobs": [
+          {
+            "jobId": "d0202cf2-8537-40dd-88e7-07630edd658d",
+            "documentId": "ff1a1a63-9e2a-4343-8a96-8d2bbe784726",
+            "status": "failed",
+            "errorCode": "LIMIT_EXCEEDED",
+            "progress": {
+              "total": 1,
+              "completed": 1,
+              "succeeded": 0,
+              "failed": 1,
+              "cancelled": 0,
+              "queued": 0,
+              "running": 0,
+              "percent": 0,
+              "discoveryComplete": false
+            },
+            "jobEndToEndMs": 3587,
+            "initialQueueWaitMs": 1817,
+            "perUnitCreationToFirstClaim": {
+              "count": 1,
+              "p50Ms": 1813,
+              "p95Ms": 1813,
+              "maxMs": 1813
+            },
+            "stages": {
+              "probe": {
+                "count": 1,
+                "p50Ms": 1748,
+                "p95Ms": 1748,
+                "maxMs": 1748,
+                "cumulativeWorkMs": 1748
+              },
+              "process": {
+                "count": 0,
+                "p50Ms": null,
+                "p95Ms": null,
+                "maxMs": null,
+                "cumulativeWorkMs": 0
+              }
+            },
+            "successfulPdfPages": 0,
+            "pagesPerMinuteIncludingQueue": null,
+            "units": 1,
+            "artifacts": 0,
+            "attempts": 1,
+            "retries": 0,
+            "failedAttempts": 1,
+            "errorCodes": {
+              "LIMIT_EXCEEDED": 1
+            }
+          }
+        ],
+        "services": {
+          "api": {
+            "samples": 2,
+            "sampledPeakCgroupBytes": 173998080,
+            "firstCgroupBytes": 173191168,
+            "lastCgroupBytes": 173998080,
+            "lifetimePeakBytes": 265191424,
+            "cpuOneCorePercent": 10.448577188214122
+          },
+          "worker": {
+            "samples": 2,
+            "sampledPeakCgroupBytes": 221925376,
+            "firstCgroupBytes": 221925376,
+            "lastCgroupBytes": 221855744,
+            "lifetimePeakBytes": 251449344,
+            "cpuOneCorePercent": 12.650180540052418
+          },
+          "document-processor": {
+            "samples": 2,
+            "sampledPeakCgroupBytes": 109674496,
+            "firstCgroupBytes": 109674496,
+            "lastCgroupBytes": 109486080,
+            "lifetimePeakBytes": 317603840,
+            "cpuOneCorePercent": 70.34664916973016
+          },
+          "postgres": {
+            "samples": 2,
+            "sampledPeakCgroupBytes": 112738304,
+            "firstCgroupBytes": 112738304,
+            "lastCgroupBytes": 108855296,
+            "lifetimePeakBytes": 133029888,
+            "cpuOneCorePercent": 8.367952128810561
+          },
+          "redis": {
+            "samples": 2,
+            "sampledPeakCgroupBytes": 14499840,
+            "firstCgroupBytes": 14499840,
+            "lastCgroupBytes": 10813440,
+            "lifetimePeakBytes": 26066944,
+            "cpuOneCorePercent": 5.689590887190982
+          },
+          "minio": {
+            "samples": 2,
+            "sampledPeakCgroupBytes": 364732416,
+            "firstCgroupBytes": 362221568,
+            "lastCgroupBytes": 364732416,
+            "lifetimePeakBytes": 382050304,
+            "cpuOneCorePercent": 8.208092550962371
+          }
+        },
+        "apiLatency": {
+          "count": 7,
+          "p50Ms": 9.629500000039116,
+          "p95Ms": 39.61309999995865,
+          "maxMs": 39.61309999995865
+        },
+        "databaseBefore": {
+          "databaseBytes": "39098035",
+          "inserted": "42018",
+          "updated": "50672",
+          "deleted": "3008",
+          "blocksRead": "5691",
+          "blocksHit": "7429707",
+          "tempBytes": "0"
+        },
+        "databaseAfter": {
+          "databaseBytes": "39106227",
+          "inserted": "42038",
+          "updated": "50702",
+          "deleted": "3008",
+          "blocksRead": "5691",
+          "blocksHit": "7434243",
+          "tempBytes": "0"
+        },
+        "objectVersions": [
+          {
+            "documentId": "ff1a1a63-9e2a-4343-8a96-8d2bbe784726",
+            "versions": 1,
+            "bytes": 289323
+          }
+        ],
+        "llmCalls": [],
+        "telemetryErrors": []
+      },
+      "elapsedMs": 6833.077799999854,
+      "finishedAt": "2026-12-14T08:34:44.607Z"
+    }
+  ],
+  "notRun": [
+    "Live provider concurrency, token usage and spend: no credentialed calls; safe mode forcibly disables LLM and embeddings"
+  ],
+  "composeVersions": [
+    {
+      "Command": "\"docker-entrypoint.s…\"",
+      "CreatedAt": "2026-12-14 13:57:53 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "6cd22c060302",
+      "Image": "sha256:041b2e643736dda1212289e16bb4861d0f966a9e089c442fa262580ee822bd63",
+      "Labels": "com.docker.compose.container-number=1,com.docker.compose.image=sha256:175699a503ac499d4b9d741b2ebf208bb97aa63b96e374ec2a24a70abdcbbd54,com.docker.compose.oneoff=False,com.docker.compose.project=docintel-foundation,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.version=5.6.0,desktop.docker.io/ports/3000/tcp=127.0.0.1:3000,com.docker.compose.depends_on=,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,com.docker.compose.replace=api-1,com.docker.compose.service=api,desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=dbe2d3da8ba0eae11245a0c4983a43234043b9982ebc0e3da6a7f68242b70646",
+      "LocalVolumes": "0",
+      "Mounts": "",
+      "Name": "docintel-foundation-api-1",
+      "Names": "docintel-foundation-api-1",
+      "Networks": "docintel-foundation_backend",
+      "Ports": "127.0.0.1:3000->3000/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 3000,
+          "PublishedPort": 3000,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "5 minutes ago",
+      "Service": "api",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 5 minutes (healthy)"
+    },
+    {
+      "Command": "\"uvicorn document_pr…\"",
+      "CreatedAt": "2026-12-12 23:00:32 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "7faf0d40d88c",
+      "Image": "sha256:8a0ef79e63b7ac8be67b4dc98ae9046306dc6504caf9e540e779895ba57e31af",
+      "Labels": "com.docker.compose.container-number=1,com.docker.compose.oneoff=False,com.docker.compose.project=docintel-foundation,com.docker.compose.replace=document-processor-1,com.docker.compose.service=document-processor,com.docker.compose.version=5.6.0,desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=733620a65e8df292e04bafbd0316ae07d5741a3d38296cca0c6e550ee441a7f5,com.docker.compose.depends_on=,com.docker.compose.image=sha256:8f7a4f67c6453fc20ef9a81d4e7259a90e94966394a86fab44abde3f7058c71e,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System",
+      "LocalVolumes": "0",
+      "Mounts": "",
+      "Name": "docintel-foundation-document-processor-1",
+      "Names": "docintel-foundation-document-processor-1",
+      "Networks": "docintel-foundation_processor",
+      "Ports": "8000/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "",
+          "TargetPort": 8000,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "39 hours ago",
+      "Service": "document-processor",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 16 hours (healthy)"
+    },
+    {
+      "Command": "\"minio server /data …\"",
+      "CreatedAt": "2026-12-12 21:33:13 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "c7a5df46b459",
+      "Image": "sha256:cbd057a9b5ba4228d89b2b170bbba0037ef4c2ec47b520af8baf0f99d1399107",
+      "Labels": "com.docker.compose.oneoff=False,com.docker.compose.project=docintel-foundation,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,com.docker.compose.service=minio,desktop.docker.io/ports.scheme=v2,desktop.docker.io/ports/9001/tcp=127.0.0.1:19001,com.docker.compose.config-hash=432ae6cbd9cf41a6cde3a535fa6c3558b752f483387414089e0cbfe71706c2d5,com.docker.compose.container-number=1,com.docker.compose.depends_on=,com.docker.compose.image=sha256:24bc64e82ff1477ccfe1121cf1e4b265da57d38f5e0ba8e3269dd08f4312b5da,com.docker.compose.replace=minio-1,com.docker.compose.version=5.6.0,desktop.docker.io/ports/9000/tcp=127.0.0.1:19000",
+      "LocalVolumes": "1",
+      "Mounts": "docintel-found…",
+      "Name": "docintel-foundation-minio-1",
+      "Names": "docintel-foundation-minio-1",
+      "Networks": "docintel-foundation_processor,docintel-foundation_backend",
+      "Ports": "127.0.0.1:19000->9000/tcp, 127.0.0.1:19001->9001/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 9000,
+          "PublishedPort": 19000,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 9001,
+          "PublishedPort": 19001,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "40 hours ago",
+      "Service": "minio",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 16 hours (healthy)"
+    },
+    {
+      "Command": "\"docker-entrypoint.s…\"",
+      "CreatedAt": "2026-12-12 20:42:20 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "2b104654b751",
+      "Image": "pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061",
+      "Labels": "desktop.docker.io/ports/5432/tcp=127.0.0.1:55432,com.docker.compose.config-hash=50763679aa0374894ef181c44db103c1015a5e24cb0a209ae156c290e71abe15,desktop.docker.io/ports.scheme=v2,com.docker.compose.project=docintel-foundation,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,com.docker.compose.service=postgres,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.version=5.6.0,desktop.docker.io/binds/1/Source=D:\\Data\\Python\\AI-Powered Document Intelligence System\\infra\\postgres\\init-roles.sh,desktop.docker.io/binds/1/SourceKind=hostFile,desktop.docker.io/binds/1/Target=/docker-entrypoint-initdb.d/01-roles.sh,com.docker.compose.container-number=1,com.docker.compose.depends_on=,com.docker.compose.image=sha256:daa6fb8da6420762abb3c120329cc5718851dc0eedff0e7cfbdbf88f0d3dd5a2,com.docker.compose.oneoff=False,com.docker.compose.replace=postgres-1",
+      "LocalVolumes": "1",
+      "Mounts": "/run/desktop/m…,docintel-found…",
+      "Name": "docintel-foundation-postgres-1",
+      "Names": "docintel-foundation-postgres-1",
+      "Networks": "docintel-foundation_backend",
+      "Ports": "127.0.0.1:55432->5432/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 5432,
+          "PublishedPort": 55432,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "41 hours ago",
+      "Service": "postgres",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 16 hours (healthy)"
+    },
+    {
+      "Command": "\"docker-entrypoint.s…\"",
+      "CreatedAt": "2026-12-12 20:42:20 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "3458f1548dd5",
+      "Image": "redis:8.2-alpine@sha256:c2f846a0f0768d6b8049518442de3de14b71e07e12a1450fcb2573602ac0dcf3",
+      "Labels": "com.docker.compose.depends_on=,com.docker.compose.project=docintel-foundation,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,com.docker.compose.replace=redis-1,com.docker.compose.version=5.6.0,desktop.docker.io/ports/6379/tcp=127.0.0.1:56379,com.docker.compose.container-number=1,com.docker.compose.image=sha256:4bb14c07ce857ce857405c3403df345b53639b25473bb57fc909d396f10eebb9,com.docker.compose.oneoff=False,com.docker.compose.service=redis,desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=d16e21f6a69653547fa57e4167c45f2574ad2ef268af1ab197636bdb941cac62",
+      "LocalVolumes": "1",
+      "Mounts": "docintel-found…",
+      "Name": "docintel-foundation-redis-1",
+      "Names": "docintel-foundation-redis-1",
+      "Networks": "docintel-foundation_backend",
+      "Ports": "127.0.0.1:56379->6379/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 6379,
+          "PublishedPort": 56379,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "41 hours ago",
+      "Service": "redis",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 16 hours (healthy)"
+    },
+    {
+      "Command": "\"/docker-entrypoint.…\"",
+      "CreatedAt": "2026-12-13 21:13:08 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "bdb6da63dde9",
+      "Image": "docintel-foundation-web",
+      "Labels": "com.docker.compose.version=5.6.0,desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=f5153835de6055c4067ad8d3c0c8d83b9fda98e0f0176bb153392d0803b4b52b,com.docker.compose.container-number=1,com.docker.compose.image=sha256:c70d922c8b369897168c57f317a2ad32d6ce31fb2f20eb6fff13bf0e225eba58,com.docker.compose.project=docintel-foundation,com.docker.compose.service=web,desktop.docker.io/ports/8080/tcp=127.0.0.1:15173,maintainer=NGINX Docker Maintainers <docker-maint@nginx.com>,com.docker.compose.depends_on=,com.docker.compose.oneoff=False,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,com.docker.compose.replace=web-1",
+      "LocalVolumes": "0",
+      "Mounts": "",
+      "Name": "docintel-foundation-web-1",
+      "Names": "docintel-foundation-web-1",
+      "Networks": "docintel-foundation_backend",
+      "Ports": "127.0.0.1:15173->8080/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 8080,
+          "PublishedPort": 15173,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "17 hours ago",
+      "Service": "web",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 17 hours (healthy)"
+    },
+    {
+      "Command": "\"docker-entrypoint.s…\"",
+      "CreatedAt": "2026-12-14 13:57:54 +0600 +06",
+      "Engine": "",
+      "ExitCode": 0,
+      "Health": "healthy",
+      "ID": "b3cfd545fd59",
+      "Image": "sha256:041b2e643736dda1212289e16bb4861d0f966a9e089c442fa262580ee822bd63",
+      "Labels": "com.docker.compose.depends_on=api:service_healthy:false,com.docker.compose.image=sha256:175699a503ac499d4b9d741b2ebf208bb97aa63b96e374ec2a24a70abdcbbd54,com.docker.compose.project=docintel-foundation,com.docker.compose.project.config_files=D:\\Data\\Python\\AI-Powered Document Intelligence System\\compose.yaml,com.docker.compose.replace=worker-1,com.docker.compose.service=worker,com.docker.compose.version=5.6.0,desktop.docker.io/ports.scheme=v2,com.docker.compose.config-hash=9602af207b503ed76c6a6b53a346aeed80a7055309e967525141fab05808bd36,com.docker.compose.container-number=1,com.docker.compose.oneoff=False,com.docker.compose.project.working_dir=D:\\Data\\Python\\AI-Powered Document Intelligence System,desktop.docker.io/ports/3001/tcp=127.0.0.1:3001",
+      "LocalVolumes": "0",
+      "Mounts": "",
+      "Name": "docintel-foundation-worker-1",
+      "Names": "docintel-foundation-worker-1",
+      "Networks": "docintel-foundation_backend,docintel-foundation_processor",
+      "Ports": "127.0.0.1:3001->3001/tcp",
+      "Project": "docintel-foundation",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 3001,
+          "PublishedPort": 3001,
+          "Protocol": "tcp"
+        }
+      ],
+      "RunningFor": "5 minutes ago",
+      "Service": "worker",
+      "Size": "0B",
+      "State": "running",
+      "Status": "Up 5 minutes (healthy)"
+    }
+  ],
+  "containers": [
+    "docintel-node:foundation",
+    "docintel-foundation-document-processor",
+    "docintel-minio:source-pinned",
+    "pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061",
+    "redis:8.2-alpine@sha256:c2f846a0f0768d6b8049518442de3de14b71e07e12a1450fcb2573602ac0dcf3",
+    "docintel-foundation-web",
+    "docintel-node:foundation"
+  ],
+  "sources": {
+    "synthetic": true,
+    "purpose": "Repeated-template stress only; no extraction accuracy claim",
+    "files": [
+      {
+        "path": "digital.pdf",
+        "pages": 1000,
+        "kind": "digital",
+        "bytes": 340223,
+        "sha256": "260f1580e5808399c6fb026e74f3fd342868358ce415f0f7a11eb20a7503b70a"
+      },
+      {
+        "path": "scan.pdf",
+        "pages": 16,
+        "kind": "scan",
+        "bytes": 39236,
+        "sha256": "2ed351a7aebfe88a13821c565b75dc9df22031cbc58a947ea6b5363189c11c0e"
+      },
+      {
+        "path": "mixed.pdf",
+        "pages": 16,
+        "kind": "mixed",
+        "bytes": 39639,
+        "sha256": "b319eefb3f4f59f2bb7a2c170e983ba04c47c394c79708294eae364c5562e1e9"
+      },
+      {
+        "path": "pilot.pdf",
+        "pages": 16,
+        "kind": "digital",
+        "bytes": 5821,
+        "sha256": "bf9833893788d9b070a729a206aa8f8a153525a22d19a8b1cdf9e4b86ea5d26f"
+      },
+      {
+        "path": "recovery.pdf",
+        "pages": 24,
+        "kind": "mixed",
+        "bytes": 42099,
+        "sha256": "3594e5779adc95d59230f8b8c9c2678542f3867457c47262829355dc3d0a9954"
+      }
+    ]
+  },
+  "processorVersions": "{\"python\": \"3.12.16 (main, Nov 24 2026, 05:00:45) [GCC 12.2.0]\", \"packages\": {\"pdfplumber\": \"0.11.11\", \"pypdfium2\": \"5.15.2\", \"pandas\": \"3.1.2\", \"openpyxl\": \"3.1.5\", \"Pillow\": \"13.0.0\"}}",
+  "ocrVersion": "tesseract 5.3.0",
+  "originalConfigurationRestored": true,
+  "finishedAt": "2026-12-14T08:35:07.124Z"
+}

@@ -1,0 +1,10 @@
+# Clearly labelled fake provider. No remote inference or billed calls.
+services:
+  api:
+    environment:
+      LLM_PROVIDER: fake
+      LLM_MODEL: FAKE-labelled-fixtures-v1
+  worker:
+    environment:
+      LLM_PROVIDER: fake
+      LLM_MODEL: FAKE-labelled-fixtures-v1

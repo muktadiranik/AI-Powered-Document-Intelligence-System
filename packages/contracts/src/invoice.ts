@@ -85,3 +85,55 @@ export const invoiceJsonSchema = z.toJSONSchema(invoiceOutputSchema, {
   target: 'draft-2020-12',
   reused: 'ref',
 });
+
+// A versioned provider-wire refinement; the public invoice-1.0 representation
+// remains compatible. Preserve v1 above for historical schema hashes/checkpoints.
+const numericField = extractedFieldSchema.extend({
+  normalized: invoiceDecimal.nullable(),
+  candidates: z.array(candidate.extend({ normalized: invoiceDecimal.nullable() })).max(10),
+});
+const numericHeaders = new Set<string>(['subtotal', 'tax', 'total']);
+const numericLines = new Set<string>(['quantity', 'unitPrice', 'discount', 'tax', 'lineAmount']);
+export const invoiceDecimalOutputSchema = invoiceOutputSchema
+  .extend({
+    invoices: z
+      .array(
+        invoiceFragmentSchema.extend({
+          fields: z
+            .object(
+              Object.fromEntries(
+                invoiceHeaderKeys.map((key) => [
+                  key,
+                  numericHeaders.has(key) ? numericField : extractedFieldSchema,
+                ]),
+              ) as typeof header,
+            )
+            .strict(),
+          lineItems: z
+            .array(
+              z
+                .object({
+                  anchorIds: z.array(z.string().max(200)).min(1).max(20),
+                  fields: z
+                    .object(
+                      Object.fromEntries(
+                        invoiceLineKeys.map((key) => [
+                          key,
+                          numericLines.has(key) ? numericField : extractedFieldSchema,
+                        ]),
+                      ) as typeof line,
+                    )
+                    .strict(),
+                })
+                .strict(),
+            )
+            .max(200),
+        }),
+      )
+      .max(30),
+  })
+  .strict();
+export const invoiceDecimalJsonSchema = z.toJSONSchema(invoiceDecimalOutputSchema, {
+  target: 'draft-2020-12',
+  reused: 'ref',
+});

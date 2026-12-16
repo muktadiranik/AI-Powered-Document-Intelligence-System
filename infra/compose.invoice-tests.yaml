@@ -3,8 +3,10 @@ services:
   api:
     environment:
       LLM_PROVIDER: fake
+      LLM_GROQ_FREE_PLAN: 'false'
       LLM_MODEL: FAKE-labelled-fixtures-v1
   worker:
     environment:
       LLM_PROVIDER: fake
+      LLM_GROQ_FREE_PLAN: 'false'
       LLM_MODEL: FAKE-labelled-fixtures-v1

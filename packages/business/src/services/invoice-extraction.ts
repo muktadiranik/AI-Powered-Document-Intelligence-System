@@ -8,12 +8,7 @@ import type { PrismaClient, Transaction } from '../adapters/database.js';
 import type { Config } from '../config.js';
 import { AppError } from '../errors.js';
 import { lockJob, terminalStates } from './pipeline.js';
-import {
-  llmPolicySchema,
-  inputTokenUpperBound,
-  promptHash,
-  schemaHash,
-} from '../invoice/provider.js';
+import { llmPolicySchema, inputTokenUpperBound, invoiceContract } from '../invoice/provider.js';
 import type { LlmPolicy, ProviderResult } from '../invoice/provider.js';
 import { digest } from '../invoice/input.js';
 import type { InvoiceInput, Atom } from '../invoice/input.js';
@@ -44,7 +39,11 @@ export function estimateCallUsd(inputTokens: number, outputTokens: number, polic
 export function invoicePolicy(config: Config): LlmPolicy {
   return llmPolicySchema.parse({
     provider: config.LLM_PROVIDER,
+    groqFreePlan: config.LLM_GROQ_FREE_PLAN === 'true',
+    spendingLimitsEnabled: config.LLM_SPENDING_LIMITS_ENABLED === 'true',
+    chunkingVersion: config.LLM_CHUNKING_VERSION,
     model: config.LLM_MODEL,
+    ...(config.LLM_REASONING_EFFORT ? { reasoningEffort: config.LLM_REASONING_EFFORT } : {}),
     timeoutMs: config.LLM_TIMEOUT_MS,
     maxOutputTokens: config.LLM_MAX_OUTPUT_TOKENS,
     maxInputBytes: config.LLM_MAX_INPUT_BYTES,
@@ -54,8 +53,9 @@ export function invoicePolicy(config: Config): LlmPolicy {
     runBudgetUsd: config.LLM_RUN_BUDGET_USD,
     dailyBudgetUsd: config.LLM_DAILY_BUDGET_USD,
     maxAttempts: config.LLM_MAX_ATTEMPTS,
-    promptVersion: 'invoice-v1',
-    schemaVersion: 'invoice-1.0',
+    promptVersion: config.LLM_INVOICE_CONTRACT === 'decimal-v2' ? 'invoice-v2' : 'invoice-v1',
+    schemaVersion:
+      config.LLM_INVOICE_CONTRACT === 'decimal-v2' ? 'invoice-1.0-decimal-v2' : 'invoice-1.0',
   });
 }
 export class InvoiceExtractionService {
@@ -72,6 +72,7 @@ export class InvoiceExtractionService {
     key: string,
   ) {
     const policy = invoicePolicy(this.config);
+    const { promptHash, schemaHash } = invoiceContract(policy);
     if (policy.provider === 'disabled')
       throw new AppError(
         409,
@@ -394,6 +395,7 @@ export class InvoiceExtractionService {
       )
         throw new InvoiceFailure('CANCELLED');
       const policy = runOptions.parse(job.options).policy;
+      const { promptHash, schemaHash } = invoiceContract(policy);
       const prior = await tx.invoiceLlmCall.findMany({
         where: { organizationId: task.organizationId, unitId: task.unitId, part },
         orderBy: { attempt: 'desc' },
@@ -424,32 +426,37 @@ export class InvoiceExtractionService {
       const reservedUsd =
         policy.provider === 'fake'
           ? '0'
-          : estimateCallUsd(inputTokenUpperBound(input), policy.maxOutputTokens, policy);
-      const start = new Date();
-      start.setUTCHours(0, 0, 0, 0);
-      const runTotal = await tx.invoiceLlmCall.aggregate({
-        where: { organizationId: task.organizationId, jobId: task.jobId },
-        _sum: { chargedUsd: true },
-      });
-      const dailyTotal = await tx.invoiceLlmCall.aggregate({
-        where: { organizationId: task.organizationId, createdAt: { gte: start } },
-        _sum: { chargedUsd: true },
-      });
-      const archivedTotal = await tx.providerUsageArchive.aggregate({
-        where: { organizationId: task.organizationId, usageDate: { gte: start } },
-        _sum: { chargedUsd: true },
-      });
+          : estimateCallUsd(inputTokenUpperBound(input, policy), policy.maxOutputTokens, policy);
       if (
         policy.provider !== 'fake' &&
-        (new Money(runTotal._sum.chargedUsd?.toString() ?? 0)
-          .plus(reservedUsd)
-          .gt(policy.runBudgetUsd) ||
+        !policy.groqFreePlan &&
+        policy.spendingLimitsEnabled !== false
+      ) {
+        const start = new Date();
+        start.setUTCHours(0, 0, 0, 0);
+        const runTotal = await tx.invoiceLlmCall.aggregate({
+          where: { organizationId: task.organizationId, jobId: task.jobId },
+          _sum: { chargedUsd: true },
+        });
+        const dailyTotal = await tx.invoiceLlmCall.aggregate({
+          where: { organizationId: task.organizationId, createdAt: { gte: start } },
+          _sum: { chargedUsd: true },
+        });
+        const archivedTotal = await tx.providerUsageArchive.aggregate({
+          where: { organizationId: task.organizationId, usageDate: { gte: start } },
+          _sum: { chargedUsd: true },
+        });
+        if (
+          new Money(runTotal._sum.chargedUsd?.toString() ?? 0)
+            .plus(reservedUsd)
+            .gt(policy.runBudgetUsd) ||
           new Money(dailyTotal._sum.chargedUsd?.toString() ?? 0)
             .plus(archivedTotal._sum.chargedUsd?.toString() ?? 0)
             .plus(reservedUsd)
-            .gt(policy.dailyBudgetUsd))
-      )
-        throw new InvoiceFailure('SPENDING_LIMIT');
+            .gt(policy.dailyBudgetUsd)
+        )
+          throw new InvoiceFailure('SPENDING_LIMIT');
+      }
       const call = await tx.invoiceLlmCall.create({
         data: {
           organizationId: task.organizationId,
@@ -497,7 +504,9 @@ export class InvoiceExtractionService {
           model: result?.model ?? call.model,
           responseId: result?.responseId ?? null,
           usage: result?.usage ? json(result.usage) : Prisma.DbNull,
-          response: result && !errorCode ? json(result.output) : Prisma.DbNull,
+          // Rejected model observations remain audit history, never current
+          // extracted values; only succeeded calls can be checkpoint hits.
+          response: result ? json(result.output) : Prisma.DbNull,
           chargedUsd: cost,
         },
       });
@@ -564,6 +573,7 @@ export class InvoiceExtractionService {
     });
     if (units.some((u) => u.status === 'queued' || u.status === 'running')) return;
     const job = await tx.processingJob.findUniqueOrThrow({ where: { id: jobId } });
+    const { promptHash, schemaHash } = invoiceContract(runOptions.parse(job.options).policy);
     if (job.result || job.status === 'cancelled') return;
     const failed = units.filter((u) => u.status === 'failed').length;
     let bytes = 0;

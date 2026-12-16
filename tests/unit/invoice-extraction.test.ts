@@ -1,5 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
-import { invoiceOutputSchema, invoiceHeaderKeys, invoiceLineKeys } from '@docintel/contracts';
+import {
+  invoiceOutputSchema,
+  invoiceDecimalOutputSchema,
+  invoiceHeaderKeys,
+  invoiceLineKeys,
+} from '@docintel/contracts';
 import type { InvoiceFragment, ExtractedField, InvoiceOutput } from '@docintel/contracts';
 import {
   validateInvoiceOutput,
@@ -14,6 +19,7 @@ import {
   estimateCallUsd,
   inputTokenUpperBound,
   loadConfig,
+  invoiceContract,
 } from '@docintel/business';
 import type { InvoiceInput, Atom, LlmPolicy } from '@docintel/business';
 import { testEnvironment } from '../support/environment.js';
@@ -88,6 +94,171 @@ const policy: LlmPolicy = {
 };
 
 describe('invoice observations and evidence', () => {
+  it.each(['supported', 'unsupported', 'unreadable'] as const)(
+    'abstains explicitly when %s output contains no observations or reason',
+    (classification) => {
+      expect(validateInvoiceOutput({ ...output(), classification }, input)).toEqual({
+        ...output(),
+        classification: classification === 'supported' ? 'unsupported' : classification,
+        reason: 'EMPTY_INVOICE_FRAGMENTS_ABSTAINED',
+      });
+      expect(() =>
+        validateInvoiceOutput(
+          { ...output(invoice()), classification: 'unsupported', reason: 'No invoice' },
+          input,
+        ),
+      ).toThrow('INVALID_CLASSIFICATION');
+    },
+  );
+  it('reconstructs description words from exact source quotes with an explicit warning, preserving the original response', () => {
+    const i = invoice();
+    const l = line('row');
+    l.fields.description = {
+      ...field('Web Design — Sample description', 'row'),
+      evidence: ['Web Design', 'Sample description'].map((quote) => ({ atomId: 'row', quote })),
+    };
+    i.lineItems = [l];
+    const source = {
+      ...input,
+      atoms: [...input.atoms, atom('row', 'Web Design Sample description')],
+    };
+    const original = output(i);
+    const validated = validateInvoiceOutput(original, source);
+    expect(validated.invoices[0]!.lineItems[0]!.fields.description).toMatchObject({
+      raw: 'Web Design Sample description',
+      normalized: 'Web Design Sample description',
+    });
+    expect(validated.invoices[0]!.warnings).toContain(
+      'DESCRIPTION_RECONSTRUCTED_FROM_SOURCE_WORDS',
+    );
+    expect(original.invoices[0]!.lineItems[0]!.fields.description.raw).toBe(
+      'Web Design — Sample description',
+    );
+    l.fields.description.raw = 'Web Design — Invented description';
+    l.fields.description.normalized = l.fields.description.raw;
+    expect(() => validateInvoiceOutput(output(i), source)).toThrow('UNGROUNDED_VALUE');
+    l.fields.description.raw = 'Web Design — Sample description';
+    l.fields.description.normalized = l.fields.description.raw;
+    l.fields.description.evidence[0]!.atomId = 'unknown';
+    expect(() => validateInvoiceOutput(output(i), source)).toThrow('INVALID_EVIDENCE');
+  });
+  it('accepts PDF word-atom spacing around an observed hyphen without accepting changed words', () => {
+    const i = invoice();
+    i.fields.supplierName = {
+      ...field('DEMO-Sliced Invoices', 'name'),
+      evidence: ['DEMO', '-', 'Sliced', 'Invoices'].map((quote) => ({
+        atomId: `name-${quote}`,
+        quote,
+      })),
+    };
+    const source = {
+      ...input,
+      atoms: [
+        ...input.atoms,
+        ...i.fields.supplierName.evidence.map((e) => atom(e.atomId, e.quote)),
+      ],
+    };
+    expect(validateInvoiceOutput(output(i), source).invoices[0]!.fields.supplierName.raw).toBe(
+      'DEMO-Sliced Invoices',
+    );
+    i.fields.supplierName.raw = 'DEMO-Other Invoices';
+    i.fields.supplierName.normalized = i.fields.supplierName.raw;
+    expect(() => validateInvoiceOutput(output(i), source)).toThrow('UNGROUNDED_VALUE');
+  });
+  it('explicitly abstains from entirely empty fragments but still rejects context-only observations', () => {
+    const empty: InvoiceFragment = {
+      ...invoice(),
+      anchorIds: [],
+      fields: Object.fromEntries(
+        invoiceHeaderKeys.map((k) => [k, unavailable()]),
+      ) as InvoiceFragment['fields'],
+    };
+    expect(validateInvoiceOutput(output(empty), input)).toMatchObject({
+      classification: 'unsupported',
+      reason: 'EMPTY_INVOICE_FRAGMENTS_ABSTAINED',
+      invoices: [],
+    });
+    expect(validateInvoiceOutput(output(invoice(), empty), input)).toMatchObject({
+      classification: 'supported',
+      reason: 'EMPTY_INVOICE_FRAGMENTS_ABSTAINED',
+      invoices: [invoice()],
+    });
+    expect(() =>
+      validateInvoiceOutput(output(invoice()), {
+        ...input,
+        atoms: input.atoms.map((a) => ({ ...a, contextOnly: true })),
+      }),
+    ).toThrow('CONTEXT_ONLY_INVOICE');
+    empty.fields.total = { ...unavailable(), unavailableReason: null };
+    expect(() => validateInvoiceOutput(output(empty), input)).toThrow('INVALID_NULL_FIELD');
+  });
+  it('preserves percentage evidence without inventing a monetary discount', () => {
+    const i = invoice();
+    const l = line('row');
+    l.fields.discount = { ...field('0.00%', 'row', null), unavailableReason: 'unsupported' };
+    i.lineItems = [l];
+    const source = { ...input, atoms: [...input.atoms, atom('row', 'Widget 0.00%')] };
+    expect(invoiceDecimalOutputSchema.safeParse(output(i)).success).toBe(true);
+    expect(
+      validateInvoiceOutput(output(i), source).invoices[0]!.lineItems[0]!.fields.discount,
+    ).toEqual(l.fields.discount);
+    l.fields.discount.normalized = '0.00%';
+    l.fields.discount.unavailableReason = null;
+    expect(invoiceDecimalOutputSchema.safeParse(output(i)).success).toBe(false);
+    expect(() => validateInvoiceOutput(output(i), source)).toThrow('INVALID_DECIMAL');
+    l.fields.discount.normalized = '0';
+    expect(() => validateInvoiceOutput(output(i), source)).toThrow('UNSAFE_NUMERIC_NORMALIZATION');
+  });
+  it.each(['0.00%', 'USD 5', '1,234.50', '1e3', 'NaN', 'Infinity', '+2'])(
+    'rejects noncanonical numeric output %s including candidates',
+    (invalid) => {
+      const i = invoice();
+      i.fields.total = field(invalid, 'total');
+      expect(invoiceDecimalOutputSchema.safeParse(output(i)).success).toBe(false);
+      i.fields.total = {
+        ...unavailable('ambiguous'),
+        candidates: [
+          { raw: invalid, normalized: invalid, evidence: [{ atomId: 'total', quote: invalid }] },
+        ],
+      };
+      expect(invoiceDecimalOutputSchema.safeParse(output(i)).success).toBe(false);
+    },
+  );
+  it('versions the provider contract without changing legacy hashes and rejects mixed versions', () => {
+    const legacy = invoiceContract(policy);
+    expect(invoiceContract()).toEqual(legacy);
+    const modern = invoiceContract({
+      promptVersion: 'invoice-v2',
+      schemaVersion: 'invoice-1.0-decimal-v2',
+    });
+    expect(modern.promptHash).not.toBe(legacy.promptHash);
+    expect(modern.schemaHash).not.toBe(legacy.schemaHash);
+    expect(modern.prompt).toContain('RATE_WITHOUT_AMOUNT');
+    expect(() => invoiceContract({ ...policy, promptVersion: 'invoice-v2' })).toThrow(
+      'PROVIDER_CONTRACT_MISMATCH',
+    );
+  });
+  it.each(['January 25, 2016', '25 January 2016', 'Jan 25 2016', '25 Jan 2016'])(
+    'parses named dates independently of the host timezone: %s',
+    (raw) => {
+      const i = invoice();
+      i.fields.invoiceDate = field(raw, 'named', '2016-01-25');
+      expect(
+        validateInvoiceOutput(output(i), { ...input, atoms: [...input.atoms, atom('named', raw)] })
+          .invoices[0]!.fields.invoiceDate.normalized,
+      ).toBe('2016-01-25');
+    },
+  );
+  it('rejects nonexistent calendar dates', () => {
+    const i = invoice();
+    i.fields.invoiceDate = field('February 30, 2026', 'day', '2026-02-30');
+    expect(() =>
+      validateInvoiceOutput(output(i), {
+        ...input,
+        atoms: [...input.atoms, atom('day', 'February 30, 2026')],
+      }),
+    ).toThrow('INVALID_DATE');
+  });
   it('preserves missing fields with explicit reasons and no calculated values', () => {
     const parsed = validateInvoiceOutput(output(invoice()), input);
     expect(parsed.invoices[0]!.fields.total).toEqual(unavailable());
@@ -213,6 +384,38 @@ describe('bounded chunks and invoice continuation', () => {
     expect(() => chunkAtoms([atom('huge', 'x'.repeat(5000))], [], 2048)).toThrow(
       'INPUT_ATOM_TOO_LARGE',
     );
+  });
+  it('bounds repeated context, preserves every source atom once and keeps legacy checkpoint inputs stable', () => {
+    const atoms = Array.from({ length: 240 }, (_, i) =>
+      atom(`bounded-${i}`, `Line ${i} ` + '漢'.repeat(70)),
+    );
+    const prior = Array.from({ length: 16 }, (_, i) =>
+      atom(`prior-${i}`, 'Previous header ' + 'x'.repeat(100)),
+    );
+    const old = chunkAtoms(atoms, prior, 6000, 'legacy-v1');
+    const next = chunkAtoms(atoms, prior, 24000, 'bounded-v2');
+    expect(next.length).toBeLessThan(old.length / 3);
+    expect(next.flatMap((c) => c.atoms.filter((a) => !a.contextOnly)).map((a) => a.id)).toEqual(
+      atoms.map((a) => a.id),
+    );
+    for (const chunk of next) {
+      expect(Buffer.byteLength(JSON.stringify(chunk))).toBeLessThanOrEqual(24000);
+      const overlap = chunk.atoms.filter((a) => a.contextOnly);
+      expect(overlap.length).toBeLessThanOrEqual(8);
+      expect(Buffer.byteLength(JSON.stringify(overlap))).toBeLessThanOrEqual(2050);
+      expect(new Set(chunk.atoms.map((a) => a.id)).size).toBe(chunk.atoms.length);
+    }
+    expect(chunkAtoms(atoms, prior, 6000, 'legacy-v1')).toEqual(old);
+    const legacy = invoicePolicy(loadConfig(testEnvironment));
+    expect(legacy.chunkingVersion).toBe('bounded-v2');
+  });
+  it('lets a large source atom displace optional context and never emits an overlap-only chunk', () => {
+    const huge = atom('large-source', '漢'.repeat(1000));
+    const result = chunkAtoms([huge], [atom('prior', 'x'.repeat(200))], 3500);
+    expect(result).toHaveLength(1);
+    expect(result[0]!.atoms.filter((a) => !a.contextOnly)).toEqual([huge]);
+    expect(Buffer.byteLength(JSON.stringify(result[0]))).toBeLessThanOrEqual(3500);
+    expect(chunkAtoms([], [atom('prior', 'previous text')], 3500)[0]?.atoms).toEqual([]);
   });
   it('merges evidenced multi-page lines and deduplicates source overlap, preserving distinct equal rows', () => {
     const a = invoice();
@@ -340,6 +543,37 @@ describe('provider isolation, errors and spending estimates', () => {
     expect(body.text.format.strict).toBe(true);
     expect(body.store).toBe(false);
     expect(body.instructions).toContain('untrusted');
+    expect(body).not.toHaveProperty('reasoning');
+  });
+  it('sends explicitly configured reasoning effort for supported OpenAI models', async () => {
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({
+        id: 'reasoning-fixture',
+        model: 'gpt-6-luna',
+        status: 'completed',
+        output: [
+          {
+            type: 'message',
+            content: [{ type: 'output_text', text: JSON.stringify(output(invoice())) }],
+          },
+        ],
+      }),
+    );
+    const settings = { ...policy, model: 'gpt-6-luna', reasoningEffort: 'none' as const };
+    await new OpenAiInvoiceProvider('fixture-only', transport).extract(
+      input,
+      settings,
+      new AbortController().signal,
+    );
+    const body = JSON.parse(String(transport.mock.calls[0]?.[1]?.body));
+    expect(body.reasoning).toEqual({ effort: 'none' });
+    expect(body.tools).toEqual([]);
+    expect(body.store).toBe(false);
+    expect(body.text.format.strict).toBe(true);
+    expect(
+      invoicePolicy(loadConfig({ ...testEnvironment, LLM_REASONING_EFFORT: 'none' }))
+        .reasoningEffort,
+    ).toBe('none');
   });
   it.each([
     [429, 'PROVIDER_RATE_LIMIT', true],

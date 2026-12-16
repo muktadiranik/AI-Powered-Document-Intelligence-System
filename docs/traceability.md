@@ -1,5 +1,64 @@
 # Requirements, implementation and test traceability
 
+Decimal regression extension (17 December 2026):
+
+| Requirements | Implementation | Tests and actual evidence |
+| --- | --- | --- |
+| R07 / R10: canonical decimals, no invented money, field evidence | `contracts/src/invoice.ts` decimal-v2 schema; `prompts/invoice/v2/system.txt`; invoice provider/validation/services | `tests/unit/invoice-extraction.test.ts`: percentage-only discounts, invalid decimals/candidates, explicit abstention, calendar dates and source typography; [live persisted result and limitations](invalid-decimal-fix.md) |
+| R13: history and bounded reruns | saved policy selects prompt/schema hashes; rejected call observations retained; legacy checkpoints preserved | Failed and partial live histories retained; new run succeeded 1/1 units, one invoice/line, two provider calls; 261 automated tests passed, two opt-in live tests skipped |
+
+
+Chunking/performance extension (16 December 2026):
+[versioned bounded packing](../packages/business/src/invoice/input.ts),
+[snapshotted worker policy](../apps/worker/src/invoice.ts),
+[live quality/performance comparison](../benchmarks/extraction-optimization.ts),
+[synthetic labels](../tests/fixtures/invoice-extraction/chunking-quality.json) and
+[real PostgreSQL capped/unlimited checks](../scripts/invoice-policy-acceptance.ts).
+See [actual measurements and limitations](extraction-optimization.md).
+The optimized fixture profile recovered 24/24 labelled header values/states and
+4/4 line items. A separate real PDF completed 25/25 units in 164.371 seconds but
+was classified unsupported for invoice extraction (zero invoices). That runtime
+result is not extraction-accuracy evidence. All 254 historical input hashes were
+reproduced with legacy packing. Application caps can be explicitly disabled;
+usage accounting and provider billing/quota constraints remain distinct.
+
+OpenAI switch (16 December 2026): `gpt-6-luna` with explicit metered budgets and
+optional versioned reasoning policy is handled by the existing OpenAI adapter.
+[Setup helper](../scripts/openai-setup.mjs),
+[provider tests](../tests/unit/invoice-extraction.test.ts),
+[live evidence/schema test](../tests/live/provider.live.test.ts) and
+[queued PDF check](../scripts/invoice-provider-acceptance.ts) cover the change.
+Actual live pipeline passed:
+`test-results/openai/2026-12-16T16-22-15-071Z/results.json`.
+Default suite: 238 passed, two live tests skipped; live OpenAI checks ran separately.
+This updates integration evidence without claiming representative extraction
+accuracy, verified provider billing or live Google consent.
+
+Extraction-start response regression (16 December 2026): the document UI and API
+now share `publicJobSchema` for the durable acknowledgement, while progress keeps
+its full detail schema. Coverage:
+[React start/progress/refresh and malformed-receipt cases](../tests/components/invoice-extraction.test.tsx)
+and [Supertest receipt/Location check](../tests/unit/public-api.test.ts).
+Actual browser replay against real API/database/Redis and an existing synthetic
+invoice passed, with zero new provider calls:
+`test-results/extraction-response/results.json`. The reported user's earlier jobs
+were accepted; partial/failed units included Groq rate-limit errors, a separate
+provider-capacity condition. No failed or successful history was discarded.
+The complete default suite passed with `npm test -- --maxWorkers=2`: 237 passed,
+two opt-in live tests skipped. Type checks, ESLint, formatting, frontend production
+build and restarted API/worker/web readiness also passed.
+
+Groq provider extension (16 December 2026, R06/R07 remain partial for representative
+quality): [adapter](../packages/business/src/invoice/groq.ts),
+[worker](../apps/worker/src/invoice.ts),
+[unit cases](../tests/unit/groq-provider.test.ts),
+[live synthetic check](../tests/live/groq.live.test.ts) and
+[queued live PDF acceptance](../scripts/groq-acceptance.ts).
+Actual live pipeline evidence: `test-results/groq/2026-12-16T15-31-35-133Z/results.json`.
+The operator confirmed the Groq Free Plan; provider billing was not independently
+verified. These checks establish integration for small synthetic inputs, not
+business extraction accuracy or 1,000-page LLM capacity.
+
 ## Current acceptance review — 14 December 2026
 
 This table supersedes completion implications in historical stage maps below. See [acceptance-report.md](acceptance-report.md) for each criterion, endpoints/screens, actual evidence E01–E09 and remaining work; [acceptance-commands.md](acceptance-commands.md) reproduces the checks. The machine-readable decision is [acceptance-matrix.json](acceptance-matrix.json). Fake providers and controlled observations are never live-model quality evidence.

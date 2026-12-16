@@ -66,6 +66,7 @@ export const operationsSnapshotSchema = z.object({
     outputTokens: z.string(),
     chargedTodayUsd: z.string(),
     runBudgetUsd: z.string(),
+    spendingLimitsEnabled: z.boolean().optional(),
     dailyBudgetUsd: z.string(),
     configuredConcurrency: z.number(),
   }),

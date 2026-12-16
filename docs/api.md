@@ -89,6 +89,13 @@ Upload is a two-step batch manifest plus streamed individual file bodies, preser
 
 Asynchronous commands return `202`, durable `id`, `jobId`, `processingJobId` or `queryJobId`, and a `Location` pointing to the processing-job resource. Reconciliation has its own immutable logical ID and a processing wrapper ID. Poll its logical resource for results/staleness. No OCR, LLM extraction or embedding call runs in a public handler. Cancellation/retry of processing units applies to the current document ingestion run; invoice extraction has its dedicated cancellation route. A full versioned extraction uses a new invoice-extraction request against a source run.
 
+Invoice extraction start returns the shared `publicJobSchema` acknowledgement:
+`id`, `status`, `kind`, and nullable `errorCode`. This response need not contain
+`progress`; the UI follows its ID with `GET /jobs/{id}` and validates the full
+persisted progress separately. Do not validate an asynchronous start using the
+progress-detail schema. A malformed successful response still fails runtime
+validation, with its `X-Request-Id` retained for diagnosis and no payload disclosure.
+
 Most lists accept `limit=1..100` (default 20), `after=<last UUID>` and return `{items,nextCursor}` in UUID ascending order. Version and line ordinals are explicit fields; UUID ordering is not chronological ordering. Unit pagination retains its existing `unitKey` cursor and 50-item window. Document runs use descending run-version cursors (`after=<last runVersion>`, default 50, maximum 100), with `nextCursor`. Invoice-extraction snapshots retain their existing array response, 20 items with `after=<last UUID>` and `X-Next-Cursor`. Their nested line/evidence/finding previews are capped at 100 each, with explicit links to exhaustive paginated version resources. Comparison profiles retain an array (default 100), support UUID `after`/`limit` and expose `X-Next-Cursor`. Reconciliation results use 50-item UUID windows with `nextCursor`; invalidation details in a status response are bounded to 100. These existing response shapes are retained for current clients; the complete reconciliation family has its own paginated history endpoint.
 
 Create commands in OpenAPI declare `Idempotency-Key` as a UUID. Corrections and document retry also accept it for replay protection. Exact correction/review/reindex replay returns the original durable receipt; conflicting input returns `409 IDEMPOTENCY_CONFLICT`. Retry replay does not reset an already retried unit. Immutable profile name/version/hash is its natural idempotency identity. Cancellation is state-idempotent.

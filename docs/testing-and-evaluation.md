@@ -89,6 +89,13 @@ The evaluator samples actual Docker cgroup memory for API/worker/processor conta
 
 ## Optional model predictions and live providers
 
+Groq is also supported. For a confirmed Free Plan account, configure
+`npm run llm:groq-setup -- --free-plan`, then opt in with `RUN_LIVE_LLM=1` to
+`npx vitest run --project live tests/live/groq.live.test.ts`. Its actual usage,
+model and latency are saved to `test-results/live/groq.json`; provider billing is
+not independently verified. The following positive-price requirement applies to
+metered providers. Free-plan calls use explicit zero-price accounting and Groq quotas.
+
 Live calls are never made by the default evaluation or CI. To exercise the small optional live adapter test, explicitly set `RUN_LIVE_LLM=1`, `LLM_API_KEY`, `LLM_MODEL`, positive `LLM_INPUT_USD_PER_MILLION` and `LLM_OUTPUT_USD_PER_MILLION`, then run `npm run test:live`. It sends one bounded synthetic structured-output request with a conservative per-call `LIVE_TEST_BUDGET_USD` ceiling (default 0.05), no retries, and records usage/model versions. It is an adapter smoke test, not extraction accuracy. Missing opt-in, credentials, model or declared prices causes an explicit skip. No model-reported confidence is treated as calibrated probability.
 
 For dataset extraction through the actual worker, configure the API/worker's real provider and positive run/daily budgets as described in [invoice extraction](invoice-extraction.md), then:

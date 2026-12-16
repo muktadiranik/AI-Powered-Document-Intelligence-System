@@ -16,6 +16,9 @@ export class InvoiceFailure extends Error {
   }
 }
 const normalize = (text: string) => text.normalize('NFKC').replace(/\s+/g, ' ').trim();
+// PDF word atoms can split a hyphen into its own block. Treat spacing around
+// that observed character as typography, without dropping punctuation or words.
+const evidenceText = (text: string) => normalize(text).replace(/\s*-\s*/g, '-');
 function checkValue(key: string, value: string | null, raw: string, irNormalized = false) {
   if (value === null) return;
   if (
@@ -68,8 +71,31 @@ function checkValue(key: string, value: string | null, raw: string, irNormalized
       const month = Number(match[1]) > 12 ? match[2]! : match[1]!;
       derived = `${match[3]}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     }
-    if (!derived && /[A-Za-z]{3}/.test(clean) && !Number.isNaN(Date.parse(clean)))
-      derived = new Date(clean).toISOString().slice(0, 10);
+    // Parse named calendar dates without local time/UTC conversion (which shifts the day
+    // in positive UTC offsets). Accept only explicit English day/month/year forms.
+    if (!derived) {
+      const named = /^(?:([A-Za-z]+)\s+(\d{1,2}),?|(\d{1,2})\s+([A-Za-z]+))\s+(\d{4})$/.exec(clean);
+      if (named) {
+        const months = [
+          'january',
+          'february',
+          'march',
+          'april',
+          'may',
+          'june',
+          'july',
+          'august',
+          'september',
+          'october',
+          'november',
+          'december',
+        ];
+        const name = (named[1] ?? named[4]!).toLowerCase();
+        const month = months.findIndex((m) => m === name || m.slice(0, 3) === name);
+        if (month >= 0)
+          derived = `${named[5]}-${String(month + 1).padStart(2, '0')}-${(named[2] ?? named[3]!).padStart(2, '0')}`;
+      }
+    }
     if (derived !== value) throw new InvoiceFailure('AMBIGUOUS_DATE');
   }
 }
@@ -77,7 +103,7 @@ function validateField(key: string, field: ExtractedField, atoms: Map<string, At
   const checkEvidence = (raw: string, evidence: ExtractedField['evidence']) => {
     if (
       !evidence.length ||
-      !normalize(evidence.map((e) => e.quote).join(' ')).includes(normalize(raw))
+      !evidenceText(evidence.map((e) => e.quote).join(' ')).includes(evidenceText(raw))
     )
       throw new InvoiceFailure('UNGROUNDED_VALUE');
     for (const e of evidence) {
@@ -158,11 +184,17 @@ export function validateInvoiceOutput(value: unknown, input: InvoiceInput): Invo
   const parsed = invoiceOutputSchema.safeParse(value);
   if (!parsed.success) throw new InvoiceFailure('INVALID_OUTPUT');
   const output = parsed.data;
-  if (output.classification !== 'supported' && (output.invoices.length || !output.reason))
-    throw new InvoiceFailure('INVALID_CLASSIFICATION');
-  if (output.classification === 'supported' && !output.invoices.length)
-    throw new InvoiceFailure('INVALID_CLASSIFICATION');
+  if (!output.invoices.length) {
+    return {
+      ...output,
+      classification: output.classification === 'supported' ? 'unsupported' : output.classification,
+      reason: output.reason || 'EMPTY_INVOICE_FRAGMENTS_ABSTAINED',
+    };
+  }
+  if (output.classification !== 'supported') throw new InvoiceFailure('INVALID_CLASSIFICATION');
   const atoms = new Map(input.atoms.map((a) => [a.id, a]));
+  const observedInvoices: InvoiceFragment[] = [];
+  let emptyFragments = 0;
   for (const invoice of output.invoices) {
     for (const key of invoiceHeaderKeys) validateField(key, invoice.fields[key], atoms);
     const identityEvidence = [
@@ -175,6 +207,24 @@ export function validateInvoiceOutput(value: unknown, input: InvoiceInput): Invo
       f.evidence.some((e) => !atoms.get(e.atomId)?.contextOnly),
     );
     for (const line of invoice.lineItems) {
+      const description = line.fields.description;
+      const quoted = description.evidence.map((e) => e.quote).join(' ');
+      if (
+        description.raw &&
+        description.normalized === description.raw &&
+        description.evidence.length > 1 &&
+        invoice.warnings.length < 20 &&
+        normalize(description.raw) !== normalize(quoted) &&
+        normalize(description.raw.replace(/\s+[—–]\s+/g, ' ')) === normalize(quoted)
+      ) {
+        // Reconstruct only a prose description whose words are unchanged and
+        // whose sole addition is a presentation dash between source word atoms.
+        // Validate every quote below; retain the untouched model response in the
+        // call ledger and expose this reconstruction as a review warning.
+        description.raw = quoted;
+        description.normalized = quoted;
+        invoice.warnings.push('DESCRIPTION_RECONSTRUCTED_FROM_SOURCE_WORDS');
+      }
       for (const key of invoiceLineKeys) validateField(key, line.fields[key], atoms);
       const ids = Object.values(line.fields).flatMap((f) => f.evidence.map((e) => e.atomId));
       if (
@@ -184,9 +234,28 @@ export function validateInvoiceOutput(value: unknown, input: InvoiceInput): Invo
         throw new InvoiceFailure('INVALID_LINE_ANCHOR');
       own = true;
     }
+    if (
+      !own &&
+      !invoice.lineItems.length &&
+      Object.values(invoice.fields).every((f) => f.raw === null && !f.candidates.length)
+    ) {
+      // An entirely empty fragment is an abstention, not a financial record. All
+      // fields/anchors have already passed validation. Keep the original provider
+      // response in call history and explicitly classify the bounded chunk.
+      emptyFragments++;
+      continue;
+    }
     if (!own) throw new InvoiceFailure('CONTEXT_ONLY_INVOICE');
+    observedInvoices.push(invoice);
   }
-  return output;
+  return emptyFragments
+    ? {
+        ...output,
+        invoices: observedInvoices,
+        classification: observedInvoices.length ? 'supported' : 'unsupported',
+        reason: output.reason ?? 'EMPTY_INVOICE_FRAGMENTS_ABSTAINED',
+      }
+    : output;
 }
 export function unavailable(
   reason: ExtractedField['unavailableReason'] = 'missing',

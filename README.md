@@ -63,6 +63,11 @@ regenerating `.env`.
 
 ### Sign in and process documents
 
+Use the **Theme** selector in the top bar to choose **Light**, **Dark**, or
+**System**. System follows your device appearance. Your choice is saved in this
+browser and shared across tabs; if browser storage is blocked, it lasts for the
+current page only. Original PDF/image previews retain their source colors.
+
 #### Sign in with Google (default)
 
 Google sign-in replaces the local access-code/token form in normal operation.
@@ -225,6 +230,51 @@ extraction and live semantic search require explicit provider/model/budget
 configuration in `.env`; see [invoice extraction](docs/invoice-extraction.md) and
 [search configuration](docs/api.md). No provider secrets belong in frontend variables.
 
+To use **OpenAI** for invoice extraction, save an OpenAI API key as `LLM_API_KEY`
+in private `.env`, then explicitly set application spending limits:
+
+```powershell
+npm run llm:openai-setup -- --run-budget-usd 0.10 --daily-budget-usd 1.00
+docker compose build migrate
+docker compose up -d --no-deps --force-recreate --wait api worker
+```
+
+The helper selects `gpt-6-luna` with strict structured output, no tools, and
+`reasoning.effort=none`, and disables the Groq free-plan flag. It preserves the
+key and Google sign-in settings. The sample limits are $0.10 per extraction run
+and $1.00 per organization per UTC day; choose limits appropriate for your use.
+OpenAI requires API billing/credits. See
+[OpenAI configuration](docs/invoice-extraction.md#openai).
+
+To explicitly remove invoice-extraction application spending caps:
+
+```powershell
+npm run llm:openai-setup -- --unlimited
+docker compose build migrate web
+docker compose up -d --no-deps --force-recreate --wait api worker web
+```
+
+This selects 24 KB chunks, bounded context overlap and an 8,192-token output
+ceiling. It sets `LLM_SPENDING_LIMITS_ENABLED=false`; zero budget values alone
+do not disable limits. Usage/cost estimates remain recorded, and OpenAI's own
+billing/quota controls still apply. Existing jobs retain their saved policy;
+start a new extraction to use the new settings. See
+[optimization measurements](docs/extraction-optimization.md).
+
+To use **Groq's Free Plan** for invoice extraction, save your Groq key as
+`LLM_API_KEY` in `.env`, confirm paid billing is disabled in Groq, then run:
+
+```powershell
+npm run llm:groq-setup -- --free-plan
+docker compose build migrate
+docker compose up -d --no-deps --force-recreate --wait api worker
+```
+
+This selects `openai/gpt-oss-20b` with strict structured output and low concurrency.
+Groq applies account quotas; the application has no paid-provider fallback and
+cannot control the Groq account's billing plan. See
+[Groq configuration](docs/invoice-extraction.md#groq-free-plan).
+
 For a clearly labelled synthetic demonstration, run the following on an idle local
 stack. It temporarily interrupts services, uses fake providers and controlled
 financial observations, and restores the configured providers afterward:
@@ -299,7 +349,8 @@ The [current acceptance review](docs/acceptance-report.md) marks the full system
 **not complete** and maps all R01–R24 requirements to actual evidence and remaining
 work. Use the [reproduction commands](docs/acceptance-commands.md) and
 `npm run demo -- --allow-interruption` for the explicitly labelled synthetic demo.
-Live LLM/embedding quality remains blocked by unavailable credentials.
+Live Groq extraction has passed small synthetic integration checks. Representative
+LLM quality remains unmeasured, and live embedding checks still require credentials.
 
 Operational controls and deployment duties are described in the
 [operations runbook](docs/operations.md), [security model](docs/security.md),

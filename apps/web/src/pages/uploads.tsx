@@ -276,7 +276,7 @@ export function JobPanel({ id, details = false }: { id: string; details?: boolea
             </div>
             <Badge value={job.data.status} />
           </div>
-          {job.data.kind === 'document_processing' && (
+          {['document_processing', 'invoice_extraction'].includes(job.data.kind) && (
             <>
               <div className="progress-line">
                 <span>
@@ -287,7 +287,11 @@ export function JobPanel({ id, details = false }: { id: string; details?: boolea
               <progress
                 max="100"
                 value={job.data.progress.percent}
-                aria-label="Document processing progress"
+                aria-label={
+                  job.data.kind === 'invoice_extraction'
+                    ? 'Invoice extraction progress'
+                    : 'Document processing progress'
+                }
               />
               <div className="progress-counts">
                 <span>{job.data.progress.succeeded} succeeded</span>

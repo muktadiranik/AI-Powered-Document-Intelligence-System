@@ -7,6 +7,7 @@ import {
   unitTaskSchema,
   intermediateSchema,
   invoiceJsonSchema,
+  invoiceDecimalJsonSchema,
   financialInvoiceSchema,
   financialFindingSchema,
   financialPolicySchema,
@@ -53,6 +54,11 @@ await writeFile(
   await formatted(invoiceJsonSchema),
 );
 await mkdir('packages/contracts/financial/v1', { recursive: true });
+await mkdir('packages/contracts/invoice/v2', { recursive: true });
+await writeFile(
+  'packages/contracts/invoice/v2/output.schema.json',
+  await formatted(invoiceDecimalJsonSchema),
+);
 for (const [name, schema] of Object.entries({
   input: financialInvoiceSchema,
   finding: financialFindingSchema,

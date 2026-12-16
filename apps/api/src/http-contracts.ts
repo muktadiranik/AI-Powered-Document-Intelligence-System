@@ -308,7 +308,7 @@ export const operations: HttpOperation[] = [
     '/documents/:id/invoice-extractions',
     'Schedule bounded invoice extraction',
     c.extractionStartSchema,
-    job,
+    c.publicJobSchema,
   ),
   read('/invoice-extractions/:id', 'Invoice extraction status and usage', job),
   read(

@@ -10,6 +10,7 @@ import {
   versionViewSchema,
   pagedSchema,
   publicEvidenceSchema,
+  publicJobSchema,
 } from '@docintel/contracts';
 import { useResource, usePage, useRefresh, active } from '../hooks.js';
 import { useSession } from '../session.js';
@@ -88,11 +89,12 @@ export function DocumentPage() {
     pollWhile: (j) => active(j.status),
   });
   const extract = useMutation({
+    // Scheduling acknowledges a durable ID; /jobs/:id supplies persisted progress.
     mutationFn: () =>
       client.post(
         `/documents/${id}/invoice-extractions`,
         { sourceJobId: document.data?.currentJobId },
-        jobSchema,
+        publicJobSchema,
       ),
     onSuccess: (j) => setExtractionId(j.id),
   });

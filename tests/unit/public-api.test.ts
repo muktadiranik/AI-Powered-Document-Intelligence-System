@@ -6,6 +6,7 @@ import {
   AuthenticationService,
   DocumentService,
   JobService,
+  InvoiceExtractionService,
   createDatabase,
   createLogger,
   loadConfig,
@@ -15,6 +16,7 @@ import {
   invoiceSummaryVersionSchema,
   LOCAL_ORGANIZATION_ID,
   LOCAL_USERS,
+  publicJobSchema,
 } from '@docintel/contracts';
 import { embed } from '../../packages/business/src/search/embedding.js';
 import { testEnvironment } from '../support/environment.js';
@@ -40,6 +42,39 @@ beforeEach(() => {
   });
 });
 afterAll(() => database.close());
+it('returns the shared durable receipt for invoice extraction before progress is fetched', async () => {
+  vi.mocked(authentication.authenticate).mockResolvedValue({
+    userId: LOCAL_USERS.reviewer,
+    organizationId: LOCAL_ORGANIZATION_ID,
+    role: 'reviewer',
+    displayName: 'Reviewer',
+  });
+  const invoices = new InvoiceExtractionService(database.db, config);
+  const receipt = {
+    id: LOCAL_USERS.admin,
+    status: 'queued',
+    kind: 'invoice_extraction',
+    errorCode: null,
+  };
+  vi.spyOn(invoices, 'start').mockResolvedValue(receipt as never);
+  const fixtureApp = createApp({
+    config,
+    authentication,
+    invoices,
+    documents,
+    jobs: new JobService(database.db),
+    checks: {},
+    logger: createLogger('receipt-test', 'silent'),
+  });
+  const result = await request(fixtureApp)
+    .post(`/api/v1/documents/${LOCAL_ORGANIZATION_ID}/invoice-extractions`)
+    .set('Idempotency-Key', LOCAL_USERS.admin)
+    .send({ sourceJobId: LOCAL_USERS.viewer });
+  expect(result.status).toBe(202);
+  expect(publicJobSchema.parse(result.body)).toMatchObject(receipt);
+  expect(result.body).not.toHaveProperty('progress');
+  expect(result.headers.location).toBe(`/api/v1/jobs/${receipt.id}`);
+});
 it('represents absent invoice parties as null without accepting malformed populated names', () => {
   const missing = {
     id: LOCAL_ORGANIZATION_ID,

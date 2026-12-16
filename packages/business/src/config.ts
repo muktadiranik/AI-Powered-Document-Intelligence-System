@@ -98,8 +98,13 @@ const schema = z.object({
   CSV_DELIMITER: z.enum(['auto', ',', ';', '\t', '|']).default('auto'),
   SPREADSHEET_LOCALE: z.enum(['neutral', 'en-US', 'de-DE', 'fr-FR']).default('neutral'),
   SPREADSHEET_DATE_ORDER: z.enum(['iso', 'dmy', 'mdy']).default('iso'),
-  LLM_PROVIDER: z.enum(['disabled', 'fake', 'openai']).default('disabled'),
+  LLM_PROVIDER: z.enum(['disabled', 'fake', 'openai', 'groq']).default('disabled'),
+  LLM_GROQ_FREE_PLAN: z.enum(['true', 'false']).default('false'),
+  LLM_SPENDING_LIMITS_ENABLED: z.enum(['true', 'false']).default('true'),
+  LLM_CHUNKING_VERSION: z.enum(['legacy-v1', 'bounded-v2']).default('bounded-v2'),
+  LLM_INVOICE_CONTRACT: z.enum(['legacy-v1', 'decimal-v2']).default('decimal-v2'),
   LLM_MODEL: z.string().min(1).max(200).default('configure-a-supported-model'),
+  LLM_REASONING_EFFORT: z.enum(['', 'none', 'low', 'medium', 'high', 'xhigh', 'max']).default(''),
   LLM_API_KEY: z.string().default(''),
   LLM_CONCURRENCY: z.coerce.number().int().min(1).max(4).default(1),
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(30000),
@@ -183,18 +188,31 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env): Config
       Number(config.EMBEDDING_DAILY_BUDGET_USD) <= 0)
   )
     throw Error('OpenAI embeddings require positive pricing and an explicit daily budget');
-  if (
-    config.LLM_PROVIDER === 'openai' &&
-    (!config.LLM_API_KEY ||
+  if (config.LLM_GROQ_FREE_PLAN === 'true') {
+    if (
+      config.LLM_PROVIDER !== 'groq' ||
+      !config.LLM_API_KEY ||
       [
         config.LLM_INPUT_USD_PER_MILLION,
         config.LLM_OUTPUT_USD_PER_MILLION,
         config.LLM_RUN_BUDGET_USD,
         config.LLM_DAILY_BUDGET_USD,
+      ].some((v) => Number(v) !== 0)
+    )
+      throw Error('Groq Free Plan requires Groq credentials and zero price estimates and budgets');
+  } else if (
+    ['openai', 'groq'].includes(config.LLM_PROVIDER) &&
+    (!config.LLM_API_KEY ||
+      [
+        config.LLM_INPUT_USD_PER_MILLION,
+        config.LLM_OUTPUT_USD_PER_MILLION,
+        ...(config.LLM_SPENDING_LIMITS_ENABLED === 'true'
+          ? [config.LLM_RUN_BUDGET_USD, config.LLM_DAILY_BUDGET_USD]
+          : []),
       ].some((v) => Number(v) <= 0))
   )
     throw new Error(
-      'OpenAI requires credentials, positive price estimates and explicit spending limits',
+      'Live invoice providers require credentials, positive price estimates and explicit spending limits',
     );
   if (config.LLM_PROVIDER === 'fake' && config.NODE_ENV === 'production')
     throw new Error('The FAKE invoice provider is restricted to development/test');

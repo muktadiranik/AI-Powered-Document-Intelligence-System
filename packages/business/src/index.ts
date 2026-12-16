@@ -25,6 +25,7 @@ export * from './services/uploads.js';
 export * from './services/invoice-extraction.js';
 export * from './invoice/input.js';
 export * from './invoice/provider.js';
+export * from './invoice/groq.js';
 export * from './invoice/validation.js';
 export * from './validation/policy.js';
 export * from './validation/financial.js';

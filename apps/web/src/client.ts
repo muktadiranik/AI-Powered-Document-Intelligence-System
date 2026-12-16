@@ -88,7 +88,11 @@ export class ApiClient {
     signal?: AbortSignal,
   ): Promise<z.output<T>> {
     const response = await this.response(path, signal ? { signal } : {});
-    return this.validate(schema, await response.json());
+    return this.validate(
+      schema,
+      await response.json(),
+      response.headers.get('X-Request-Id') ?? undefined,
+    );
   }
   async post<T extends z.ZodType>(
     path: string,
@@ -101,7 +105,11 @@ export class ApiClient {
       headers: { 'Idempotency-Key': key },
       body: JSON.stringify(value),
     });
-    return this.validate(schema, await response.json());
+    return this.validate(
+      schema,
+      await response.json(),
+      response.headers.get('X-Request-Id') ?? undefined,
+    );
   }
   async upload(path: string, file: File, signal: AbortSignal) {
     const response = await this.response(path, {
@@ -113,15 +121,21 @@ export class ApiClient {
     return this.validate(
       z.object({ id: z.uuid(), currentJobId: z.uuid().nullable() }).passthrough(),
       await response.json(),
+      response.headers.get('X-Request-Id') ?? undefined,
     );
   }
-  private validate<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
+  private validate<T extends z.ZodType>(
+    schema: T,
+    value: unknown,
+    requestId?: string,
+  ): z.output<T> {
     const result = schema.safeParse(value);
     if (!result.success)
       throw new ApiError(
         502,
         'INVALID_API_RESPONSE',
         'The server returned an unsupported response. Refresh or contact support.',
+        requestId,
       );
     return result.data;
   }

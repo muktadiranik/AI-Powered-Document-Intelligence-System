@@ -174,6 +174,8 @@ try {
   const options = {
     ...config,
     LLM_PROVIDER: 'openai' as const,
+    LLM_SPENDING_LIMITS_ENABLED: 'true' as const,
+    LLM_GROQ_FREE_PLAN: 'false' as const,
     LLM_MODEL: 'integration-no-network',
     LLM_INPUT_USD_PER_MILLION: '1',
     LLM_OUTPUT_USD_PER_MILLION: '1',
@@ -214,7 +216,7 @@ try {
   );
   assert.ok(reserved.call);
   const reservation = estimateCallUsd(
-    inputTokenUpperBound(input),
+    inputTokenUpperBound(input, invoicePolicy(options)),
     invoicePolicy(options).maxOutputTokens,
     invoicePolicy(options),
   );

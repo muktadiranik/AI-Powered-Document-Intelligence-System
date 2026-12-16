@@ -10,6 +10,7 @@ import { ApiClient } from './client.js';
 import { ErrorBox, FieldError, PageTitle, Loading } from './ui.js';
 import { useAuthenticationConfiguration } from './authentication.js';
 import { GoogleSignIn } from './pages/google-sign-in.js';
+import { ThemeControl } from './theme.js';
 const AccessTokenPage = lazy(() =>
   import('./pages/access-token.js').then((m) => ({ default: m.AccessTokenPage })),
 );
@@ -204,6 +205,7 @@ export function App() {
               Financial operations <span>/</span> Review workspace
             </span>
             <div className="actions">
+              <ThemeControl />
               <span className={`connection ${health.data?.status === 'ready' ? 'connected' : ''}`}>
                 <i />
                 {health.isPending

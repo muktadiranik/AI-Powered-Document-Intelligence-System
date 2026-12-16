@@ -1,5 +1,47 @@
 # Evidence-based acceptance review
 
+**17 December 2026 decimal regression addendum:** a new versioned extraction run
+on the reported document succeeded with one invoice and one line item in 17.405
+seconds. A percentage-only discount retains raw evidence and a null monetary value.
+The new provider contract, calendar-date parsing, explicit empty-output abstention
+and source-word handling have focused regression coverage. All 261 automated tests
+passed; two opt-in provider tests were skipped, separate from this actual live worker
+run. [Evidence, intermediate failures and limits](invalid-decimal-fix.md) do not
+establish representative accuracy or close the broader acceptance gaps below.
+
+**16 December 2026 optimization addendum:** versioned larger chunks and bounded
+overlap reduce the observed PDF's planned calls from 1,012 to 89. A real rerun
+completed 25/25 units in 164.371 seconds, compared with an earlier 503.678-second
+partial run stopped by its cap. All optimized responses for that PDF were
+classified unsupported for invoice extraction, with no invoices emitted; this
+does not verify financial content quality. Separately, a small synthetic live
+comparison recovered 24/24 labelled header values/states and 4/4 line items in
+the optimized profile. [Detailed evidence](extraction-optimization.md) preserves
+baseline failures, different completion denominators and sampling limitations.
+At the user's explicit request, invoice application spending caps are disabled;
+accounting continues. The overall acceptance decision remains unchanged.
+
+**16 December 2026 OpenAI addendum:** the configured provider has subsequently
+switched to OpenAI `gpt-6-luna`, with operator-approved application limits of
+$0.10 per run and $1.00 per organization per UTC day. The live adapter check
+(`test-results/live/provider.json`) and actual queued synthetic PDF pipeline
+(`test-results/openai/2026-12-16T16-22-15-071Z/results.json`) passed.
+This is small-fixture integration evidence; representative model accuracy,
+large-document model capacity, real account consent and billed costs remain
+unverified. Historical Groq results below remain historical evidence.
+
+**16 December 2026 provider addendum:** Groq `openai/gpt-oss-20b` has now been
+exercised live using the operator-confirmed Free Plan. A synthetic adapter test
+passed schema/evidence validation (`test-results/live/groq.json`). A real synthetic
+PDF upload traversed MinIO, Python extraction, durable outbox/BullMQ and live Groq
+to persist one invoice and six evidence records in one provider call:
+`test-results/groq/2026-12-16T15-31-35-133Z/results.json`. Repeated extraction start
+returned the same job. Authentication in that harness uses controlled Google
+signature fixtures, not real Google consent. This supersedes the historical
+"no live provider execution" blocker only. Representative extraction accuracy,
+large-document LLM quality, embedding quality and provider billing remain unverified;
+the overall acceptance decision below is unchanged.
+
 Review date: **14 December 2026 (Asia/Dhaka)**. Scope: the original assignment,
 all criteria R01–R24 in [requirements.md](requirements.md), and the seventeen
 explicit verification topics. **The complete system is not accepted as finished.**

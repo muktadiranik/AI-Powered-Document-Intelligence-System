@@ -5,6 +5,7 @@ import type { Intermediate, InvoiceOutput } from '@docintel/contracts';
 import {
   FakeInvoiceProvider,
   OpenAiInvoiceProvider,
+  GroqInvoiceProvider,
   InvoiceFailure,
   irAtoms,
   chunkAtoms,
@@ -44,7 +45,9 @@ export function invoiceRunner(
   providerFactory: (policy: LlmPolicy) => InvoiceProvider = (policy) =>
     policy.provider === 'fake'
       ? new FakeInvoiceProvider()
-      : new OpenAiInvoiceProvider(config.LLM_API_KEY),
+      : policy.provider === 'groq'
+        ? new GroqInvoiceProvider(config.LLM_API_KEY)
+        : new OpenAiInvoiceProvider(config.LLM_API_KEY),
 ) {
   return async (value: unknown) => {
     const task = unitTaskSchema.parse(value);
@@ -90,6 +93,8 @@ export function invoiceRunner(
       try {
         if (claim.policy.provider === 'disabled' || claim.policy.provider !== config.LLM_PROVIDER)
           throw new InvoiceFailure('PROVIDER_CONFIGURATION_CHANGED');
+        if (Boolean(claim.policy.groqFreePlan) !== (config.LLM_GROQ_FREE_PLAN === 'true'))
+          throw new InvoiceFailure('PROVIDER_CONFIGURATION_CHANGED');
         const provider = providerFactory(claim.policy);
         const read = async (artifactId: string): Promise<{ ir: Intermediate; atoms: Atom[] }> => {
           const artifact = await service.artifact(task.organizationId, task.documentId, artifactId);
@@ -112,7 +117,12 @@ export function invoiceRunner(
           previous = [...prior.atoms.slice(0, 8), ...prior.atoms.slice(-8)];
         }
         const current = await read(claim.options.artifactId);
-        const inputs = chunkAtoms(current.atoms, previous, claim.policy.maxInputBytes);
+        const inputs = chunkAtoms(
+          current.atoms,
+          previous,
+          claim.policy.maxInputBytes,
+          claim.policy.chunkingVersion ?? 'legacy-v1',
+        );
         for (const [part, input] of inputs.entries()) {
           for (let retry = 0; ; retry++) {
             if (controller.signal.aborted) throw new InvoiceFailure('CANCELLED');
@@ -140,7 +150,7 @@ export function invoiceRunner(
                 AbortSignal.any([controller.signal, AbortSignal.timeout(claim.policy.timeoutMs)]),
               );
               const output = validateInvoiceOutput(result.output, input);
-              await service.recordCall(task, call.id, { ...result, output }, null);
+              await service.recordCall(task, call.id, result, null);
               parts.push({ output, atoms: evidenceAtoms(output, input.atoms) });
               break;
             } catch (error) {

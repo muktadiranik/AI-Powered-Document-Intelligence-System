@@ -1,5 +1,10 @@
 import { readFile } from 'node:fs/promises';
-import { invoiceJsonSchema, invoiceHeaderKeys, invoiceLineKeys } from '@docintel/contracts';
+import {
+  invoiceJsonSchema,
+  invoiceDecimalJsonSchema,
+  invoiceHeaderKeys,
+  invoiceLineKeys,
+} from '@docintel/contracts';
 import type { InvoiceOutput, InvoiceFragment, ExtractedField } from '@docintel/contracts';
 import { InvoiceFailure, unavailable } from './validation.js';
 import { digest } from './input.js';
@@ -8,8 +13,12 @@ import { z } from 'zod';
 
 export const llmPolicySchema = z
   .object({
-    provider: z.enum(['disabled', 'fake', 'openai']),
+    provider: z.enum(['disabled', 'fake', 'openai', 'groq']),
+    groqFreePlan: z.boolean().optional(),
+    spendingLimitsEnabled: z.boolean().optional(),
+    chunkingVersion: z.enum(['legacy-v1', 'bounded-v2']).optional(),
     model: z.string().min(1).max(200),
+    reasoningEffort: z.enum(['none', 'low', 'medium', 'high', 'xhigh', 'max']).optional(),
     timeoutMs: z.number().int().min(1000).max(120000),
     maxOutputTokens: z.number().int().min(256).max(16000),
     maxInputBytes: z.number().int().min(2048).max(64000),
@@ -19,8 +28,8 @@ export const llmPolicySchema = z
     runBudgetUsd: z.string().regex(/^\d+(\.\d{1,8})?$/),
     dailyBudgetUsd: z.string().regex(/^\d+(\.\d{1,8})?$/),
     maxAttempts: z.number().int().min(1).max(3),
-    promptVersion: z.literal('invoice-v1'),
-    schemaVersion: z.literal('invoice-1.0'),
+    promptVersion: z.enum(['invoice-v1', 'invoice-v2']),
+    schemaVersion: z.enum(['invoice-1.0', 'invoice-1.0-decimal-v2']),
   })
   .strict();
 export type LlmPolicy = z.infer<typeof llmPolicySchema>;
@@ -40,16 +49,36 @@ export const invoicePrompt = await readFile(
 );
 export const promptHash = digest(invoicePrompt);
 export const schemaHash = digest(invoiceJsonSchema);
-export function inputTokenUpperBound(input: InvoiceInput) {
+const decimalPrompt = await readFile(
+  new URL('../../prompts/invoice/v2/system.txt', import.meta.url),
+  'utf8',
+);
+export function invoiceContract(policy?: Pick<LlmPolicy, 'promptVersion' | 'schemaVersion'>) {
+  if (!policy || (policy.promptVersion === 'invoice-v1' && policy.schemaVersion === 'invoice-1.0'))
+    return { prompt: invoicePrompt, schema: invoiceJsonSchema, promptHash, schemaHash };
+  if (policy.promptVersion === 'invoice-v2' && policy.schemaVersion === 'invoice-1.0-decimal-v2')
+    return {
+      prompt: decimalPrompt,
+      schema: invoiceDecimalJsonSchema,
+      promptHash: digest(decimalPrompt),
+      schemaHash: digest(invoiceDecimalJsonSchema),
+    };
+  throw new InvoiceFailure('PROVIDER_CONTRACT_MISMATCH');
+}
+export function inputTokenUpperBound(
+  input: InvoiceInput,
+  policy?: Pick<LlmPolicy, 'promptVersion' | 'schemaVersion'>,
+) {
+  const contract = invoiceContract(policy);
   // UTF-8 bytes conservatively bound content tokens; allowance covers message framing.
   return (
     Buffer.byteLength(JSON.stringify(input)) +
-    Buffer.byteLength(invoicePrompt) +
-    Buffer.byteLength(JSON.stringify(invoiceJsonSchema)) +
+    Buffer.byteLength(contract.prompt) +
+    Buffer.byteLength(JSON.stringify(contract.schema)) +
     2048
   );
 }
-async function boundedJson(response: Response) {
+export async function boundedJson(response: Response) {
   if (!response.body) throw new InvoiceFailure('PROVIDER_EMPTY');
   const reader = response.body.getReader();
   let bytes = 0;
@@ -106,6 +135,7 @@ export class OpenAiInvoiceProvider implements InvoiceProvider {
     policy: LlmPolicy,
     signal: AbortSignal,
   ): Promise<ProviderResult> {
+    const contract = invoiceContract(policy);
     let response: Response;
     try {
       response = await this.transport('https://api.openai.com/v1/responses', {
@@ -115,10 +145,11 @@ export class OpenAiInvoiceProvider implements InvoiceProvider {
         headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
         body: JSON.stringify({
           model: policy.model,
+          ...(policy.reasoningEffort ? { reasoning: { effort: policy.reasoningEffort } } : {}),
           store: false,
           background: false,
           stream: false,
-          instructions: invoicePrompt,
+          instructions: contract.prompt,
           input: [{ role: 'user', content: [{ type: 'input_text', text: JSON.stringify(input) }] }],
           tools: [],
           max_output_tokens: policy.maxOutputTokens,
@@ -127,7 +158,7 @@ export class OpenAiInvoiceProvider implements InvoiceProvider {
               type: 'json_schema',
               name: 'invoice_v1',
               strict: true,
-              schema: invoiceJsonSchema,
+              schema: contract.schema,
             },
           },
         }),

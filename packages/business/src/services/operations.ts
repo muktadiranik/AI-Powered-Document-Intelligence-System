@@ -143,6 +143,7 @@ export class OperationsService {
               .plus(archived._sum.chargedUsd?.toString() ?? 0)
               .toFixed(),
             runBudgetUsd: this.config.LLM_RUN_BUDGET_USD,
+            spendingLimitsEnabled: this.config.LLM_SPENDING_LIMITS_ENABLED === 'true',
             dailyBudgetUsd: this.config.LLM_DAILY_BUDGET_USD,
             configuredConcurrency: this.config.LLM_CONCURRENCY,
           },

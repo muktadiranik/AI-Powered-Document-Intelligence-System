@@ -65,8 +65,8 @@ if (live) {
   );
   assert.ok(
     config.LLM_API_KEY &&
-      Number(config.LLM_RUN_BUDGET_USD) > 0 &&
-      Number(config.LLM_DAILY_BUDGET_USD) > 0 &&
+      (config.LLM_SPENDING_LIMITS_ENABLED === 'false' ||
+        (Number(config.LLM_RUN_BUDGET_USD) > 0 && Number(config.LLM_DAILY_BUDGET_USD) > 0)) &&
       Number(config.LLM_INPUT_USD_PER_MILLION) > 0 &&
       Number(config.LLM_OUTPUT_USD_PER_MILLION) > 0,
     'Configure credentials, model, prices and positive budgets before explicit live mode',
@@ -241,6 +241,7 @@ async function profile(name: string, workerConcurrency: number) {
     MAX_CONCURRENT_UPLOADS: String(uploads),
     PROCESSOR_MEMORY_BYTES: slots > 1 ? '536870912' : '1073741824',
     LLM_PROVIDER: live ? 'openai' : 'disabled',
+    LLM_GROQ_FREE_PLAN: 'false',
     EMBEDDING_PROVIDER: 'disabled',
     LOG_LEVEL: 'warn',
   };

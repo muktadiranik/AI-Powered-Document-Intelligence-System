@@ -33,17 +33,18 @@ const source = z
 const config = loadConfig();
 const allowed =
   argv.includes('--live') &&
-  config.LLM_PROVIDER === 'openai' &&
+  ['openai', 'groq'].includes(config.LLM_PROVIDER) &&
   !!config.LLM_API_KEY &&
-  Number(config.LLM_INPUT_USD_PER_MILLION) > 0 &&
-  Number(config.LLM_OUTPUT_USD_PER_MILLION) > 0 &&
-  Number(config.LLM_RUN_BUDGET_USD) > 0 &&
-  Number(config.LLM_DAILY_BUDGET_USD) > 0;
+  (config.LLM_GROQ_FREE_PLAN === 'true' ||
+    (Number(config.LLM_INPUT_USD_PER_MILLION) > 0 &&
+      Number(config.LLM_OUTPUT_USD_PER_MILLION) > 0 &&
+      (config.LLM_SPENDING_LIMITS_ENABLED === 'false' ||
+        (Number(config.LLM_RUN_BUDGET_USD) > 0 && Number(config.LLM_DAILY_BUDGET_USD) > 0))));
 const output: Predictions = {
   schemaVersion: 'evaluation-predictions-1.0',
   datasetSha256: source.dataset.sha256,
   provider: {
-    name: allowed ? 'openai' : 'not_run',
+    name: allowed ? config.LLM_PROVIDER : 'not_run',
     model: config.LLM_MODEL,
     promptVersion: 'invoice-v1',
     schemaVersion: 'invoice-1.0',
@@ -54,6 +55,9 @@ const output: Predictions = {
       maxOutputTokens: config.LLM_MAX_OUTPUT_TOKENS,
       runBudgetUsd: config.LLM_RUN_BUDGET_USD,
       dailyBudgetUsd: config.LLM_DAILY_BUDGET_USD,
+      spendingLimitsEnabled: config.LLM_SPENDING_LIMITS_ENABLED === 'true',
+      chunkingVersion: config.LLM_CHUNKING_VERSION,
+      maxInputBytes: config.LLM_MAX_INPUT_BYTES,
       boundaryDerivation:
         'Union of persisted grouping anchors and field evidence; no gold-label access',
     },
@@ -88,7 +92,7 @@ try {
     };
     if (!allowed) {
       row.error =
-        'Not run: requires --live, OpenAI provider credentials/model, explicit positive prices and worker spending limits';
+        'Not run: requires --live, configured OpenAI/Groq credentials/model and either metered budgets/prices or a confirmed Groq Free Plan';
       output.documents.push(row);
       continue;
     }

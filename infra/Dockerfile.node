@@ -14,7 +14,7 @@ COPY apps ./apps
 COPY packages ./packages
 COPY prisma ./prisma
 COPY scripts ./scripts
-RUN npm run generate
+RUN --mount=type=cache,id=docintel-prisma-engines,target=/root/.cache/prisma,sharing=locked npm run generate
 USER node
 EXPOSE 3000 3001
 CMD ["node", "--import", "tsx", "apps/api/src/index.ts"]

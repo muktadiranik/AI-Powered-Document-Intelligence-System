@@ -8,7 +8,7 @@ test('local access-code route signs in through the real API and clears the sessi
 }) => {
   const config = loadConfig();
   test.skip(
-    !config.LOCAL_TOKEN_ACCESS_CODE,
+    config.AUTH_MODE !== 'local' || !config.LOCAL_TOKEN_ACCESS_CODE,
     'Configure the independent local access code to run this workflow',
   );
   const availability = await request.get('/api/v1/auth/access-token');

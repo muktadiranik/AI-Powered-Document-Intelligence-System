@@ -63,6 +63,87 @@ regenerating `.env`.
 
 ### Sign in and process documents
 
+#### Sign in with Google (default)
+
+Google sign-in replaces the local access-code/token form in normal operation.
+Access is invitation-only: users cannot select their own role or automatically
+join an organization with a Google account.
+
+An operator configures it once:
+
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), create
+   an OAuth client of type **Web application**. Register `http://localhost` and
+   `http://localhost:15173` as **Authorized JavaScript origins**. Configure branding
+   and, if the Google project is in testing mode, add your account as a test user.
+   This popup/callback integration does not require a client secret or redirect URI.
+2. Put the real Web client ID in the private `.env` as `GOOGLE_CLIENT_ID`. Do not
+   use a service-account key, API key or OAuth client secret.
+3. For an existing installation, select Google mode and rebuild/start the stack:
+
+   ```powershell
+   npm run auth:google-setup
+   npm run local:up
+   ```
+
+   The setup helper preserves existing credentials and any Google client ID you
+   already entered. Normal configuration uses `AUTH_MODE=google` and
+   `LOCAL_AUTH_ENABLED=false`. `GOOGLE_ORGANIZATION_ID` selects the organization
+   used by the sign-in page; the existing local organization is the default.
+
+4. Using the operator database connection, invite the first administrator:
+
+   ```powershell
+   # Replace this example with the intended Google account's primary email.
+   npm run auth:invite -- --email your.name@gmail.com --role admin
+   # Other invited users can receive reviewer or viewer access.
+   npm run auth:invite -- --email colleague@gmail.com --role reviewer
+   ```
+
+   These commands create database invitations and audit events; they do not send
+   email. The owner database credential remains outside the public API. Never
+   automatically grant admin based on Google profile claims or an email domain.
+
+Users then open [Sign in with Google](http://localhost:15173/login), click the
+Google button, and choose their invited account. A successful sign-in opens
+**Documents** with the role assigned by the administrator. The old `/access-token`
+URL redirects to `/login` in Google mode. A missing client ID shows a configuration
+message rather than falling back to local authentication.
+
+The backend verifies Google's RS256 signature, issuer, client audience, verified
+email, expiry and a one-use Redis nonce. The first accepted invitation binds to
+Google's stable `sub` account ID. Every later API request checks current membership;
+roles are never read from untrusted browser fields or Google role claims.
+Email-based binding supports Gmail and Google Workspace addresses for which Google
+is authoritative. For other Google-account email providers, pre-provision a known
+Google subject with `--email user@example.com --subject GOOGLE_SUB --role viewer`.
+For an existing bound account, use its application user ID to change/revoke access:
+
+```powershell
+npm run auth:invite -- --user-id APPLICATION_USER_UUID --role reviewer
+npm run auth:invite -- --user-id APPLICATION_USER_UUID --revoke
+```
+
+Tokens stay in memory and clear on reload, sign-out or the configured API age limit
+(15 minutes by default). **Disconnect** signs out of this application without
+signing the user out of Google globally. Google receives the sign-in request and
+basic identity information; the application does not request Gmail/Drive access or
+send document contents as part of authentication. Production requires registered
+HTTPS origins and the deployment controls in [security](docs/security.md).
+
+Public backend routes are `GET /api/v1/auth/config`,
+`POST /api/v1/auth/google/challenge` and `POST /api/v1/auth/google/session`.
+See [Google authentication](docs/google-authentication.md) for configuration,
+invitation binding, CSP, failure handling and measured verification scope.
+
+<details>
+<summary>Explicit local authentication for offline development/test suites only</summary>
+
+Local authentication is retained for deterministic tests and is disabled in Google
+mode. For a fresh, separate test setup use
+`npm run local:setup -- --local-auth`; do not switch a shared Google deployment to
+local mode merely to bypass a failed sign-in. The instructions below apply only
+when `AUTH_MODE=local` and `LOCAL_AUTH_ENABLED=true` are explicitly configured.
+
 #### Generate an access token in the browser
 
 1. Start the application using the commands above. If your existing `.env` predates
@@ -126,6 +207,8 @@ Open [the frontend](http://localhost:15173), paste the CLI token into **Access t
 and click **Connect**. Tokens are short-lived (15 minutes by default) and the UI
 clears them on reload. Generate another token and reconnect when needed. Replace
 `reviewer` with `viewer` for read-only access or `admin` for administrative actions.
+
+</details>
 
 #### Verify the connection and upload documents
 

@@ -34,7 +34,7 @@ const app = createApp({
   isDraining: () => closing,
   logger,
   checks: infrastructureChecks(database.db, redis, storage),
-  authentication: new AuthenticationService(config, database.db),
+  authentication: new AuthenticationService(config, database.db, { redis }),
   documents: new DocumentService(database.db),
   jobs: new JobService(database.db),
   pipeline,

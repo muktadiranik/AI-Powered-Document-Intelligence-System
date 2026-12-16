@@ -18,8 +18,12 @@ npm run local:setup
 uv sync --project services/document-processor --frozen
 npm run local:up
 docker compose ps
-npm run local:token -- reviewer
 ```
+
+Configure [Google sign-in and invitations](google-authentication.md), then open
+`http://localhost:15173/login`. For an existing configuration, run
+`npm run auth:google-setup` before rebuilding. Legacy token commands apply only to
+explicit offline local-auth test environments.
 
 Local setup generates random credentials; never check `.env` into version control.
 Do not delete named volumes to repair credentials or migrations. Defaults publish
@@ -38,10 +42,11 @@ to `CORS_ORIGINS`; avoid a wildcard. `npm run dev:web` starts Vite;
 proxies `/api/`. nginx has an SPA fallback and same-origin PDF worker support.
 Development Vite is not a production server.
 
-The UI accepts a short-lived API access token and keeps it in memory. No provider
-key belongs in a browser, `VITE_*`, a token field, or a frontend bundle. Production
-OIDC login/PKCE integration, TLS ingress and hosting remain deployment work; the
-current browser supports using an already obtained access token.
+The UI uses Google Identity Services and keeps the verified ID token only in
+memory, with a bounded effective API age. Its public client ID comes from runtime
+configuration; no client secret or provider key belongs in `VITE_*` or the bundle.
+Invitations/current memberships assign roles. TLS ingress, approved Google origins,
+identity/MFA policy, deployment monitoring and hosting remain operator duties.
 
 ## API, workers and configuration
 

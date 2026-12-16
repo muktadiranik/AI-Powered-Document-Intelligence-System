@@ -68,6 +68,30 @@ const write = (
 export const operations: HttpOperation[] = [
   {
     ...read(
+      '/auth/config',
+      'Authentication provider and public Google client configuration',
+      c.authenticationConfigurationSchema,
+    ),
+    public: true,
+  },
+  {
+    method: 'post',
+    path: '/auth/google/challenge',
+    summary: 'Start a one-use Google nonce challenge',
+    body: c.googleChallengeRequestSchema,
+    response: c.googleChallengeSchema,
+    public: true,
+  },
+  {
+    method: 'post',
+    path: '/auth/google/session',
+    summary: 'Verify Google credential and invitation; no role selection or automatic enrollment',
+    body: c.googleSignInRequestSchema,
+    response: c.googleSignInResponseSchema,
+    public: true,
+  },
+  {
+    ...read(
       '/auth/access-token',
       'Local access-token availability and roles',
       c.localAccessTokenConfigurationSchema,

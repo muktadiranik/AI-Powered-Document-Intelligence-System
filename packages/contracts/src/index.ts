@@ -45,6 +45,26 @@ export const identitySchema = z.object({
   displayName: z.string(),
 });
 export type Identity = z.infer<typeof identitySchema>;
+export const authenticationConfigurationSchema = z
+  .object({
+    mode: z.enum(['google', 'local', 'oidc']),
+    enabled: z.boolean(),
+    googleClientId: z.string().nullable(),
+    defaultOrganizationId: uuidSchema,
+  })
+  .strict();
+export const googleChallengeRequestSchema = z
+  .object({ organizationId: uuidSchema.optional() })
+  .strict();
+export const googleChallengeSchema = z
+  .object({ challengeId: uuidSchema, nonce: z.string().min(32), expiresIn: z.literal(300) })
+  .strict();
+export const googleSignInRequestSchema = z
+  .object({ credential: z.string().min(1).max(16384), challengeId: uuidSchema })
+  .strict();
+export const googleSignInResponseSchema = z
+  .object({ identity: identitySchema, expiresAt: z.iso.datetime() })
+  .strict();
 export const localAccessTokenRequestSchema = z
   .object({ accessCode: z.string().min(1).max(256), role: roleSchema.default('reviewer') })
   .strict();

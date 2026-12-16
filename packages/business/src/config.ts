@@ -10,7 +10,9 @@ const schema = z.object({
   API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   WORKER_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   CORS_ORIGINS: z.string().min(1),
-  AUTH_MODE: z.enum(['local', 'oidc']),
+  AUTH_MODE: z.enum(['google', 'local', 'oidc']),
+  GOOGLE_CLIENT_ID: z.string().max(255).default(''),
+  GOOGLE_ORGANIZATION_ID: z.uuid().default('22222222-2222-4222-8222-222222222222'),
   LOCAL_AUTH_ENABLED: z.enum(['true', 'false']).default('false'),
   LOCAL_AUTH_SECRET: z.string().default(''),
   LOCAL_TOKEN_ACCESS_CODE: z.string().max(256).default(''),
@@ -155,6 +157,11 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env): Config
     );
   }
   const config = result.data;
+  if (
+    config.GOOGLE_CLIENT_ID &&
+    !/^[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(config.GOOGLE_CLIENT_ID)
+  )
+    throw new Error('GOOGLE_CLIENT_ID must be a Google Web application OAuth client ID');
   if (
     config.LOCAL_TOKEN_ACCESS_CODE &&
     (config.LOCAL_TOKEN_ACCESS_CODE.length < 32 ||

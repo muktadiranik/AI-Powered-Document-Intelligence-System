@@ -7,17 +7,24 @@ import { inOrganization } from '../adapters/database.js';
 import type { PrismaClient } from '../adapters/database.js';
 import { AppError } from '../errors.js';
 import { signLocalAccessToken } from '../auth/local-token.js';
+import { GoogleAuthenticationService } from './google-authentication.js';
+import type { GoogleAuthenticationOptions } from './google-authentication.js';
 
 export class AuthenticationService {
   private readonly key;
+  readonly google: GoogleAuthenticationService;
   constructor(
     private readonly config: Config,
     private readonly db: PrismaClient,
+    googleOptions: GoogleAuthenticationOptions = {},
   ) {
     this.key =
       config.AUTH_MODE === 'local'
         ? new TextEncoder().encode(config.LOCAL_AUTH_SECRET)
-        : createRemoteJWKSet(new URL(config.OIDC_JWKS_URL), { timeoutDuration: 3000 });
+        : config.AUTH_MODE === 'oidc'
+          ? createRemoteJWKSet(new URL(config.OIDC_JWKS_URL), { timeoutDuration: 3000 })
+          : undefined;
+    this.google = new GoogleAuthenticationService(config, db, googleOptions);
   }
   localTokenConfiguration() {
     const enabled =
@@ -49,9 +56,11 @@ export class AuthenticationService {
   ): Promise<Identity> {
     if (!authorization?.startsWith('Bearer '))
       throw new AppError(401, 'UNAUTHENTICATED', 'A bearer token is required');
+    if (this.config.AUTH_MODE === 'google')
+      return this.google.authenticate(authorization.slice(7), organizationHeader);
     let payload;
     try {
-      ({ payload } = await jwtVerify(authorization.slice(7), this.key, {
+      ({ payload } = await jwtVerify(authorization.slice(7), this.key!, {
         issuer: this.config.AUTH_MODE === 'local' ? 'docintel-local' : this.config.OIDC_ISSUER,
         audience: this.config.OIDC_AUDIENCE,
         algorithms: this.config.AUTH_MODE === 'local' ? ['HS256'] : ['RS256', 'ES256'],

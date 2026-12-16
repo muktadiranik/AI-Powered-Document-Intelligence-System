@@ -1,5 +1,10 @@
 # Foundation development and operation
 
+> Current authentication defaults to invitation-only Google sign-in. Follow
+> [Google configuration](google-authentication.md) and the current README. The local
+> bearer/access-code examples below apply only to an explicitly selected offline
+> test environment (`npm run local:setup -- --local-auth`), not normal Google mode.
+
 This implementation covers the infrastructure, initial persistence and application
 boundaries. It is not the complete document-processing pipeline. Actual checks are
 recorded separately in [foundation verification](foundation-verification.md).

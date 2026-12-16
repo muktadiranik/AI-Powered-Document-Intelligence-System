@@ -16,8 +16,8 @@ x-app-environment: &app-environment
   API_PORT: 3000
   WORKER_PORT: 3001
   CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:15173,http://127.0.0.1:15173}
-  AUTH_MODE: ${AUTH_MODE:-local}
-  LOCAL_AUTH_ENABLED: ${LOCAL_AUTH_ENABLED:-true}
+  AUTH_MODE: ${AUTH_MODE:-google}
+  LOCAL_AUTH_ENABLED: ${LOCAL_AUTH_ENABLED:-false}
   LOCAL_AUTH_SECRET: ${LOCAL_AUTH_SECRET:?Run npm run local:setup}
   OIDC_ISSUER: ${OIDC_ISSUER:-}
   OIDC_AUDIENCE: ${OIDC_AUDIENCE:-docintel-api}
@@ -171,6 +171,7 @@ services:
     command: ['sh', '-c', 'npm run db:migrate && node --import tsx scripts/seed.ts']
     environment:
       NODE_ENV: development
+      AUTH_MODE: ${AUTH_MODE:-google}
       MIGRATION_DATABASE_URL: postgresql://docintel_owner:${POSTGRES_PASSWORD:?Run npm run local:setup}@postgres:5432/docintel
     depends_on: { postgres: { condition: service_healthy } }
     networks: [backend]
@@ -214,6 +215,8 @@ services:
     environment:
       <<: *app-environment
       LOCAL_TOKEN_ACCESS_CODE: ${LOCAL_TOKEN_ACCESS_CODE:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_ORGANIZATION_ID: ${GOOGLE_ORGANIZATION_ID:-22222222-2222-4222-8222-222222222222}
     command: ['node', '--import', 'tsx', 'apps/api/src/index.ts']
     depends_on:
       migrate: { condition: service_completed_successfully }

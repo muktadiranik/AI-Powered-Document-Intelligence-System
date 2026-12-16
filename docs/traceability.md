@@ -33,6 +33,17 @@ This table supersedes completion implications in historical stage maps below. Se
 
 ## Historical stage maps
 
+Google authentication extension (16 December 2026, R18 remains partial pending live
+Google account/consent verification): [`/login`](../apps/web/src/pages/google-sign-in.tsx),
+[Google routes](../apps/api/src/routes/google-authentication.ts),
+[verifier](../packages/business/src/auth/google.ts),
+[invitation binding](../prisma/migrations/202612160001_google_identity_binding/migration.sql).
+Coverage: [cryptographic/API tests](../tests/unit/google-authentication.test.ts),
+[React tests](../tests/components/google-sign-in.test.tsx), and
+[real database/Redis plus controlled browser acceptance](../scripts/google-auth-acceptance.ts).
+Provider keys/SDK in controlled tests are explicitly synthetic; they are not live
+Google evidence. Google mode replaces the local form and disables local issuance.
+
 Local-auth extension (15 December 2026, R18 remains partial):
 [`/access-token` page](../apps/web/src/pages/access-token.tsx) and
 [`/api/v1/auth/access-token` routes](../apps/api/src/routes/access-token.ts) add

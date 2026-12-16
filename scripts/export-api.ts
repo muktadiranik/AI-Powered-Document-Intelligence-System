@@ -11,6 +11,11 @@ import {
   localAccessTokenRequestSchema,
   localAccessTokenResponseSchema,
   localAccessTokenConfigurationSchema,
+  authenticationConfigurationSchema,
+  googleChallengeRequestSchema,
+  googleChallengeSchema,
+  googleSignInRequestSchema,
+  googleSignInResponseSchema,
 } from '@docintel/contracts';
 await mkdir('packages/contracts/api/v1', { recursive: true });
 const save = async (path: string, value: unknown) =>
@@ -28,6 +33,11 @@ for (const [name, schema] of Object.entries({
   localAccessTokenRequest: localAccessTokenRequestSchema,
   localAccessTokenResponse: localAccessTokenResponseSchema,
   localAccessTokenConfiguration: localAccessTokenConfigurationSchema,
+  authenticationConfiguration: authenticationConfigurationSchema,
+  googleChallengeRequest: googleChallengeRequestSchema,
+  googleChallenge: googleChallengeSchema,
+  googleSignInRequest: googleSignInRequestSchema,
+  googleSignInResponse: googleSignInResponseSchema,
 }))
   await save(
     `packages/contracts/api/v1/${name}.schema.json`,

@@ -1,5 +1,14 @@
 # Data model and persistence invariants
 
+Google sign-in reuses `User` and `Membership`. An owner-created invitation has
+issuer `google-invitation` and the normalized primary email as its pending subject.
+An active, verified login binds that same user UUID to Google's canonical issuer
+and stable `sub`, preserving role, organization and relational history. Migration
+`202612160001_google_identity_binding` exposes only the tenant-checked binding
+function; the API cannot generally write users/memberships. Acceptance and operator
+provisioning/revocation append audit events. No separate password/session table or
+automatic domain enrollment is introduced. See [Google authentication](google-authentication.md).
+
 > API/search migrations add immutable `ReviewDecision` records, correction replay hashes/keys,
 > generation-fenced `SearchIndexState`, and tenant/profile-scoped `SearchQueryCache` entries.
 > Reviews increment invoice revision separately from extraction version. Corrections append versions

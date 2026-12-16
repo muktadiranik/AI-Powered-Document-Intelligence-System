@@ -8,6 +8,8 @@ import { identitySchema, readinessSchema } from '@docintel/contracts';
 import { useConnection } from './session.js';
 import { ApiClient } from './client.js';
 import { ErrorBox, FieldError, PageTitle, Loading } from './ui.js';
+import { useAuthenticationConfiguration } from './authentication.js';
+import { GoogleSignIn } from './pages/google-sign-in.js';
 const AccessTokenPage = lazy(() =>
   import('./pages/access-token.js').then((m) => ({ default: m.AccessTokenPage })),
 );
@@ -38,7 +40,7 @@ const loginSchema = z.object({
   token: z.string().trim().min(1, 'An access token is required'),
   organization: z.union([z.uuid('Use an organization UUID'), z.literal('')]),
 });
-function Connection() {
+function LocalConnection() {
   const connection = useConnection(),
     navigate = useNavigate(),
     location = useLocation(),
@@ -115,6 +117,24 @@ function Connection() {
     </div>
   );
 }
+function Connection() {
+  const configuration = useAuthenticationConfiguration();
+  if (configuration.isPending) return <Loading label="Loading sign-in…" />;
+  if (configuration.isError) return <ErrorBox error={configuration.error} />;
+  return configuration.data?.mode === 'google' ? <GoogleSignIn /> : <LocalConnection />;
+}
+function LegacyTokenRoute() {
+  const configuration = useAuthenticationConfiguration();
+  if (configuration.isPending) return <Loading label="Loading sign-in…" />;
+  if (configuration.isError) return <ErrorBox error={configuration.error} />;
+  return configuration.data?.mode === 'local' ? (
+    <Suspense fallback={<Loading label="Loading access-token page…" />}>
+      <AccessTokenPage />
+    </Suspense>
+  ) : (
+    <Navigate to="/login" replace />
+  );
+}
 const navigation = [
   ['/documents', '▤', 'Documents'],
   ['/upload', '↑', 'Upload files'],
@@ -168,7 +188,7 @@ export function App() {
           <div className="sidebar-foot">
             <span className="live-dot" />
             Private workspace<p>Evidence-led financial review</p>
-            <small>REST API v1 · Local development</small>
+            <small>REST API v1 · Private review workspace</small>
           </div>
         </aside>
         <div className="workspace">
@@ -203,13 +223,10 @@ export function App() {
           <main id="workspace-main" tabIndex={-1}>
             <Routes>
               <Route
-                path="/access-token"
-                element={
-                  <Suspense fallback={<Loading label="Loading access-token page…" />}>
-                    <AccessTokenPage />
-                  </Suspense>
-                }
+                path="/login"
+                element={session ? <Navigate to="/documents" replace /> : <Connection />}
               />
+              <Route path="/access-token" element={<LegacyTokenRoute />} />
               <Route
                 path="*"
                 element={

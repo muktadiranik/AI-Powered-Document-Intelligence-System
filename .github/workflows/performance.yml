@@ -33,7 +33,7 @@ jobs:
         with: { version: '0.13.1', python-version: '3.12' }
       - run: npm ci --ignore-scripts
       - run: npm run generate
-      - run: npm run local:setup
+      - run: npm run local:setup -- --local-auth
       - run: uv sync --project services/document-processor --frozen
       - run: npm run local:up
       - name: Measure real stack without paid providers

@@ -72,7 +72,13 @@ it('rejects invalid response DTOs as server faults without leaking the payload',
 });
 it('documents every method/path with bearer security except the explicit local credential exchange', () => {
   const spec = openApi();
-  const publicOperations = new Set(['get /auth/access-token', 'post /auth/access-token']);
+  const publicOperations = new Set([
+    'get /auth/access-token',
+    'post /auth/access-token',
+    'get /auth/config',
+    'post /auth/google/challenge',
+    'post /auth/google/session',
+  ]);
   for (const operation of operations) {
     const path = `/api/v1${operation.path.replace(/:([a-zA-Z][a-zA-Z0-9]*)/g, '{$1}')}`;
     const route = spec.paths[path]?.[operation.method] as {

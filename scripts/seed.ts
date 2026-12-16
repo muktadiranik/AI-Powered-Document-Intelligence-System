@@ -13,7 +13,9 @@ try {
     create: { id: LOCAL_ORGANIZATION_ID, name: 'Local organization' },
     update: {},
   });
-  for (const [role, id] of Object.entries(LOCAL_USERS)) {
+  for (const [role, id] of process.env['AUTH_MODE'] === 'google'
+    ? []
+    : Object.entries(LOCAL_USERS)) {
     const assignedRole = role as keyof typeof LOCAL_USERS;
     await db.user.upsert({
       where: { id },
@@ -27,7 +29,9 @@ try {
     });
   }
   console.log(
-    'Local viewer, reviewer and admin memberships are ready. No document data was fabricated.',
+    process.env['AUTH_MODE'] === 'google'
+      ? 'Organization ready. Invite Google accounts explicitly; no users or roles were auto-enrolled.'
+      : 'Local viewer, reviewer and admin memberships are ready. No document data was fabricated.',
   );
 } finally {
   await close();

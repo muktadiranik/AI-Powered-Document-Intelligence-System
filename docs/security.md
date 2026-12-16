@@ -19,6 +19,16 @@ none substitutes for deployment isolation or a security assessment.
 
 ## Browser authentication review
 
+Google Identity Services is the default browser provider. Invitation-only binding,
+fixed Google JWKS, issuer/client/verified-email/age checks and a one-use Redis
+nonce protect login. Both login POSTs require an allowed Origin. Google-signed
+profile/role fields never override organization membership. The narrowly scoped
+identity-binding SQL function cannot create roles or merge users; ordinary API
+database credentials still cannot directly write users/memberships. CSP allows
+only the documented Google GSI origins, COOP supports its popup, and cross-origin
+referrers carry only the origin. See [Google authentication](google-authentication.md)
+for external data flow, non-Google email restrictions and controlled-test limitations.
+
 Only `Authorization: Bearer …` authenticates protected business requests. Cookies, query tokens and
 request-body role/organization assertions cannot authenticate it. No login/session
 cookie is set. Consequently there is no ambient authenticated cookie for CSRF;
@@ -30,7 +40,7 @@ flow with HttpOnly/Secure/SameSite cookies, CSRF tokens/origin checks, session
 rotation/revocation and refresh-token protection. Do not simply enable CORS
 credentials on the current implementation. TLS is mandatory outside local use.
 
-The development-only `/access-token` page can also exchange a separate local
+Only in explicit `AUTH_MODE=local` offline development/test mode, the `/access-token` page can exchange a separate local
 access code for a short-lived seeded-user token. `POST /api/v1/auth/access-token`
 checks that code with constant-time digest comparison and validates current
 database membership. It is disabled without the code or outside explicit local

@@ -1,5 +1,5 @@
 const confidential =
-  /^(authorization|cookie|set-cookie|password|token|secret|api.?key|credentials|access.?code|access.?token|refresh.?token|database.?url|connection.?string|signed.?url|body|prompt|response|raw|quote|documentText)$/i;
+  /^(authorization|cookie|set-cookie|password|token|secret|api.?key|credentials?|nonce|access.?code|access.?token|refresh.?token|database.?url|connection.?string|signed.?url|body|prompt|response|raw|quote|documentText)$/i;
 /** Defense in depth; arbitrary document content must never be passed to a logger. */
 export function redactOperational(value: unknown, depth = 0): unknown {
   if (depth > 6) return '[REDACTED_DEPTH]';

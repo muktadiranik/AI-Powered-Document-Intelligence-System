@@ -27,7 +27,7 @@ jobs:
         with: { node-version: '24', cache: npm }
       - run: npm ci --ignore-scripts
       - run: npm run generate
-      - run: npm run local:setup
+      - run: npm run local:setup -- --local-auth
       - run: npm run infra:prepare
       - run: docker compose up --build --detach --wait --wait-timeout 600
       - run: uv sync --project services/document-processor --frozen
@@ -38,6 +38,7 @@ jobs:
       - run: npx tsx scripts/processing-smoke.ts
       - run: npm run test:coverage-recovery
       - run: npm run test:index-handoff
+      - run: npm run test:google-auth
       - run: npm run test:operations
       - run: npm run test:embedding-budget
       - run: npm run test:operations-metrics

@@ -12,6 +12,11 @@ const values = Object.fromEntries(
       return [line.slice(0, index), line.slice(index + 1).trim()];
     }),
 );
+// Explicit compatibility mode for deterministic, offline test suites only.
+if (process.argv.includes('--local-auth')) {
+  values.AUTH_MODE = 'local';
+  values.LOCAL_AUTH_ENABLED = 'true';
+}
 for (const key of [
   'POSTGRES_PASSWORD',
   'APP_DB_PASSWORD',

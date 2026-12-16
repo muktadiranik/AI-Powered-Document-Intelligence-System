@@ -17,11 +17,13 @@ npm run local:setup
 uv sync --project services/document-processor --frozen
 npm run local:up
 docker compose ps
-npm run --silent local:token -- reviewer
 ```
 
-Open `http://localhost:15173`; paste the short-lived local reviewer token into the
-UI. Never save tokens in reports or source. API and worker readiness are on ports
+Open `http://localhost:15173/login` after [Google setup](google-authentication.md)
+and an operator invitation. Offline local-auth suites instead require a fresh,
+explicit test configuration created with `npm run local:setup -- --local-auth`;
+only there use `npm run --silent local:token -- reviewer` and the token form.
+Never save tokens in reports or source. API and worker readiness are on ports
 3000 and 3001. Python has no public host port. Compose runs migrations and seeding;
 `npm run db:migrate` applies reviewed migrations separately using the owner DSN.
 No provider credentials are required for local ingestion/OCR or deterministic tests.
@@ -32,6 +34,12 @@ Do not run a second worker against a fault-test stack accidentally. Vite develop
 proxying and production nginx SPA routing are described in [frontend.md](frontend.md).
 
 ## Tests and evaluation
+
+Static/unit checks run without a live Google account. The legacy full system,
+demo and fault suites require an explicit local-auth test environment, as used
+by CI. Do not switch a shared Google deployment to local mode to run them.
+`npm run test:google-auth` independently uses synthetic provider keys/SDK fixtures
+with real database/Redis and reports live Google as unverified.
 
 ```powershell
 npm run check

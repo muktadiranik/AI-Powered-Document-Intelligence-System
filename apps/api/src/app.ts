@@ -62,7 +62,7 @@ export function createApp(deps: AppDependencies) {
         if (!origin || deps.config.corsOrigins.includes(origin)) callback(null, true);
         else callback(new AppError(403, 'CORS_FORBIDDEN', 'Origin is not allowed'));
       },
-      credentials: false,
+      credentials: deps.config.AUTH_MODE === 'google',
       methods: ['GET', 'POST', 'PUT', 'OPTIONS'],
       allowedHeaders: [
         'Authorization',
@@ -72,6 +72,7 @@ export function createApp(deps: AppDependencies) {
         'Idempotency-Key',
         'If-Match',
         'Range',
+        'X-CSRF-Token',
       ],
       exposedHeaders: [
         'X-Request-Id',

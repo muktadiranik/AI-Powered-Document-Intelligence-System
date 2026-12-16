@@ -43,6 +43,13 @@ Coverage: [cryptographic/API tests](../tests/unit/google-authentication.test.ts)
 [real database/Redis plus controlled browser acceptance](../scripts/google-auth-acceptance.ts).
 Provider keys/SDK in controlled tests are explicitly synthetic; they are not live
 Google evidence. Google mode replaces the local form and disables local issuance.
+Open registration now uses the versioned
+[private-workspace function](../prisma/migrations/202612160002_google_self_registration/migration.sql)
+and [membership repository](../packages/business/src/repositories/google-memberships.ts).
+The same API/browser suite covers previously uninvited non-Gmail Google accounts,
+concurrent registration, role preservation, tenant document isolation, revocation,
+remembered-session restoration and logout. Real database/Redis execution passed:
+`test-results/google-auth/2026-12-16T09-40-06-869Z/results.json` (controlled issuer/SDK).
 
 Local-auth extension (15 December 2026, R18 remains partial):
 [`/access-token` page](../apps/web/src/pages/access-token.tsx) and

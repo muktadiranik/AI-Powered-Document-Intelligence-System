@@ -11,6 +11,7 @@ export * from './services/infrastructure.js';
 export * from './services/authentication.js';
 export * from './auth/local-token.js';
 export * from './auth/google.js';
+export * from './auth/browser-session.js';
 export * from './services/google-authentication.js';
 export * from './repositories/google-memberships.js';
 export * from './services/documents.js';

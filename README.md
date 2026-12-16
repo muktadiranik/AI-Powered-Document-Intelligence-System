@@ -66,15 +66,18 @@ regenerating `.env`.
 #### Sign in with Google (default)
 
 Google sign-in replaces the local access-code/token form in normal operation.
-Access is invitation-only: users cannot select their own role or automatically
-join an organization with a Google account.
+Any Google account can sign in without an invitation. New accounts automatically
+receive a private workspace with admin access; existing accounts keep their
+current workspace and role. Signing in does not grant access to other users' documents.
 
 An operator configures it once:
 
 1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), create
    an OAuth client of type **Web application**. Register `http://localhost` and
    `http://localhost:15173` as **Authorized JavaScript origins**. Configure branding
-   and, if the Google project is in testing mode, add your account as a test user.
+   and select an **External** audience. To admit users beyond Google's test-user
+   list, publish the OAuth app to **Production** (complete Google's verification
+   steps if requested). Internal/testing audience restrictions are enforced by Google.
    This popup/callback integration does not require a client secret or redirect URI.
 2. Put the real Web client ID in the private `.env` as `GOOGLE_CLIENT_ID`. Do not
    use a service-account key, API key or OAuth client secret.
@@ -87,53 +90,50 @@ An operator configures it once:
 
    The setup helper preserves existing credentials and any Google client ID you
    already entered. Normal configuration uses `AUTH_MODE=google` and
-   `LOCAL_AUTH_ENABLED=false`. `GOOGLE_ORGANIZATION_ID` selects the organization
-   used by the sign-in page; the existing local organization is the default.
-
-4. Using the operator database connection, invite the first administrator:
-
-   ```powershell
-   # Replace this example with the intended Google account's primary email.
-   npm run auth:invite -- --email your.name@gmail.com --role admin
-   # Other invited users can receive reviewer or viewer access.
-   npm run auth:invite -- --email colleague@gmail.com --role reviewer
-   ```
-
-   These commands create database invitations and audit events; they do not send
-   email. The owner database credential remains outside the public API. Never
-   automatically grant admin based on Google profile claims or an email domain.
+   `LOCAL_AUTH_ENABLED=false`. `GOOGLE_ORGANIZATION_ID` preserves the preferred
+   workspace for existing members; it is never automatically shared with new users.
 
 Users then open [Sign in with Google](http://localhost:15173/login), click the
-Google button, and choose their invited account. A successful sign-in opens
-**Documents** with the role assigned by the administrator. The old `/access-token`
+Google button, and choose their account. A successful sign-in opens
+**Documents** in their workspace. No invitation command is needed. The old `/access-token`
 URL redirects to `/login` in Google mode. A missing client ID shows a configuration
 message rather than falling back to local authentication.
 
 The backend verifies Google's RS256 signature, issuer, client audience, verified
-email, expiry and a one-use Redis nonce. The first accepted invitation binds to
-Google's stable `sub` account ID. Every later API request checks current membership;
+email, expiry and a one-use Redis nonce. Registration uses
+Google's stable `sub` account ID, including accounts using non-Gmail addresses.
+Every later API request checks current membership;
 roles are never read from untrusted browser fields or Google role claims.
-Email-based binding supports Gmail and Google Workspace addresses for which Google
-is authoritative. For other Google-account email providers, pre-provision a known
-Google subject with `--email user@example.com --subject GOOGLE_SUB --role viewer`.
-For an existing bound account, use its application user ID to change/revoke access:
+Existing invitations remain compatible so previously assigned access is preserved.
+Email-based legacy binding is limited to Google-authoritative Gmail/Workspace
+addresses; other email addresses are not used to link existing accounts. Operators
+can optionally assign shared-workspace roles or revoke access using the existing
+management command and owner database connection:
 
 ```powershell
-npm run auth:invite -- --user-id APPLICATION_USER_UUID --role reviewer
-npm run auth:invite -- --user-id APPLICATION_USER_UUID --revoke
+npm run auth:invite -- --user-id APPLICATION_USER_UUID --organization WORKSPACE_UUID --role reviewer
+npm run auth:invite -- --user-id APPLICATION_USER_UUID --organization WORKSPACE_UUID --revoke
 ```
 
-Tokens stay in memory and clear on reload, sign-out or the configured API age limit
-(15 minutes by default). **Disconnect** signs out of this application without
-signing the user out of Google globally. Google receives the sign-in request and
+Google sign-in creates a remembered server session in an HttpOnly cookie. Reloading
+the page or passing the old fifteen-minute token age no longer signs you out.
+Authenticated use renews the session; **Disconnect** revokes it and clears the cookie,
+without signing the user out of Google globally. The inactivity timeout defaults
+to 30 days (`AUTH_SESSION_TTL_SECONDS=2592000`); membership revocation still takes
+effect immediately. Google ID/refresh tokens are not saved in browser storage.
+After updating from the previous login flow, sign in once to create the remembered
+session. Google receives the sign-in request and
 basic identity information; the application does not request Gmail/Drive access or
 send document contents as part of authentication. Production requires registered
 HTTPS origins and the deployment controls in [security](docs/security.md).
 
 Public backend routes are `GET /api/v1/auth/config`,
 `POST /api/v1/auth/google/challenge` and `POST /api/v1/auth/google/session`.
+`GET /api/v1/auth/session` restores/renews the session, and
+`POST /api/v1/auth/session/logout` ends it. Cookie-authenticated writes require
+`X-CSRF-Token` and an allowed browser origin; the web client supplies them.
 See [Google authentication](docs/google-authentication.md) for configuration,
-invitation binding, CSP, failure handling and measured verification scope.
+registration, workspace isolation, CSP, failure handling and measured verification scope.
 
 <details>
 <summary>Explicit local authentication for offline development/test suites only</summary>

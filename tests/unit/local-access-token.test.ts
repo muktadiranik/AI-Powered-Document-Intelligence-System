@@ -51,7 +51,11 @@ describe('local access-token routes', () => {
     expect(JSON.stringify(response.body)).not.toContain(code);
     const spec = (await request(app).get('/api/v1/openapi.json')).body;
     expect(spec.paths['/api/v1/auth/access-token'].post.security).toEqual([]);
-    expect(spec.paths['/api/v1/me'].get.security).toEqual([{ bearerAuth: [] }]);
+    expect(spec.paths['/api/v1/me'].get.security).toEqual([
+      { bearerAuth: [] },
+      { browserSession: [] },
+      { browserSessionDevelopment: [] },
+    ]);
   });
   it('signs a scoped, expiring token after checking current membership', async () => {
     const { app, authentication } = setup();

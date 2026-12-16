@@ -30,12 +30,10 @@ export function GoogleSignIn() {
     setError(undefined);
     container.replaceChildren();
     void (async () => {
-      const organizationId = organization
-        ? uuidSchema.parse(organization)
-        : config.data.defaultOrganizationId;
+      const organizationId = organization ? uuidSchema.parse(organization) : undefined;
       const challenge = await client.post(
         '/auth/google/challenge',
-        { organizationId },
+        organizationId ? { organizationId } : {},
         googleChallengeSchema,
       );
       const google = await loadGoogleIdentity();
@@ -59,7 +57,9 @@ export function GoogleSignIn() {
             .then((result) => {
               if (!active) return;
               connection.connect({
-                client: new ApiClient(response.credential, result.identity.organizationId),
+                client: new ApiClient('', result.identity.organizationId, {
+                  csrfToken: result.csrfToken,
+                }),
                 identity: result.identity,
                 expiresAt: result.expiresAt,
               });
@@ -106,14 +106,15 @@ export function GoogleSignIn() {
       <p className="eyebrow">DOCUMENT INTELLIGENCE</p>
       <h1>Sign in with Google</h1>
       <p className="muted">
-        Use the Google account invited by your organization. Your administrator assigns your role.
+        Sign in with any Google account. New accounts get a private workspace to upload and review
+        documents.
       </p>
       {config.isPending && <Loading label="Checking sign-in configuration…" />}
       {config.isError && <ErrorBox error={config.error} />}
       {config.data && !config.data.enabled && (
         <p role="status">
           Google sign-in is not configured. Ask your administrator to set the Google Web client ID
-          and invite your account.
+          in the application configuration.
         </p>
       )}
       {config.data?.enabled && (
@@ -130,7 +131,7 @@ export function GoogleSignIn() {
           </details>
           {loading && <Loading label="Preparing Google sign-in…" />}
           <div ref={holder} aria-label="Google sign-in button" aria-busy={signingIn} />
-          {signingIn && <p role="status">Verifying your account and membership…</p>}
+          {signingIn && <p role="status">Verifying your account and preparing your workspace…</p>}
           {error !== undefined && (
             <>
               <ErrorBox error={error} />
@@ -142,8 +143,8 @@ export function GoogleSignIn() {
         </>
       )}
       <p className="footnote">
-        Invitation-only access. Tokens stay in memory and clear on sign-out or reload. No local
-        access code or role selection is required.
+        No invitation required. Your session stays signed in across reloads until you disconnect.
+        Your workspace and documents remain separate from other Google accounts.
       </p>
     </section>
   );

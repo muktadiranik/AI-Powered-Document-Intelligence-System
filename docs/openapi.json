@@ -3,11 +3,660 @@
   "info": { "title": "Document Intelligence API", "version": "1.0.0" },
   "servers": [{ "url": "/" }],
   "paths": {
+    "/api/v1/auth/session": {
+      "get": {
+        "summary": "Restore or renew a remembered Google browser session",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "identity": {
+                          "type": "object",
+                          "properties": {
+                            "userId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "organizationId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "role": { "type": "string", "enum": ["viewer", "reviewer", "admin"] },
+                            "displayName": { "type": "string" }
+                          },
+                          "required": ["userId", "organizationId", "role", "displayName"],
+                          "additionalProperties": false
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        "csrfToken": { "type": "string", "minLength": 32 }
+                      },
+                      "required": ["identity", "expiresAt", "csrfToken"],
+                      "additionalProperties": false
+                    },
+                    { "type": "null" }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "x-roles": ["viewer", "reviewer", "admin"]
+      }
+    },
+    "/api/v1/auth/session/logout": {
+      "post": {
+        "summary": "Revoke the server session and clear its cookie (CSRF required)",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": { "signedOut": { "type": "boolean", "const": true } },
+                  "required": ["signedOut"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Consistent error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": { "type": "string", "minLength": 1 },
+                        "message": { "type": "string", "minLength": 1 },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": ["code", "message", "requestId"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["error"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "x-roles": ["viewer", "reviewer", "admin"]
+      }
+    },
     "/api/v1/auth/config": {
       "get": {
         "summary": "Authentication provider and public Google client configuration",
         "security": [],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -309,6 +958,13 @@
         "summary": "Start a one-use Google nonce challenge",
         "security": [],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -629,6 +1285,13 @@
         "security": [],
         "parameters": [
           {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
+          {
             "name": "X-Organization-Id",
             "in": "header",
             "required": false,
@@ -688,9 +1351,10 @@
                       "type": "string",
                       "format": "date-time",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                    }
+                    },
+                    "csrfToken": { "type": "string", "minLength": 32 }
                   },
-                  "required": ["identity", "expiresAt"],
+                  "required": ["identity", "expiresAt", "csrfToken"],
                   "additionalProperties": false
                 }
               }
@@ -966,6 +1630,13 @@
         "summary": "Local access-token availability and roles",
         "security": [],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -1263,6 +1934,13 @@
         "summary": "Issue a short-lived local token using a separate access code (development/test only)",
         "security": [],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -1602,8 +2280,19 @@
     "/api/v1/admin/operations": {
       "get": {
         "summary": "Organization operational snapshot",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -2103,8 +2792,19 @@
     "/api/v1/admin/retention": {
       "get": {
         "summary": "Organization retention policy (disabled if absent)",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -2412,8 +3112,19 @@
       },
       "post": {
         "summary": "Approve or disable age-based retention",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -2735,8 +3446,19 @@
     "/api/v1/documents/{id}/deletion": {
       "post": {
         "summary": "Tombstone a document and queue durable purge",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -3105,8 +3827,19 @@
     "/api/v1/deletions/{id}": {
       "get": {
         "summary": "Deletion state and minimal retained evidence",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -3450,8 +4183,19 @@
     "/api/v1/deletions/{id}/retry": {
       "post": {
         "summary": "Retry a failed purge with a new durable job",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -3814,8 +4558,19 @@
     "/api/v1/reconciliations/{id}/results/{resultId}/reviews": {
       "get": {
         "summary": "Audited unresolved-result review history",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -4174,8 +4929,19 @@
       },
       "post": {
         "summary": "Record a human disposition or candidate proposal, without verifying financial equality",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -4539,8 +5305,19 @@
     "/api/v1/jobs/{id}/progress": {
       "get": {
         "summary": "Persisted unit progress",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -4864,8 +5641,19 @@
     "/api/v1/jobs/{id}/errors": {
       "get": {
         "summary": "Failed attempts and structured failure reasons",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -5228,8 +6016,19 @@
     "/api/v1/reconciliations/{id}/history": {
       "get": {
         "summary": "Recalculation family history",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -5570,8 +6369,19 @@
     "/api/v1/jobs/{id}/units/{unitId}/retry": {
       "post": {
         "summary": "Retry one failed unit in the current run",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -5903,8 +6713,19 @@
     "/api/v1/me": {
       "get": {
         "summary": "Authenticated organization and role",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -6208,8 +7029,19 @@
     "/api/v1/upload-batches": {
       "get": {
         "summary": "List upload batches",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -6532,8 +7364,19 @@
       },
       "post": {
         "summary": "Create upload manifest with per-file outcomes",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -6949,8 +7792,19 @@
     "/api/v1/upload-batches/{id}": {
       "get": {
         "summary": "Upload outcomes",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -7328,8 +8182,19 @@
     "/api/v1/documents": {
       "get": {
         "summary": "List authorized documents",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -7689,8 +8554,19 @@
     "/api/v1/documents/{id}": {
       "get": {
         "summary": "Document and current processing job",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -8014,8 +8890,19 @@
     "/api/v1/documents/{id}/content": {
       "put": {
         "summary": "Stream a single file from a batch",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -8345,8 +9232,19 @@
     "/api/v1/documents/{id}/original": {
       "get": {
         "summary": "Download immutable original (attachment)",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -8674,8 +9572,19 @@
     "/api/v1/documents/{id}/previews": {
       "get": {
         "summary": "List extracted page and sheet previews",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -9106,8 +10015,19 @@
     "/api/v1/documents/{id}/sheets": {
       "get": {
         "summary": "Workbook sheets for explicit comparison mapping",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -9477,8 +10397,19 @@
     "/api/v1/previews/{id}": {
       "get": {
         "summary": "Read extracted preview with text coordinates and cells",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -10208,8 +11139,19 @@
     "/api/v1/artifacts/{id}": {
       "get": {
         "summary": "Download authorized processing artifact",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -10498,8 +11440,19 @@
     "/api/v1/documents/{id}/runs": {
       "get": {
         "summary": "Document processing history",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -10826,8 +11779,19 @@
     "/api/v1/documents/{id}/reprocess": {
       "post": {
         "summary": "Create versioned full processing run",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -11153,8 +12117,19 @@
     "/api/v1/jobs": {
       "get": {
         "summary": "List durable processing jobs",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -11481,8 +12456,19 @@
     "/api/v1/jobs/{id}": {
       "get": {
         "summary": "Job status, errors and persisted progress",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -11788,8 +12774,19 @@
     "/api/v1/jobs/{id}/units": {
       "get": {
         "summary": "Paginated units, artifacts, attempts and errors",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -12171,8 +13168,19 @@
     "/api/v1/jobs/{id}/attempts": {
       "get": {
         "summary": "Attempt history including structured failures",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -12535,8 +13543,19 @@
     "/api/v1/jobs/{id}/cancel": {
       "post": {
         "summary": "Cancel current document processing run",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -12856,8 +13875,19 @@
     "/api/v1/jobs/{id}/retry-failed": {
       "post": {
         "summary": "Resume failed units of current document run",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -13177,8 +14207,19 @@
     "/api/v1/documents/{id}/invoice-extractions": {
       "post": {
         "summary": "Schedule bounded invoice extraction",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -13510,8 +14551,19 @@
     "/api/v1/invoice-extractions/{id}": {
       "get": {
         "summary": "Invoice extraction status and usage",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -13817,8 +14869,19 @@
     "/api/v1/invoice-extractions/{id}/invoices": {
       "get": {
         "summary": "Extraction snapshot results",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -14194,8 +15257,19 @@
     "/api/v1/invoice-extractions/{id}/cancel": {
       "post": {
         "summary": "Cancel invoice extraction",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -14514,8 +15588,19 @@
     "/api/v1/invoices": {
       "get": {
         "summary": "List invoices and their effective versions",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -15109,8 +16194,19 @@
     "/api/v1/documents/{id}/invoices": {
       "get": {
         "summary": "List document invoices",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -15710,8 +16806,19 @@
     "/api/v1/invoices/{id}": {
       "get": {
         "summary": "Current invoice, revision and review state",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -16266,8 +17373,19 @@
     "/api/v1/invoices/{id}/versions": {
       "get": {
         "summary": "Immutable extraction and correction revisions",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -16806,8 +17924,19 @@
     "/api/v1/extraction-versions/{id}": {
       "get": {
         "summary": "Immutable invoice version",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -17306,8 +18435,19 @@
     "/api/v1/extraction-versions/{id}/line-items": {
       "get": {
         "summary": "Version line items (decimal strings)",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -17826,8 +18966,19 @@
     "/api/v1/extraction-versions/{id}/evidence": {
       "get": {
         "summary": "Field evidence with page and cell provenance",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -18209,8 +19360,19 @@
     "/api/v1/extraction-versions/{id}/findings": {
       "get": {
         "summary": "Deterministic validation findings",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -18604,8 +19766,19 @@
     "/api/v1/invoices/{id}/corrections": {
       "get": {
         "summary": "Audited correction history",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -18969,8 +20142,19 @@
       },
       "post": {
         "summary": "Append correction using current fromVersionId and optional expectedRevision",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -19546,8 +20730,19 @@
     "/api/v1/invoices/{id}/reviews": {
       "get": {
         "summary": "Review decision history",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -19906,8 +21101,19 @@
       },
       "post": {
         "summary": "Append review using optimistic revision",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -20284,8 +21490,19 @@
     "/api/v1/comparison-profiles": {
       "get": {
         "summary": "Immutable versioned comparison profiles",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -20834,8 +22051,19 @@
       },
       "post": {
         "summary": "Create immutable comparison profile",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -21591,8 +22819,19 @@
     "/api/v1/reconciliations": {
       "get": {
         "summary": "Reconciliation history",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -21916,8 +23155,19 @@
       },
       "post": {
         "summary": "Create asynchronous reconciliation",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -23464,8 +24714,19 @@
     "/api/v1/reconciliations/{id}": {
       "get": {
         "summary": "Reconciliation status, staleness and invalidations",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -23780,8 +25041,19 @@
     "/api/v1/reconciliations/{id}/results": {
       "get": {
         "summary": "Field differences and both-source evidence",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -24559,8 +25831,19 @@
     "/api/v1/reconciliations/{id}/recalculate": {
       "post": {
         "summary": "Recalculate using latest corrected sources",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -24895,8 +26178,19 @@
     "/api/v1/search": {
       "post": {
         "summary": "Tenant-scoped keyword, semantic or hybrid retrieval",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -25597,8 +26891,19 @@
     "/api/v1/documents/{id}/index": {
       "get": {
         "summary": "Index generation and embedding state",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -25902,8 +27207,19 @@
     "/api/v1/documents/{id}/reindex": {
       "post": {
         "summary": "Invalidate and schedule index refresh",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -26226,8 +27542,19 @@
     "/api/v1/system/checks": {
       "post": {
         "summary": "Schedule infrastructure check",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -26552,8 +27879,19 @@
     "/api/v1/admin/foundation": {
       "get": {
         "summary": "Foundation diagnostic",
-        "security": [{ "bearerAuth": [] }],
+        "security": [
+          { "bearerAuth": [] },
+          { "browserSession": [] },
+          { "browserSessionDevelopment": [] }
+        ],
         "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "description": "Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "X-Organization-Id",
             "in": "header",
@@ -26847,7 +28185,19 @@
   },
   "components": {
     "securitySchemes": {
-      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" },
+      "browserSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-docintel_session",
+        "description": "Production Google browser session. Writes additionally require X-CSRF-Token and an allowed Origin."
+      },
+      "browserSessionDevelopment": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "docintel_session",
+        "description": "HTTP local-development Google session; same CSRF/Origin requirements."
+      }
     }
   }
 }

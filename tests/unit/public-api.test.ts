@@ -78,6 +78,8 @@ it('documents every method/path with bearer security except the explicit local c
     'get /auth/config',
     'post /auth/google/challenge',
     'post /auth/google/session',
+    'get /auth/session',
+    'post /auth/session/logout',
   ]);
   for (const operation of operations) {
     const path = `/api/v1${operation.path.replace(/:([a-zA-Z][a-zA-Z0-9]*)/g, '{$1}')}`;
@@ -87,7 +89,11 @@ it('documents every method/path with bearer security except the explicit local c
     };
     const isPublic = publicOperations.has(`${operation.method} ${operation.path}`);
     expect(operation.public ?? false).toBe(isPublic);
-    expect(route.security).toEqual(isPublic ? [] : [{ bearerAuth: [] }]);
+    expect(route.security).toEqual(
+      isPublic
+        ? []
+        : [{ bearerAuth: [] }, { browserSession: [] }, { browserSessionDevelopment: [] }],
+    );
     expect(route.responses['409']).toBeDefined();
   }
   expect(Object.keys(spec.paths).length).toBeGreaterThan(40);

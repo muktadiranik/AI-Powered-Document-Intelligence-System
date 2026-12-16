@@ -4,6 +4,12 @@ import { GOOGLE_ISSUER } from '../auth/google.js';
 
 export class GoogleMembershipRepository {
   constructor(private readonly db: PrismaClient) {}
+  async workspace(subject: string, registration?: { displayName: string; requestId: string }) {
+    const rows = await this.db.$queryRaw<
+      { id: string | null }[]
+    >`SELECT google_account_workspace(${subject},${registration?.displayName ?? null},${registration?.requestId ?? null}::uuid)::text AS id`;
+    return rows[0]?.id ?? null;
+  }
   find(organizationId: string, subject: string) {
     return inOrganization(this.db, organizationId, (tx) =>
       tx.membership.findFirst({

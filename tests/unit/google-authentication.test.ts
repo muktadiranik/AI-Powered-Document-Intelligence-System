@@ -36,6 +36,9 @@ function setup() {
   const redis = {
     status: 'ready',
     connect: vi.fn(),
+    get: vi.fn(async (k: string) => storage.get(k) ?? null),
+    expire: vi.fn(async (k: string) => (storage.has(k) ? 1 : 0)),
+    del: vi.fn(async (k: string) => (storage.delete(k) ? 1 : 0)),
     set: vi.fn(async (k: string, v: string) => {
       storage.set(k, v);
       return 'OK';
@@ -58,6 +61,7 @@ function setup() {
   };
   vi.spyOn(members, 'find').mockResolvedValue(member);
   vi.spyOn(members, 'claim').mockResolvedValue(member);
+  vi.spyOn(members, 'workspace').mockResolvedValue(LOCAL_ORGANIZATION_ID);
   const authentication = new AuthenticationService(config, database.db, {
     googleKeys: verifyKeys,
     memberships: members,
@@ -153,9 +157,9 @@ describe('Google authentication boundaries (locally signed provider fixtures, no
     expect(r.status).toBe(200);
     expect(r.body.identity.role).toBe('viewer');
     expect(r.body).not.toHaveProperty('accessToken');
-    expect(Date.parse(r.body.expiresAt) - Date.now()).toBeLessThanOrEqual(900000);
+    expect(Date.parse(r.body.expiresAt) - Date.now()).toBeGreaterThan(29 * 86400000);
     expect(r.headers['cache-control']).toContain('no-store');
-    expect(r.headers['set-cookie']).toBeUndefined();
+    expect(r.headers['set-cookie']?.[0]).toMatch(/HttpOnly/);
     expect((await s.signIn(credential, c.challengeId)).status).toBe(401);
     expect(s.redis.set).toHaveBeenCalledWith(
       expect.any(String),
@@ -214,10 +218,10 @@ describe('Google authentication boundaries (locally signed provider fixtures, no
       expect((await s.signIn(await s.token(c.nonce, claims), c.challengeId)).status).toBe(401);
     },
   );
-  it('binds an invitation only for an authoritative Google email, never automatically enrolls others', async () => {
+  it('preserves existing authoritative email invitations without requiring them for registration', async () => {
     const s = setup();
     vi.mocked(s.members.find).mockResolvedValue(null);
-    let c = await s.challenge();
+    const c = await s.challenge();
     expect((await s.signIn(await s.token(c.nonce), c.challengeId)).status).toBe(200);
     expect(s.members.claim).toHaveBeenCalledWith(
       LOCAL_ORGANIZATION_ID,
@@ -225,19 +229,49 @@ describe('Google authentication boundaries (locally signed provider fixtures, no
       'synthetic-google-subject',
       expect.any(String),
     );
-    vi.mocked(s.members.claim).mockClear();
-    c = await s.challenge();
-    expect(
-      (
-        await s.signIn(
-          await s.token(c.nonce, { email: 'synthetic@third-party.example' }),
-          c.challengeId,
-        )
-      ).status,
-    ).toBe(403);
-    expect(s.members.claim).not.toHaveBeenCalled();
+    expect(s.members.workspace).not.toHaveBeenCalled();
+  });
+  it.each(['synthetic@gmail.com', 'synthetic@third-party.example'])(
+    'registers %s by Google subject into a private workspace, never by email ownership or token role',
+    async (email) => {
+      const s = setup(),
+        privateOrganization = randomUUID();
+      vi.mocked(s.members.claim).mockResolvedValue(null);
+      vi.mocked(s.members.workspace).mockResolvedValue(privateOrganization);
+      vi.mocked(s.members.find).mockImplementation(async (org) =>
+        org === privateOrganization ? { ...s.member, organizationId: org, role: 'admin' } : null,
+      );
+      const c = await s.challenge();
+      const response = await s.signIn(
+        await s.token(c.nonce, { email, name: 'New user' }),
+        c.challengeId,
+      );
+      expect(response.status).toBe(200);
+      expect(response.body.identity).toMatchObject({
+        organizationId: privateOrganization,
+        role: 'admin',
+      });
+      expect(s.members.workspace).toHaveBeenCalledWith('synthetic-google-subject', {
+        displayName: 'New user',
+        requestId: expect.any(String),
+      });
+      if (!email.endsWith('@gmail.com')) expect(s.members.claim).not.toHaveBeenCalled();
+    },
+  );
+  it('does not auto-enroll into a caller-selected workspace or recreate a revoked account', async () => {
+    const s = setup();
+    vi.mocked(s.members.find).mockResolvedValue(null);
     vi.mocked(s.members.claim).mockResolvedValue(null);
-    c = await s.challenge();
+    const response = await request(s.app)
+      .post('/api/v1/auth/google/challenge')
+      .set('Origin', config.corsOrigins[0]!)
+      .send({ organizationId: randomUUID() });
+    expect(
+      (await s.signIn(await s.token(response.body.nonce), response.body.challengeId)).status,
+    ).toBe(403);
+    expect(s.members.workspace).not.toHaveBeenCalled();
+    vi.mocked(s.members.workspace).mockResolvedValue(null);
+    const c = await s.challenge();
     expect((await s.signIn(await s.token(c.nonce), c.challengeId)).status).toBe(403);
   });
   it('checks current membership for every API request and isolates organizations', async () => {
@@ -272,5 +306,81 @@ describe('Google authentication boundaries (locally signed provider fixtures, no
           .send({})
       ).status,
     ).toBe(503);
+  });
+  it('restores a remembered session without retaining a Google token and renews its server TTL', async () => {
+    const s = setup(),
+      c = await s.challenge(),
+      credential = await s.token(c.nonce),
+      login = await s.signIn(credential, c.challengeId);
+    const cookie = String(login.headers['set-cookie']?.[0] ?? '').split(';')[0]!;
+    const result = await request(s.app).get('/api/v1/auth/session').set('Cookie', cookie);
+    expect(result.status).toBe(200);
+    expect(result.body.identity.role).toBe('viewer');
+    expect(result.body.csrfToken).toBe(login.body.csrfToken);
+    expect(s.redis.expire).toHaveBeenCalledWith(expect.stringMatching(/^auth:browser:/), 2592000);
+    expect([...s.storage.values()].join()).not.toContain(credential);
+    expect([...s.storage.keys()].join()).not.toContain(cookie.split('=')[1]);
+    expect(result.headers['set-cookie']?.[0]).toMatch(/HttpOnly/);
+    expect(result.headers['set-cookie']?.[0]).toMatch(/SameSite=Lax/);
+    expect((await request(s.app).get('/api/v1/me').set('Cookie', cookie)).status).toBe(200);
+  });
+  it('requires CSRF and allowed origins for cookie writes, and logout invalidates replay', async () => {
+    const s = setup(),
+      c = await s.challenge(),
+      login = await s.signIn(await s.token(c.nonce), c.challengeId);
+    const cookie = String(login.headers['set-cookie']?.[0] ?? '').split(';')[0]!;
+    const blocked = await request(s.app)
+      .post('/api/v1/system/checks')
+      .set('Cookie', cookie)
+      .set('Origin', config.corsOrigins[0]!)
+      .send({});
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.error.code).toBe('CSRF_FORBIDDEN');
+    expect(
+      (
+        await request(s.app)
+          .post('/api/v1/auth/session/logout')
+          .set('Cookie', cookie)
+          .set('Origin', config.corsOrigins[0]!)
+          .send({})
+      ).status,
+    ).toBe(403);
+    expect((await request(s.app).get('/api/v1/me').set('Cookie', cookie)).status).toBe(200);
+    const signedOut = await request(s.app)
+      .post('/api/v1/auth/session/logout')
+      .set('Cookie', cookie)
+      .set('Origin', config.corsOrigins[0]!)
+      .set('X-CSRF-Token', login.body.csrfToken)
+      .send({});
+    expect(signedOut.status).toBe(200);
+    expect(signedOut.body).toEqual({ signedOut: true });
+    expect((await request(s.app).get('/api/v1/me').set('Cookie', cookie)).status).toBe(401);
+    expect(
+      (await request(s.app).get('/api/v1/auth/session').set('Cookie', cookie)).body,
+    ).toBeNull();
+  });
+  it('retains current role checks, organization isolation and revocation for remembered sessions', async () => {
+    const s = setup(),
+      c = await s.challenge(),
+      login = await s.signIn(await s.token(c.nonce), c.challengeId);
+    const cookie = String(login.headers['set-cookie']?.[0] ?? '').split(';')[0]!;
+    vi.mocked(s.members.find).mockResolvedValue({ ...s.member, role: 'admin' });
+    expect((await request(s.app).get('/api/v1/me').set('Cookie', cookie)).body.role).toBe('admin');
+    vi.mocked(s.members.find).mockResolvedValue(null);
+    expect((await request(s.app).get('/api/v1/me').set('Cookie', cookie)).status).toBe(403);
+    const other = randomUUID();
+    expect(
+      (await request(s.app).get('/api/v1/me').set('Cookie', cookie).set('X-Organization-Id', other))
+        .status,
+    ).toBe(403);
+    expect(s.members.find).toHaveBeenLastCalledWith(other, 'synthetic-google-subject');
+  });
+  it('does not resurrect a session deleted concurrently with renewal', async () => {
+    const s = setup(),
+      c = await s.challenge(),
+      login = await s.signIn(await s.token(c.nonce), c.challengeId);
+    const cookie = String(login.headers['set-cookie']?.[0] ?? '').split(';')[0]!;
+    s.redis.expire.mockResolvedValueOnce(0);
+    expect((await request(s.app).get('/api/v1/me').set('Cookie', cookie)).status).toBe(401);
   });
 });

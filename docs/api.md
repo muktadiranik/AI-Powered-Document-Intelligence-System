@@ -23,10 +23,14 @@ All public business routes use `/api/v1`. The generated [OpenAPI 3.1 document](o
 Google sign-in is the default. Follow [Google authentication](google-authentication.md)
 and open `/login`. Public routes are `GET /auth/config`,
 `POST /auth/google/challenge` and `POST /auth/google/session` under `/api/v1`.
-The browser exchanges a one-use nonce-bound Google credential, then uses the Google
-ID token as a bearer credential with current organization membership checked on
-every request. It cannot select a role or enroll an uninvited account. Effective
-API age defaults to fifteen minutes; no refresh token or app auth cookie is stored.
+The browser exchanges a one-use nonce-bound Google credential for a remembered
+HttpOnly application-session cookie. Current organization membership is checked
+on every request. New Google accounts register into isolated personal workspaces
+with admin access; they cannot select roles or enroll into another organization.
+`GET /auth/session` restores/renews the session; `POST /auth/session/logout` revokes
+it. Cookie-authenticated writes require `X-CSRF-Token` and an allowed Origin.
+`AUTH_SESSION_TTL_SECONDS` controls the rolling inactivity timeout (default 30 days).
+Explicit bearer clients still use their original token validity/age policy.
 
 ### Offline local-auth request examples
 
@@ -45,7 +49,7 @@ npm run api:examples
 npm run api:examples -- tests/fixtures/digital-invoice.pdf
 ```
 
-These offline examples mint a local development bearer token in memory. Never commit tokens or use local signing in production. Normal Google mode rejects local tokens; generic OIDC remains an explicitly configured alternative. Bearer tokens are sent in `Authorization`, never URLs or cookies. No application password/session store is introduced. `viewer` can read/search; `reviewer` and `admin` can upload, correct, review, reprocess, reconcile and reindex. Membership revocation is checked on requests. An optional `X-Organization-Id` selects an organization only after membership authorization; every business query also uses tenant predicates and transaction-local PostgreSQL RLS.
+These offline examples mint a local development bearer token in memory. Never commit tokens or use local signing in production. Normal Google mode rejects local tokens; generic OIDC remains an explicitly configured alternative. Bearer tokens are sent in `Authorization`, never URLs or cookies. Google browser sessions separately use an opaque HttpOnly cookie and Redis store. `viewer` can read/search; `reviewer` and `admin` can upload, correct, review, reprocess, reconcile and reindex. Membership revocation is checked on requests. An optional `X-Organization-Id` selects an organization only after membership authorization; every business query also uses tenant predicates and transaction-local PostgreSQL RLS.
 
 ### Local access-token routes
 

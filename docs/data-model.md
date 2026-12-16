@@ -1,12 +1,21 @@
 # Data model and persistence invariants
 
-Google sign-in reuses `User` and `Membership`. An owner-created invitation has
+Google sign-in reuses `Organization`, `User` and `Membership`. Migration
+`202612160002_google_self_registration` atomically creates a private organization,
+Google-subject user, admin membership and `google_account_registered` audit for a
+new account. Advisory locking serializes concurrent registration by subject.
+Existing memberships are reused; revoked identities are never recreated or
+automatically reinstated. The narrow `google_account_workspace` function accepts
+no target organization or requested role. No invitation is required to register.
+
+For compatibility, an existing owner-created invitation has
 issuer `google-invitation` and the normalized primary email as its pending subject.
 An active, verified login binds that same user UUID to Google's canonical issuer
 and stable `sub`, preserving role, organization and relational history. Migration
 `202612160001_google_identity_binding` exposes only the tenant-checked binding
 function; the API cannot generally write users/memberships. Acceptance and operator
-provisioning/revocation append audit events. No separate password/session table or
+provisioning/revocation append audit events. Browser sessions live in Redis;
+no separate relational password/session table or
 automatic domain enrollment is introduced. See [Google authentication](google-authentication.md).
 
 > API/search migrations add immutable `ReviewDecision` records, correction replay hashes/keys,

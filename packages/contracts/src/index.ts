@@ -63,8 +63,9 @@ export const googleSignInRequestSchema = z
   .object({ credential: z.string().min(1).max(16384), challengeId: uuidSchema })
   .strict();
 export const googleSignInResponseSchema = z
-  .object({ identity: identitySchema, expiresAt: z.iso.datetime() })
+  .object({ identity: identitySchema, expiresAt: z.iso.datetime(), csrfToken: z.string().min(32) })
   .strict();
+export const browserSessionSchema = googleSignInResponseSchema.nullable();
 export const localAccessTokenRequestSchema = z
   .object({ accessCode: z.string().min(1).max(256), role: roleSchema.default('reviewer') })
   .strict();

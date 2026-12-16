@@ -32,6 +32,7 @@ const schema = z.object({
   READINESS_TIMEOUT_MS: z.coerce.number().int().min(100).max(10000).default(3000),
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(2),
   AUTH_MAX_TOKEN_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
+  AUTH_SESSION_TTL_SECONDS: z.coerce.number().int().min(300).max(34560000).default(2592000),
   FILE_STREAM_TIMEOUT_MS: z.coerce.number().int().min(1000).max(300000).default(60000),
   SHUTDOWN_GRACE_MS: z.coerce.number().int().min(5000).max(180000).default(60000),
   RETENTION_GRACE_SECONDS: z.coerce.number().int().min(300).max(86400).default(600),

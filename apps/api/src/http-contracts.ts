@@ -68,6 +68,22 @@ const write = (
 export const operations: HttpOperation[] = [
   {
     ...read(
+      '/auth/session',
+      'Restore or renew a remembered Google browser session',
+      c.browserSessionSchema,
+    ),
+    public: true,
+  },
+  {
+    method: 'post',
+    path: '/auth/session/logout',
+    summary: 'Revoke the server session and clear its cookie (CSRF required)',
+    body: z.object({}).strict(),
+    response: z.object({ signedOut: z.literal(true) }).strict(),
+    public: true,
+  },
+  {
+    ...read(
       '/auth/config',
       'Authentication provider and public Google client configuration',
       c.authenticationConfigurationSchema,
@@ -466,6 +482,14 @@ export function openApi() {
     const path = `/api/v1${o.path.replace(/:([a-zA-Z][a-zA-Z0-9]*)/g, '{$1}')}`;
     const parameters: unknown[] = [
       {
+        name: 'X-CSRF-Token',
+        in: 'header',
+        required: false,
+        description:
+          'Required with an allowed Origin for cookie-authenticated POST/PUT requests; obtain from /auth/session.',
+        schema: { type: 'string' },
+      },
+      {
         name: 'X-Organization-Id',
         in: 'header',
         required: false,
@@ -515,7 +539,9 @@ export function openApi() {
     paths[path] ??= {};
     paths[path]![o.method] = {
       summary: o.summary,
-      security: o.public ? [] : [{ bearerAuth: [] }],
+      security: o.public
+        ? []
+        : [{ bearerAuth: [] }, { browserSession: [] }, { browserSessionDevelopment: [] }],
       parameters,
       ...(o.body
         ? {
@@ -588,7 +614,22 @@ export function openApi() {
     servers: [{ url: '/' }],
     paths,
     components: {
-      securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } },
+      securitySchemes: {
+        bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+        browserSession: {
+          type: 'apiKey',
+          in: 'cookie',
+          name: '__Host-docintel_session',
+          description:
+            'Production Google browser session. Writes additionally require X-CSRF-Token and an allowed Origin.',
+        },
+        browserSessionDevelopment: {
+          type: 'apiKey',
+          in: 'cookie',
+          name: 'docintel_session',
+          description: 'HTTP local-development Google session; same CSRF/Origin requirements.',
+        },
+      },
     },
   };
 }

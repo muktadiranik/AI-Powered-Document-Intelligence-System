@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-test('Google sign-in uses a one-use challenge, denies uninvited accounts, and keeps tokens out of persistent storage', async ({
+test('Google sessions persist beyond fifteen minutes and reloads, and explicit logout revokes access', async ({
   page,
 }) => {
   test.skip(
@@ -30,7 +30,7 @@ test('Google sign-in uses a one-use challenge, denies uninvited accounts, and ke
             };
             container.append(button);
             const denied = document.createElement('button');
-            denied.textContent = 'Use uninvited account (TEST FIXTURE)';
+            denied.textContent = 'Use new account (TEST FIXTURE)';
             denied.onclick = () => {
               uninvited = true;
               button.click();
@@ -47,16 +47,27 @@ test('Google sign-in uses a one-use challenge, denies uninvited accounts, and ke
   await page.goto('/login');
   await expect(page.getByLabel('Access token', { exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Local user role')).toHaveCount(0);
-  await page
-    .getByRole('button', { name: 'Use uninvited account (TEST FIXTURE)', exact: true })
-    .click();
-  await expect(page.getByRole('alert')).toContainText('no active invitation');
-  await page.reload();
+  await page.getByRole('button', { name: 'Use new account (TEST FIXTURE)', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
+  await expect(page.locator('.identity')).toContainText('admin');
+  await page.getByRole('button', { name: 'Disconnect', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Sign in with Google', exact: true }),
+  ).toBeVisible();
   await page
     .getByRole('button', { name: 'Sign in with Google (TEST FIXTURE)', exact: true })
     .click();
   await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
   await expect(page.locator('.identity')).toContainText('viewer');
+  const remembered = (await page.context().cookies()).find((c) => c.name === 'docintel_session');
+  expect(remembered?.httpOnly).toBe(true);
+  expect(remembered?.sameSite).toBe('Lax');
+  expect(await page.evaluate(() => document.cookie.includes('docintel_session'))).toBe(false);
+  await page.clock.install();
+  await page.clock.fastForward(16 * 60 * 1000);
+  await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
   expect(
     await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length })),
   ).toEqual({ local: 0, session: 0 });
@@ -68,6 +79,9 @@ test('Google sign-in uses a one-use challenge, denies uninvited accounts, and ke
     .getByRole('button', { name: 'Sign in with Google (TEST FIXTURE)', exact: true })
     .click();
   await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Documents', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Disconnect', exact: true }).click();
   await page.reload();
   await expect(
     page.getByRole('heading', { name: 'Sign in with Google', exact: true }),

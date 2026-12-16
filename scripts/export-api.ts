@@ -16,6 +16,7 @@ import {
   googleChallengeSchema,
   googleSignInRequestSchema,
   googleSignInResponseSchema,
+  browserSessionSchema,
 } from '@docintel/contracts';
 await mkdir('packages/contracts/api/v1', { recursive: true });
 const save = async (path: string, value: unknown) =>
@@ -38,6 +39,7 @@ for (const [name, schema] of Object.entries({
   googleChallenge: googleChallengeSchema,
   googleSignInRequest: googleSignInRequestSchema,
   googleSignInResponse: googleSignInResponseSchema,
+  browserSession: browserSessionSchema,
 }))
   await save(
     `packages/contracts/api/v1/${name}.schema.json`,

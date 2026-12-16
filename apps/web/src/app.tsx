@@ -144,7 +144,14 @@ const navigation = [
   ['/activity', '◷', 'Activity & history'],
 ] as const;
 export function App() {
-  const { session, disconnect } = useConnection(),
+  const {
+      session,
+      disconnect,
+      restoring,
+      error: sessionError,
+      restore,
+      disconnecting,
+    } = useConnection(),
     location = useLocation();
   const health = useQuery({
     queryKey: ['health'],
@@ -213,58 +220,68 @@ export function App() {
                       {session.identity.role} · {session.identity.organizationId.slice(0, 8)}
                     </small>
                   </span>
-                  <button className="quiet" onClick={disconnect}>
-                    Disconnect
+                  <button className="quiet" onClick={disconnect} disabled={disconnecting}>
+                    {disconnecting ? 'Disconnecting…' : 'Disconnect'}
                   </button>
                 </>
               )}
             </div>
           </div>
           <main id="workspace-main" tabIndex={-1}>
-            <Routes>
-              <Route
-                path="/login"
-                element={session ? <Navigate to="/documents" replace /> : <Connection />}
-              />
-              <Route path="/access-token" element={<LegacyTokenRoute />} />
-              <Route
-                path="*"
-                element={
-                  !session ? (
-                    <Connection />
-                  ) : (
-                    <Suspense fallback={<Loading label="Loading workspace…" />}>
-                      <Routes>
-                        <Route path="/" element={<Navigate to="/documents" replace />} />
-                        <Route path="/documents" element={<Documents />} />
-                        <Route path="/upload" element={<UploadPage />} />
-                        <Route path="/batches/:id" element={<BatchPage />} />
-                        <Route path="/jobs/:id" element={<JobPage />} />
-                        <Route path="/documents/:id" element={<DocumentPage />} />
-                        <Route path="/review" element={<ReviewQueue />} />
-                        <Route path="/search" element={<SearchPage />} />
-                        <Route path="/reconciliations" element={<ReconciliationHistory />} />
-                        <Route path="/reconciliations/new" element={<ReconciliationSetup />} />
-                        <Route path="/reconciliations/:id" element={<ReconciliationPage />} />
-                        <Route path="/activity" element={<Activity />} />
-                        <Route
-                          path="*"
-                          element={
-                            <>
-                              <PageTitle
-                                title="Page not found"
-                                description="Choose a workspace section or return to your documents."
-                              />
-                              <Link to="/documents">Back to documents</Link>
-                            </>
-                          }
-                        />
-                      </Routes>
-                    </Suspense>
-                  )
-                }
-              />
-            </Routes>
+            {sessionError !== undefined && (
+              <>
+                <ErrorBox error={sessionError} />
+                {!session && <button onClick={restore}>Restore session</button>}
+              </>
+            )}
+            {restoring ? (
+              <Loading label="Restoring your session…" />
+            ) : (
+              <Routes>
+                <Route
+                  path="/login"
+                  element={session ? <Navigate to="/documents" replace /> : <Connection />}
+                />
+                <Route path="/access-token" element={<LegacyTokenRoute />} />
+                <Route
+                  path="*"
+                  element={
+                    !session ? (
+                      <Connection />
+                    ) : (
+                      <Suspense fallback={<Loading label="Loading workspace…" />}>
+                        <Routes>
+                          <Route path="/" element={<Navigate to="/documents" replace />} />
+                          <Route path="/documents" element={<Documents />} />
+                          <Route path="/upload" element={<UploadPage />} />
+                          <Route path="/batches/:id" element={<BatchPage />} />
+                          <Route path="/jobs/:id" element={<JobPage />} />
+                          <Route path="/documents/:id" element={<DocumentPage />} />
+                          <Route path="/review" element={<ReviewQueue />} />
+                          <Route path="/search" element={<SearchPage />} />
+                          <Route path="/reconciliations" element={<ReconciliationHistory />} />
+                          <Route path="/reconciliations/new" element={<ReconciliationSetup />} />
+                          <Route path="/reconciliations/:id" element={<ReconciliationPage />} />
+                          <Route path="/activity" element={<Activity />} />
+                          <Route
+                            path="*"
+                            element={
+                              <>
+                                <PageTitle
+                                  title="Page not found"
+                                  description="Choose a workspace section or return to your documents."
+                                />
+                                <Link to="/documents">Back to documents</Link>
+                              </>
+                            }
+                          />
+                        </Routes>
+                      </Suspense>
+                    )
+                  }
+                />
+              </Routes>
+            )}
           </main>
           <footer>
             Document Intelligence <span>Observed values. Traceable decisions.</span>

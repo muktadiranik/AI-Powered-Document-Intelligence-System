@@ -18,4 +18,6 @@ writeFileSync('.env', updated, { mode: 0o600 });
 console.log(
   'Selected Google authentication and disabled local sign-in. Existing credentials and Google client configuration were preserved.',
 );
-console.log('Configure GOOGLE_CLIENT_ID, invite a Google account, then rebuild/start the stack.');
+console.log(
+  'Configure GOOGLE_CLIENT_ID, then rebuild/start the stack. Any Google account can sign in.',
+);

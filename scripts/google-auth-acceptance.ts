@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -57,7 +57,7 @@ const keys = await generateKeyPair('RS256'),
   });
 const sign = (nonce: string, uninvited = false) =>
   new SignJWT({
-    email: uninvited ? `uninvited-${email}` : email,
+    email: uninvited ? `new-${runId}@third-party.example` : email,
     email_verified: true,
     nonce,
     role: 'admin',
@@ -141,7 +141,29 @@ try {
   const credential = await sign(c.nonce),
     login = await post('/auth/google/session', { credential, challengeId: c.challengeId });
   assert.equal(login.status, 200);
-  assert.equal((await login.json()).identity.role, 'viewer');
+  const logged = await login.json();
+  assert.equal(logged.identity.role, 'viewer');
+  const cookie = login.headers.getSetCookie()[0]!.split(';')[0]!;
+  const sessionKey = `auth:browser:${createHash('sha256').update(cookie.split('=')[1]!).digest('hex')}`;
+  assert((await redis.ttl(sessionKey)) > 2591000);
+  await redis.expire(sessionKey, 30);
+  const restored = await fetch(`${origin}/api/v1/auth/session`, { headers: { Cookie: cookie } });
+  assert.equal(restored.status, 200);
+  assert.equal((await restored.json()).csrfToken, logged.csrfToken);
+  assert((await redis.ttl(sessionKey)) > 2591000);
+  const cookieWrite = (csrfToken?: string) =>
+    fetch(`${origin}/api/v1/search`, {
+      method: 'POST',
+      headers: {
+        Origin: origin,
+        Cookie: cookie,
+        'Content-Type': 'application/json',
+        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+      },
+      body: JSON.stringify({ query: 'synthetic session', mode: 'keyword' }),
+    });
+  assert.equal((await cookieWrite()).status, 403);
+  assert.equal((await cookieWrite(logged.csrfToken)).status, 200);
   assert.equal(
     (await post('/auth/google/session', { credential, challengeId: c.challengeId })).status,
     401,
@@ -185,10 +207,99 @@ try {
     data: { revokedAt: new Date() },
   });
   assert.equal((await get('/me')).status, 403);
+  assert.equal((await fetch(`${origin}/api/v1/me`, { headers: { Cookie: cookie } })).status, 403);
   await owner.db.membership.update({
     where: { organizationId_userId: { organizationId: org, userId } },
     data: { revokedAt: null },
   });
+  const logout = await fetch(`${origin}/api/v1/auth/session/logout`, {
+    method: 'POST',
+    headers: {
+      Origin: origin,
+      Cookie: cookie,
+      'X-CSRF-Token': logged.csrfToken,
+      'Content-Type': 'application/json',
+    },
+    body: '{}',
+  });
+  assert.equal(logout.status, 200);
+  assert.equal(await redis.exists(sessionKey), 0);
+  assert.equal((await fetch(`${origin}/api/v1/me`, { headers: { Cookie: cookie } })).status, 401);
+  // An account without a prior invitation can register, including non-Gmail
+  // Google accounts. Concurrent registration is atomic and keeps tenants separate.
+  const newSubject = `uninvited-${subject}`;
+  const registration = { displayName: 'SYNTHETIC new Google user', requestId: randomUUID() };
+  const { GoogleMembershipRepository } = await import('@docintel/business');
+  const members = new GoogleMembershipRepository(db.db);
+  const homes = await Promise.all([
+    members.workspace(`concurrent-${subject}`, registration),
+    members.workspace(`concurrent-${subject}`, registration),
+  ]);
+  assert(homes[0] && homes[0] === homes[1] && homes[0] !== org && homes[0] !== other);
+  const concurrentMember = await members.find(homes[0], `concurrent-${subject}`);
+  assert(concurrentMember && concurrentMember.role === 'admin');
+  assert.equal(
+    await owner.db.auditEvent.count({
+      where: { organizationId: homes[0], action: 'google_account_registered' },
+    }),
+    1,
+  );
+  const newChallenge = await post('/auth/google/challenge', {}).then((r) => r.json());
+  const newCredential = await sign(newChallenge.nonce, true);
+  const newLogin = await post('/auth/google/session', {
+    credential: newCredential,
+    challengeId: newChallenge.challengeId,
+  });
+  assert.equal(newLogin.status, 200);
+  const newIdentity = (await newLogin.json()).identity;
+  assert.equal(newIdentity.role, 'admin');
+  assert(![org, other, homes[0]].includes(newIdentity.organizationId));
+  const newMember = await members.find(newIdentity.organizationId, newSubject);
+  assert(newMember);
+  const privateDocument = await owner.db.document.create({
+    data: {
+      organizationId: org,
+      name: 'SYNTHETIC private tenant document',
+      mediaType: 'application/pdf',
+    },
+  });
+  assert.equal(
+    (
+      await fetch(`${origin}/api/v1/documents/${privateDocument.id}`, {
+        headers: { Authorization: `Bearer ${newCredential}` },
+      })
+    ).status,
+    404,
+  );
+  assert.equal(
+    (await fetch(`${origin}/api/v1/me`, { headers: { Authorization: `Bearer ${newCredential}` } }))
+      .status,
+    200,
+  );
+  assert.equal(
+    (
+      await fetch(`${origin}/api/v1/me`, {
+        headers: { Authorization: `Bearer ${newCredential}`, 'X-Organization-Id': org },
+      })
+    ).status,
+    403,
+  );
+  await owner.db.membership.update({
+    where: { id: newMember.id },
+    data: { revokedAt: new Date() },
+  });
+  const blockedChallenge = await post('/auth/google/challenge', {}).then((r) => r.json());
+  assert.equal(
+    (
+      await post('/auth/google/session', {
+        credential: await sign(blockedChallenge.nonce, true),
+        challengeId: blockedChallenge.challengeId,
+      })
+    ).status,
+    403,
+  );
+  assert.equal(await members.workspace(newSubject, registration), null);
+  await owner.db.membership.update({ where: { id: newMember.id }, data: { revokedAt: null } });
   const browserCode = await new Promise<number>((resolveCode) => {
     const child = spawn(
       process.execPath,
@@ -227,7 +338,10 @@ try {
           'real database invitation binding and immutable audit',
           'app role cannot directly update users',
           'organization isolation and immediate membership revocation',
-          'browser login/logout/reload and uninvited-account rejection',
+          'concurrent open registration creates one private workspace and audit',
+          'new third-party-email Google accounts sign in without invitation',
+          'revoked accounts are not recreated or granted replacement access',
+          'browser open sign-in, persistence, logout, and existing role preservation',
         ],
       },
       null,

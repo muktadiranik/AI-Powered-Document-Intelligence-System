@@ -17,18 +17,30 @@ export class ApiClient {
   constructor(
     private readonly token: string,
     readonly organizationId?: string,
+    readonly browserSession?: { csrfToken: string },
   ) {}
   close() {
     this.lifetime.abort();
   }
   originalSource(id: string) {
-    const headers: Record<string, string> = { Authorization: `Bearer ${this.token}` };
+    const headers: Record<string, string> = this.token
+      ? { Authorization: `Bearer ${this.token}` }
+      : {};
     if (this.organizationId) headers['X-Organization-Id'] = this.organizationId;
-    return { url: `/api/v1/documents/${encodeURIComponent(id)}/original`, httpHeaders: headers };
+    return {
+      url: `/api/v1/documents/${encodeURIComponent(id)}/original`,
+      httpHeaders: headers,
+      withCredentials: !!this.browserSession,
+    };
   }
   async response(path: string, options: RequestInit = {}) {
     const headers = new Headers(options.headers);
     if (this.token) headers.set('Authorization', `Bearer ${this.token}`);
+    if (
+      this.browserSession &&
+      !['GET', 'HEAD', 'OPTIONS'].includes((options.method ?? 'GET').toUpperCase())
+    )
+      headers.set('X-CSRF-Token', this.browserSession.csrfToken);
     if (this.organizationId) headers.set('X-Organization-Id', this.organizationId);
     if (options.body && typeof options.body === 'string')
       headers.set('Content-Type', 'application/json');
@@ -42,7 +54,7 @@ export class ApiClient {
         ...options,
         headers,
         signal,
-        credentials: 'omit',
+        credentials: this.token ? 'omit' : 'include',
         cache: 'no-store',
       });
     } catch (e) {

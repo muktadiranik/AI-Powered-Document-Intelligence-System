@@ -20,7 +20,7 @@ npm run local:up
 docker compose ps
 ```
 
-Configure [Google sign-in and invitations](google-authentication.md), then open
+Configure [Google sign-in and registration](google-authentication.md), then open
 `http://localhost:15173/login`. For an existing configuration, run
 `npm run auth:google-setup` before rebuilding. Legacy token commands apply only to
 explicit offline local-auth test environments.
@@ -42,10 +42,15 @@ to `CORS_ORIGINS`; avoid a wildcard. `npm run dev:web` starts Vite;
 proxies `/api/`. nginx has an SPA fallback and same-origin PDF worker support.
 Development Vite is not a production server.
 
-The UI uses Google Identity Services and keeps the verified ID token only in
-memory, with a bounded effective API age. Its public client ID comes from runtime
-configuration; no client secret or provider key belongs in `VITE_*` or the bundle.
-Invitations/current memberships assign roles. TLS ingress, approved Google origins,
+The UI uses Google Identity Services to establish an opaque HttpOnly browser
+session backed by Redis. Reloads restore the session; authorized requests renew
+the `AUTH_SESSION_TTL_SECONDS` inactivity window (30 days by default). Disconnect
+revokes the server session. Google ID tokens are verified at sign-in and are not
+retained in browser storage or the session record. Its public client ID comes from
+runtime configuration; no client secret or provider key belongs in `VITE_*` or the bundle.
+New accounts receive admin access in an isolated personal workspace; existing
+memberships retain assigned roles. Google OAuth audience/publishing settings,
+TLS ingress, approved Google origins,
 identity/MFA policy, deployment monitoring and hosting remain operator duties.
 
 ## API, workers and configuration

@@ -34,6 +34,7 @@ function setup(enabled = true) {
     'fetch',
     vi.fn(async (path: string, init?: RequestInit) => {
       calls.push({ path, ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}) });
+      if (path === '/api/v1/auth/session') return Response.json(null);
       if (path.endsWith('/auth/config'))
         return Response.json({
           mode: 'google',
@@ -54,7 +55,8 @@ function setup(enabled = true) {
           role: 'reviewer',
           displayName: 'Synthetic invited user',
         },
-        expiresAt: new Date(Date.now() + 900000).toISOString(),
+        expiresAt: new Date(Date.now() + 2592000000).toISOString(),
+        csrfToken: 'synthetic-csrf-token-longer-than-thirty-two-characters',
       });
     }),
   );
@@ -91,7 +93,8 @@ describe('Google sign-in UI (explicit fake SDK/network fixtures)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Sign in with Google' }));
     expect(await screen.findByRole('heading', { name: 'Signed in as reviewer' })).toBeVisible();
     expect(screen.queryByLabelText('Local access code')).toBeNull();
-    expect(s.calls.find((c) => c.path.endsWith('/session'))?.body).toEqual({
+    expect(s.calls.find((c) => c.path.endsWith('/challenge'))?.body).toEqual({});
+    expect(s.calls.find((c) => c.path.endsWith('/google/session'))?.body).toEqual({
       credential: 'FAKE-component-only-Google-credential',
       challengeId: expect.any(String),
     });
@@ -112,6 +115,6 @@ describe('Google sign-in UI (explicit fake SDK/network fixtures)', () => {
     const callback = vi.mocked(s.provider.initialize).mock.calls.at(-1)![0].callback;
     s.view.unmount();
     callback({ credential: 'late-fake-credential' });
-    expect(s.calls.some((c) => c.path.endsWith('/session'))).toBe(false);
+    expect(s.calls.some((c) => c.path.endsWith('/google/session'))).toBe(false);
   });
 });

@@ -344,6 +344,12 @@ basic workflow below assumes one complete invoice per spreadsheet row.
 8. If you correct an invoice afterward, open the stale comparison and choose
    **Recalculate with latest sources**. Previous comparisons remain in history.
 
+If **Start reconciliation** is disabled, follow the unfinished-source links in the
+**Source setup** summary. Each PDF needs a checked invoice version; each spreadsheet
+needs an explicitly selected sheet and column mappings. Changing the sheet clears
+its mappings. A **Source configured** badge indicates setup is complete, not that
+the records have been financially verified.
+
 For a worksheet with one line item per row, choose **A line record** and configure
 aggregation explicitly; summing repeated invoice totals would overcount them.
 See [reconciliation mappings and aggregation rules](docs/reconciliation.md) for

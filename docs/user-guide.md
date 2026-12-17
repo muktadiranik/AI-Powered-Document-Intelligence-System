@@ -297,6 +297,17 @@ invoice record per spreadsheet row.
    codes or the **Exact normalized description** fallback.
 9. Click **Start reconciliation** and inspect the resulting background job and records.
 
+**Start reconciliation** is enabled when every selected file shows **Source configured**.
+The setup summary links to each unfinished source and explains what is missing. For
+a PDF, tick at least one invoice-version checkbox; if none are listed, open the
+document and extract invoices first. For a spreadsheet, explicitly choose a sheet
+and map its columns. Changing sheets clears the old mappings. Filtering or paging
+the document picker preserves selected files and their configuration.
+
+Mapping at least one column makes a spreadsheet source configurable, but does not
+establish sufficient evidence for verification. Map the business identifiers and
+required financial fields wherever the source contains them.
+
 Unmapped values stay unavailable. Currency is not inferred or automatically converted.
 Workbook formulas are not executed; absent or unverified cached results can require
 review. For a line-per-row sheet, choose **A line record** and configure aggregation

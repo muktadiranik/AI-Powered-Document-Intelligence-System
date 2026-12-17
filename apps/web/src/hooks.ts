@@ -39,6 +39,7 @@ export function usePage<T extends z.ZodType>(
   schema: T,
   params: Record<string, string | number | undefined> = {},
   poll = false,
+  options: { enabled?: boolean } = {},
 ) {
   const { client } = useSession(),
     [cursors, setCursors] = useState<(string | undefined)[]>([undefined]),
@@ -48,6 +49,7 @@ export function usePage<T extends z.ZodType>(
     queryFn: ({ signal }) =>
       client.page(path, schema, { limit: 20, ...params, ...(after ? { after } : {}) }, signal),
     staleTime: 2000,
+    enabled: options.enabled ?? true,
     refetchInterval: poll ? 4000 : false,
     refetchIntervalInBackground: false,
   });

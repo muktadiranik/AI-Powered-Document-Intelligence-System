@@ -51,7 +51,17 @@ const setupSchema = z.object({
   aggregation: z.enum(['none', 'left', 'right']),
   allowDuplicateRows: z.boolean(),
 });
-type WriteSource = (key: string, source: ReconciliationSource | undefined) => void;
+type SourceSetup = {
+  source: ReconciliationSource | undefined;
+  issue: string | null;
+  name: string | undefined;
+};
+type WriteSource = (
+  key: string,
+  source: ReconciliationSource | undefined,
+  issue?: string,
+  name?: string,
+) => void;
 export function ReconciliationSetup() {
   const { client, canWrite } = useSession(),
     navigate = useNavigate(),
@@ -61,15 +71,22 @@ export function ReconciliationSetup() {
       status: 'succeeded',
       q: sourceFilter,
     }),
-    [sources, setSources] = useState<Record<string, ReconciliationSource | undefined>>({}),
+    [sources, setSources] = useState<Record<string, SourceSetup | undefined>>({}),
     [error, setError] = useState('');
   const write = useCallback<WriteSource>(
-    (key, source) =>
-      setSources((previous) =>
-        JSON.stringify(previous[key]) === JSON.stringify(source)
+    (key, source, issue, name) =>
+      setSources((previous) => {
+        if (!source && !issue && !name) {
+          if (!(key in previous)) return previous;
+          const next = { ...previous };
+          delete next[key];
+          return next;
+        }
+        const next = { source, issue: issue ?? null, name };
+        return JSON.stringify(previous[key]) === JSON.stringify(next)
           ? previous
-          : { ...previous, [key]: source },
-      ),
+          : { ...previous, [key]: next };
+      }),
     [],
   );
   const form = useForm<z.infer<typeof setupSchema>>({
@@ -91,13 +108,30 @@ export function ReconciliationSetup() {
     }),
     left = form.watch('left'),
     right = form.watch('right');
+  const selectedSources = (['left', 'right'] as const).flatMap((side) =>
+    (side === 'left' ? left : right).map((id) => ({
+      side,
+      id,
+      key: `${side}:${id}`,
+      setup: sources[`${side}:${id}`],
+    })),
+  );
+  const incomplete = selectedSources.filter((item) => !item.setup?.source);
+  const ready = left.length > 0 && right.length > 0 && incomplete.length === 0;
   const create = useMutation({
     mutationFn: async (values: z.infer<typeof setupSchema>) => {
-      const get = (side: 'left' | 'right') => values[side].map((id) => sources[`${side}:${id}`]);
-      if ([...get('left'), ...get('right')].some((s) => !s))
-        throw new Error(
-          'Configure every selected document: choose invoice versions or a spreadsheet sheet and mappings.',
-        );
+      const get = (side: 'left' | 'right') =>
+        values[side].map((id) => {
+          const setup = sources[`${side}:${id}`];
+          if (!setup?.source)
+            throw new Error(
+              `${side === 'left' ? 'Left' : 'Right'} source ${setup?.name ?? id.slice(0, 8)}: ${setup?.issue ?? 'Finish configuring this source.'}`,
+            );
+          return setup.source;
+        });
+      // Validate the complete source snapshot before registering a profile.
+      const leftSources = get('left'),
+        rightSources = get('right');
       const profile = comparisonProfileSchema.parse({
         schemaVersion: 'comparison-profile-1.0',
         name: values.profileName,
@@ -150,7 +184,7 @@ export function ReconciliationSetup() {
       const stored = await client.post('/comparison-profiles', profile, z.object({ id: z.uuid() }));
       return client.post(
         '/reconciliations',
-        { profileId: stored.id, left: get('left'), right: get('right'), recalculatesJobId: null },
+        { profileId: stored.id, left: leftSources, right: rightSources, recalculatesJobId: null },
         reconciliationViewSchema,
       );
     },
@@ -192,29 +226,39 @@ export function ReconciliationSetup() {
               }}
               placeholder="Filter the document picker…"
             />
-            {docs.isPending ? (
-              <Loading />
-            ) : docs.isError ? (
-              <ErrorBox error={docs.error} />
-            ) : (
-              <div className="form-grid source-groups">
-                {(['left', 'right'] as const).map((side) => (
-                  <div key={side}>
-                    <label htmlFor={`source-${side}`}>
-                      {side === 'left' ? 'Left sources (reference)' : 'Right sources (comparison)'}
-                    </label>
-                    <select id={`source-${side}`} multiple size={6} {...form.register(side)}>
-                      {docs.data.items.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name} · {d.id.slice(0, 8)}
+            {docs.isPending && <Loading />}
+            {docs.isError && <ErrorBox error={docs.error} />}
+            <div className="form-grid source-groups">
+              {(['left', 'right'] as const).map((side) => (
+                <div key={side}>
+                  <label htmlFor={`source-${side}`}>
+                    {side === 'left' ? 'Left sources (reference)' : 'Right sources (comparison)'}
+                  </label>
+                  <select
+                    id={`source-${side}`}
+                    multiple
+                    size={6}
+                    {...form.register(side)}
+                    value={side === 'left' ? left : right}
+                  >
+                    {(docs.data?.items ?? []).map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name} · {d.id.slice(0, 8)}
+                      </option>
+                    ))}
+                    {(side === 'left' ? left : right)
+                      .filter((id) => !docs.data?.items.some((d) => d.id === id))
+                      .map((id) => (
+                        <option key={id} value={id}>
+                          {sources[`${side}:${id}`]?.name ?? `Selected document ${id.slice(0, 8)}`}{' '}
+                          · selected
                         </option>
                       ))}
-                    </select>
-                    <FieldError text={form.formState.errors[side]?.message} />
-                  </div>
-                ))}
-              </div>
-            )}
+                  </select>
+                  <FieldError text={form.formState.errors[side]?.message} />
+                </div>
+              ))}
+            </div>
             <Pager
               pageNumber={docs.pageNumber}
               nextCursor={docs.data?.nextCursor}
@@ -222,6 +266,7 @@ export function ReconciliationSetup() {
               next={docs.next}
             />
           </section>
+          {selectedSources.length > 0 && <h2>2. Configure selected sources</h2>}
           {(['left', 'right'] as const).map((side) =>
             (side === 'left' ? left : right).map((id) => (
               <SourceEditor
@@ -230,11 +275,12 @@ export function ReconciliationSetup() {
                 cacheKey={`${side}:${id}`}
                 write={write}
                 side={side}
+                configured={!!sources[`${side}:${id}`]?.source}
               />
             )),
           )}
           <section className="panel">
-            <h2>2. Comparison profile</h2>
+            <h2>3. Comparison profile</h2>
             <div className="form-grid">
               <div>
                 <label htmlFor="profile-name">Profile name</label>
@@ -326,11 +372,34 @@ export function ReconciliationSetup() {
             </p>
           )}
           {create.isError && <ErrorBox error={create.error} />}
+          <div className={`notice ${ready ? 'good' : 'info'}`} aria-live="polite">
+            <strong>
+              Source setup: {selectedSources.length - incomplete.length} of {selectedSources.length}{' '}
+              configured.
+            </strong>
+            {(!left.length || !right.length) && (
+              <p>Choose at least one left reference and one right comparison document.</p>
+            )}
+            {incomplete.length > 0 && (
+              <ul>
+                {incomplete.map((item) => (
+                  <li key={item.key}>
+                    <a href={`#source-${item.side}-${item.id}`}>
+                      {item.side === 'left' ? 'Left' : 'Right'}:{' '}
+                      {item.setup?.name ?? item.id.slice(0, 8)}
+                    </a>{' '}
+                    — {item.setup?.issue ?? 'Loading source configuration…'}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {ready && <p>Review the comparison profile, then start reconciliation.</p>}
+          </div>
           <div className="sticky-actions">
             <Link className="button secondary" to="/reconciliations">
               Cancel
             </Link>
-            <button disabled={create.isPending}>
+            <button disabled={create.isPending || !ready}>
               {create.isPending ? 'Creating durable comparison…' : 'Start reconciliation'}
             </button>
           </div>
@@ -344,17 +413,33 @@ function SourceEditor({
   cacheKey,
   write,
   side,
+  configured,
 }: {
   documentId: string;
   cacheKey: string;
   write: WriteSource;
   side: string;
+  configured: boolean;
 }) {
   const doc = useResource(`/documents/${documentId}`, documentSchema);
+  const report = useCallback<WriteSource>(
+    (key, source, issue) => write(key, source, issue, doc.data?.name),
+    [write, doc.data?.name],
+  );
   useEffect(() => () => write(cacheKey, undefined), [cacheKey, write]);
+  useEffect(() => {
+    if (doc.isPending) report(cacheKey, undefined, 'Loading document details…');
+    else if (doc.isError) report(cacheKey, undefined, 'Document details could not be loaded.');
+    else if (!['pdf', 'xlsx', 'xls', 'csv'].includes(doc.data.format ?? ''))
+      report(cacheKey, undefined, 'Choose a PDF, XLSX, XLS or CSV source.');
+  }, [cacheKey, report, doc.isPending, doc.isError, doc.data?.format]);
   return (
-    <section className="panel source-config">
+    <section className="panel source-config" id={`source-${side}-${documentId}`} tabIndex={-1}>
       <p className="eyebrow">{side.toUpperCase()} SOURCE</p>
+      <Badge
+        value={configured ? 'succeeded' : 'needs_review'}
+        label={configured ? 'Source configured' : 'Needs setup'}
+      />
       {doc.isPending ? (
         <Loading />
       ) : doc.isError ? (
@@ -367,10 +452,10 @@ function SourceEditor({
               documentId={documentId}
               jobId={doc.data.currentJobId ?? ''}
               cacheKey={cacheKey}
-              write={write}
+              write={report}
             />
           ) : doc.data.format === 'pdf' ? (
-            <InvoiceSource documentId={documentId} cacheKey={cacheKey} write={write} />
+            <InvoiceSource documentId={documentId} cacheKey={cacheKey} write={report} />
           ) : (
             <p className="notice warning">
               This comparison workflow supports PDF financial observations and spreadsheet records.
@@ -393,12 +478,22 @@ function InvoiceSource({
 }) {
   const data = usePage(`/documents/${documentId}/invoices`, invoiceListItemSchema),
     [selected, setSelected] = useState<string[]>([]);
+  const issue = selected.length
+    ? undefined
+    : data.isPending
+      ? 'Loading invoice versions…'
+      : data.isError
+        ? 'Invoice versions could not be loaded. Retry or reopen this source.'
+        : !data.data.items.some((i) => i.extractionVersion_invoice.length)
+          ? 'Extract invoices from this PDF before comparing it.'
+          : 'Select at least one invoice version for this PDF.';
   useEffect(() => {
     write(
       cacheKey,
       selected.length ? { kind: 'invoice_versions', documentId, versionIds: selected } : undefined,
+      issue,
     );
-  }, [selected, cacheKey, documentId, write]);
+  }, [selected, cacheKey, documentId, write, issue]);
   return (
     <>
       <p className="muted">
@@ -442,6 +537,7 @@ function InvoiceSource({
         next={data.next}
       />
       <p className="muted">{selected.length} version(s) selected.</p>
+      {issue && <p className="notice info">{issue}</p>}
     </>
   );
 }
@@ -458,18 +554,24 @@ function SheetSource({
   write: WriteSource;
 }) {
   const sheets = usePage(`/documents/${documentId}/sheets`, sourceSheetSchema, { limit: 100 }),
-    [ordinal, setOrdinal] = useState(1),
+    [ordinal, setOrdinal] = useState<number | undefined>(),
     [headerRow, setHeaderRow] = useState(1),
     [locale, setLocale] = useState<SpreadsheetMapping['numberLocale']>('canonical'),
     [dateOrder, setDateOrder] = useState<SpreadsheetMapping['dateOrder']>('iso'),
     [rowsAre, setRowsAre] = useState<SpreadsheetMapping['rowsAre']>('invoice_records'),
     [columns, setColumns] = useState<Record<string, string>>({});
   const sheet = sheets.data?.items.find((s) => s.ordinal === ordinal),
-    previews = usePage(`/documents/${documentId}/previews`, previewMetadataSchema, {
-      limit: 1,
-      sheetId: sheet?.id,
-      row: Math.max(1, headerRow),
-    }),
+    previews = usePage(
+      `/documents/${documentId}/previews`,
+      previewMetadataSchema,
+      {
+        limit: 1,
+        sheetId: sheet?.id,
+        row: Math.max(1, headerRow),
+      },
+      false,
+      { enabled: !!sheet },
+    ),
     artifact = previews.data?.items[0]?.id,
     ir = useResource(`/previews/${artifact ?? 'none'}`, intermediateSchema, {
       enabled: !!artifact,
@@ -479,44 +581,50 @@ function SheetSource({
       .flatMap((t) => t.rows)
       .find((r) => r.row === Math.max(1, headerRow)),
     count = sheet?.columnCount ?? header?.cells.length ?? 0;
-  useEffect(() => {
-    const parsed = spreadsheetMappingSchema.safeParse({
-      sheetOrdinal: ordinal,
-      headerRow,
-      numberLocale: locale,
-      dateOrder,
-      rowsAre,
-      columns: Object.fromEntries(
-        mappingFields.map((field) => [
-          field,
-          columns[field] ? { column: Number(columns[field]) } : null,
-        ]),
-      ),
-    });
-    write(
-      cacheKey,
-      parsed.success && sheet
-        ? reconciliationSourceSchema.parse({
-            kind: 'spreadsheet',
-            documentId,
-            processingJobId: jobId,
-            mapping: parsed.data,
-          })
-        : undefined,
-    );
-  }, [
-    ordinal,
+  const parsed = spreadsheetMappingSchema.safeParse({
+    sheetOrdinal: ordinal,
     headerRow,
-    locale,
+    numberLocale: locale,
     dateOrder,
     rowsAre,
-    columns,
-    cacheKey,
+    columns: Object.fromEntries(
+      mappingFields.map((field) => [
+        field,
+        columns[field] ? { column: Number(columns[field]) } : null,
+      ]),
+    ),
+  });
+  const source = reconciliationSourceSchema.safeParse({
+    kind: 'spreadsheet',
     documentId,
-    jobId,
-    sheet?.id,
-    write,
-  ]);
+    processingJobId: jobId,
+    mapping: parsed.success ? parsed.data : undefined,
+  });
+  const issue = sheets.isPending
+    ? 'Loading spreadsheet sheets…'
+    : sheets.isError
+      ? 'Spreadsheet sheets could not be loaded. Retry or reopen this source.'
+      : !sheets.data.items.length
+        ? 'No processed sheets are available. Open the document and check processing.'
+        : !sheet
+          ? 'Choose a spreadsheet sheet, then map its columns.'
+          : !Object.values(columns).some(Boolean)
+            ? 'Map at least one spreadsheet column before starting.'
+            : !parsed.success
+              ? 'Check the header row and column mapping values.'
+              : !source.success
+                ? 'This spreadsheet has no valid processing version. Reprocess the document.'
+                : undefined;
+  const configuredSource = !issue && source.success ? source.data : undefined;
+  // Store a stable snapshot, independent of the preview request lifecycle.
+  const sourceSnapshot = JSON.stringify(configuredSource);
+  useEffect(() => {
+    write(
+      cacheKey,
+      sourceSnapshot ? reconciliationSourceSchema.parse(JSON.parse(sourceSnapshot)) : undefined,
+      issue,
+    );
+  }, [sourceSnapshot, issue, cacheKey, write]);
   return (
     <>
       <div className="form-grid">
@@ -524,12 +632,13 @@ function SheetSource({
           <label htmlFor={`${cacheKey}-sheet`}>Spreadsheet sheet</label>
           <select
             id={`${cacheKey}-sheet`}
-            value={ordinal}
+            value={ordinal ?? ''}
             onChange={(e) => {
-              setOrdinal(Number(e.target.value));
+              setOrdinal(e.target.value ? Number(e.target.value) : undefined);
               setColumns({});
             }}
           >
+            <option value="">Choose a sheet…</option>
             {[...(sheets.data?.items ?? [])]
               .sort((a, b) => a.ordinal - b.ordinal)
               .map((s) => (
@@ -587,6 +696,7 @@ function SheetSource({
         </div>
       </div>
       {sheets.isError && <ErrorBox error={sheets.error} />}
+      {issue && <p className="notice info">{issue}</p>}
       {ir.isError && <ErrorBox error={ir.error} />}
       {ir.isPending && artifact && <Loading label="Reading selected sheet/header chunk…" />}
       <p className="muted">
@@ -599,6 +709,7 @@ function SheetSource({
             <label htmlFor={`${cacheKey}-column-${field}`}>{field} column</label>
             <select
               id={`${cacheKey}-column-${field}`}
+              disabled={!sheet}
               value={columns[field] ?? ''}
               onChange={(e) => setColumns((old) => ({ ...old, [field]: e.target.value }))}
             >

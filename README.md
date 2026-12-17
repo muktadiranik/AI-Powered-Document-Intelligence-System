@@ -14,6 +14,10 @@ The [React review workspace](docs/frontend.md) includes uploads/progress,
 document/evidence review, audited header and line corrections, search, spreadsheet
 mapping, reconciliation and revision history. See [frontend verification](docs/frontend-verification.md).
 
+For step-by-step application instructions, read the [user guide](docs/user-guide.md).
+It covers uploads, evidence review, corrections, invoice approval, search,
+PDF/Excel reconciliation and failed-job recovery.
+
 ## Start locally
 
 The supported Windows setup runs React, Express, workers, Python/OCR and the
@@ -285,6 +289,63 @@ npm run demo -- --allow-interruption
 
 This demo is not evidence of live-model extraction or semantic accuracy. See the
 [ingestion API, limits and recovery guide](docs/ingestion.md).
+
+#### Compare a PDF invoice with an Excel spreadsheet
+
+Sign in as a **reviewer** or **admin**. PDF values come from invoice extraction;
+Excel values come from processed worksheet rows and your column mappings. The
+basic workflow below assumes one complete invoice per spreadsheet row.
+
+1. Open **Upload files**, upload the PDF and Excel workbook (`.xlsx` or `.xls`),
+   and wait until both documents show **Succeeded**. The comparison source picker
+   lists successfully processed documents only.
+2. Open the PDF under **Documents** and click **Extract invoices**. After extraction,
+   check **Header fields**, **Line items** and **Validation** against the source
+   preview. Correct any errors with a reason before comparing.
+3. Open **Reconciliation → New reconciliation**. Choose the PDF under
+   **Left sources (reference)** and the workbook under **Right sources (comparison)**.
+4. In the PDF source section, select the invoice extraction version to compare.
+   In the Excel section, choose **Spreadsheet sheet**, **Header row** (usually `1`;
+   `0` means headerless), **Number locale** and **Date convention**. Set
+   **Each source row represents** to **An invoice record**.
+5. Map the worksheet columns explicitly. For example:
+
+   | Application field | Example Excel column |
+   | ----------------- | -------------------- |
+   | `invoiceNumber`   | Invoice No           |
+   | `supplier`        | Supplier             |
+   | `customer`        | Customer             |
+   | `date`            | Invoice Date         |
+   | `currency`        | Currency             |
+   | `subtotal`        | Subtotal             |
+   | `tax`             | Tax                  |
+   | `total`           | Total                |
+
+   Choose the matching **Column N — header** in each field's dropdown. Unmapped
+   fields stay unavailable. Invoice number, currency and total are required for a
+   verified comparison; supplier is required by default. Use explicit currency
+   codes such as `USD` or `BDT`. An ambiguous symbol such as `$` alone cannot
+   establish the PDF's currency, and currencies are not automatically converted.
+
+6. Set **Profile name**, **Profile version** and **Monetary tolerance (decimal)**.
+   Use `0.00` for exact monetary agreement, or an explicitly chosen tolerance such
+   as `0.01`. Increment the profile version when changing an existing profile's
+   rules. Select any additional required fields. Keep **No aggregation** for
+   one complete invoice per row. Enable **Compare observed line items** only when
+   both sources have the corresponding line data, and choose product/service codes
+   or the explicit **Exact normalized description** fallback for matching lines.
+7. Click **Start reconciliation**. The background job opens its results page.
+   Review matched/mismatched records, missing records, duplicate candidates,
+   ambiguous matches and insufficient evidence. Expand field differences to inspect
+   observed values, differences, tolerances and **Left source / Right source** links.
+   Fuzzy candidates require review and are not verified financial matches.
+8. If you correct an invoice afterward, open the stale comparison and choose
+   **Recalculate with latest sources**. Previous comparisons remain in history.
+
+For a worksheet with one line item per row, choose **A line record** and configure
+aggregation explicitly; summing repeated invoice totals would overcount them.
+See [reconciliation mappings and aggregation rules](docs/reconciliation.md) for
+line-record layouts, formulas/cached values, batch comparisons and limitations.
 
 ### Service addresses, logs and shutdown
 

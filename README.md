@@ -17,6 +17,8 @@ mapping, reconciliation and revision history. See [frontend verification](docs/f
 For step-by-step application instructions, read the [user guide](docs/user-guide.md).
 It covers uploads, evidence review, corrections, invoice approval, search,
 PDF/Excel reconciliation and failed-job recovery.
+The same guide is available from **Help** in the frontend sidebar, including before
+sign-in. Use its contents links to jump to a workflow.
 
 ## Start locally
 

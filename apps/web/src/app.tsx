@@ -11,6 +11,7 @@ import { ErrorBox, FieldError, PageTitle, Loading } from './ui.js';
 import { useAuthenticationConfiguration } from './authentication.js';
 import { GoogleSignIn } from './pages/google-sign-in.js';
 import { ThemeControl } from './theme.js';
+const HelpPage = lazy(() => import('./pages/help.js').then((m) => ({ default: m.HelpPage })));
 const AccessTokenPage = lazy(() =>
   import('./pages/access-token.js').then((m) => ({ default: m.AccessTokenPage })),
 );
@@ -143,6 +144,7 @@ const navigation = [
   ['/search', '⌕', 'Search'],
   ['/reconciliations', '⇄', 'Reconciliation'],
   ['/activity', '◷', 'Activity & history'],
+  ['/help', '?', 'Help'],
 ] as const;
 export function App() {
   const {
@@ -167,7 +169,7 @@ export function App() {
   useEffect(() => {
     document.title = `${location.pathname === '/access-token' ? 'Access token' : (navigation.find((n) => location.pathname.startsWith(n[0]))?.[2] ?? 'Review')} · Document Intelligence`;
     const main = document.getElementById('workspace-main');
-    main?.focus({ preventScroll: true });
+    if (location.pathname !== '/help' || !location.hash) main?.focus({ preventScroll: true });
   }, [location.pathname]);
   return (
     <>
@@ -236,10 +238,18 @@ export function App() {
                 {!session && <button onClick={restore}>Restore session</button>}
               </>
             )}
-            {restoring ? (
+            {restoring && location.pathname !== '/help' ? (
               <Loading label="Restoring your session…" />
             ) : (
               <Routes>
+                <Route
+                  path="/help"
+                  element={
+                    <Suspense fallback={<Loading label="Loading user guide…" />}>
+                      <HelpPage />
+                    </Suspense>
+                  }
+                />
                 <Route
                   path="/login"
                   element={session ? <Navigate to="/documents" replace /> : <Connection />}

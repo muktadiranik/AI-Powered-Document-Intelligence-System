@@ -7,6 +7,9 @@ interface. For installation and service startup, follow the [README](../README.m
 
 The local application opens at [http://localhost:15173](http://localhost:15173).
 Use your organization's application address for a hosted installation.
+Open **Help** in the sidebar to read this guide inside the application, including
+before signing in. Its contents links jump to individual workflows. Related
+repository documents open in a separate tab.
 
 ## Contents
 
@@ -80,6 +83,7 @@ their source colors.
 | Search             | Keyword, semantic or hybrid retrieval with financial and status filters            |
 | Reconciliation     | Create comparisons and reopen comparison history/results                           |
 | Activity & history | Inspect background jobs and run the infrastructure connection check                |
+| Help               | Read this user guide and jump to a workflow using its contents links               |
 
 In **Documents**, enter **Document name** and/or choose **Processing status** and
 **File format**, then click **Apply filters**. Use **Clear** to remove applied

@@ -22,6 +22,23 @@ Google login uses a remembered HttpOnly application-session cookie. Reloading re
 
 ## Screens and behavior
 
+**Help** (`/help`) is available from the sidebar before or after sign-in, including
+while session restoration or API requests fail. The route lazy-loads the existing
+`docs/user-guide.md` at build time through Vite's raw import; the Docker web build
+copies that source file explicitly. Rebuild the frontend after editing the guide.
+There is no second copy of the guide or runtime documentation API dependency.
+
+The renderer uses pinned `react-markdown` 10.1.0 (React >=18), `remark-gfm` 4.0.1
+and `rehype-slug` 6.0.0, verified against the existing React 19 stack and official
+[renderer](https://github.com/remarkjs/react-markdown),
+[table plugin](https://github.com/remarkjs/remark-gfm) and
+[heading plugin](https://github.com/rehypejs/rehype-slug) documentation. Section
+links use prefixed IDs, keyboard focus and reloadable `/help#guide-…` URLs.
+Tables scroll within the guide on small screens and inherit the light/dark palette.
+Raw HTML and images are not rendered, the default URL safety transform is retained,
+and malformed links render as text. Relative documentation links resolve to the
+repository on GitHub in a separate tab with `noopener noreferrer`.
+
 | Screen                           | Workflow                                                                                                                                                                                                                   |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Documents                        | Server-side filename, processing-status and format filters; stable cursor pagination; separate processing and document review badges.                                                                                      |

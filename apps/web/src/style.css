@@ -1487,6 +1487,89 @@ footer span {
   font-size: 11px;
   font-weight: 500;
 }
+.help-page {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.help-content {
+  padding: 30px 36px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.help-content h2,
+.help-content h3,
+.help-content h4 {
+  scroll-margin-top: 24px;
+}
+.help-content h2 {
+  font-size: 24px;
+  margin-bottom: 18px;
+}
+.help-content h3 {
+  font-size: 20px;
+  margin-top: 38px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+.help-content h4 {
+  font-size: 16px;
+  margin-top: 25px;
+}
+.help-content :is(h2, h3, h4):focus-visible {
+  outline: 2px solid light-dark(#5285d8, var(--dark-focus));
+  outline-offset: 6px;
+}
+.help-content p {
+  margin-bottom: 14px;
+}
+.help-content ul,
+.help-content ol {
+  padding-left: 24px;
+  margin: 12px 0 22px;
+}
+.help-content li {
+  margin: 7px 0;
+}
+.help-content li > p {
+  margin: 5px 0;
+}
+.help-content #guide-contents + ul {
+  columns: 2;
+  column-gap: 36px;
+}
+.help-content #guide-contents + ul li {
+  break-inside: avoid;
+}
+.help-table {
+  margin: 18px 0 24px;
+}
+.help-content th,
+.help-content td {
+  white-space: normal;
+  min-width: 130px;
+  max-width: none;
+  padding: 12px;
+  font-size: 13px;
+}
+.help-content th {
+  font-size: 12px;
+}
+.help-content .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .help-content {
+    padding: 20px 18px;
+  }
+  .help-content #guide-contents + ul {
+    columns: 1;
+  }
+}
 .theme-control select {
   width: auto;
   min-height: 34px;

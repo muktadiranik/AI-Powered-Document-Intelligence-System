@@ -32,7 +32,7 @@ it.skipIf(!allowed)(
       dailyBudgetUsd: '1',
       maxAttempts: 1,
       promptVersion: 'invoice-v2',
-      schemaVersion: 'invoice-1.0-decimal-v2',
+      schemaVersion: 'invoice-1.0-evidence-v3',
       ...(process.env.LLM_REASONING_EFFORT
         ? { reasoningEffort: process.env.LLM_REASONING_EFFORT }
         : {}),

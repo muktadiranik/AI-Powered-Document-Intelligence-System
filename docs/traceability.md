@@ -1,5 +1,16 @@
 # Requirements, implementation and test traceability
 
+Evidence-ID regression (17 December 2026): R07/R09 map to the v3 input-bound
+source-ID schema in `packages/contracts/src/invoice.ts`, both provider adapters,
+and the unchanged Node evidence validator. `tests/unit/invoice-extraction.test.ts`
+covers repeated words with a mistyped ID, wrong quotes, scoped citation/anchor enums,
+bounded/deduplicated enums, exact request schemas, call hashing and legacy compatibility;
+`tests/unit/groq-provider.test.ts` checks the second provider's bound wire schema.
+The real worker rerun persisted one invoice/line and 34 evidence rows, with the
+correct supplier header location and both call hashes independently verified.
+All 265 automated tests passed; two optional provider tests were skipped, separate
+from this actual live run. [Execution evidence and limits](invalid-evidence-fix.md).
+
 Decimal regression extension (17 December 2026):
 
 | Requirements | Implementation | Tests and actual evidence |

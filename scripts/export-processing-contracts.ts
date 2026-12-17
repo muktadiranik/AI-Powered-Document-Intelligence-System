@@ -8,6 +8,7 @@ import {
   intermediateSchema,
   invoiceJsonSchema,
   invoiceDecimalJsonSchema,
+  invoiceEvidenceJsonSchema,
   financialInvoiceSchema,
   financialFindingSchema,
   financialPolicySchema,
@@ -58,6 +59,11 @@ await mkdir('packages/contracts/invoice/v2', { recursive: true });
 await writeFile(
   'packages/contracts/invoice/v2/output.schema.json',
   await formatted(invoiceDecimalJsonSchema),
+);
+await mkdir('packages/contracts/invoice/v3', { recursive: true });
+await writeFile(
+  'packages/contracts/invoice/v3/output.schema.json',
+  await formatted(invoiceEvidenceJsonSchema),
 );
 for (const [name, schema] of Object.entries({
   input: financialInvoiceSchema,

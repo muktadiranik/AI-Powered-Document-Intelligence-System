@@ -4,6 +4,7 @@ import {
   invoiceDecimalOutputSchema,
   invoiceHeaderKeys,
   invoiceLineKeys,
+  bindInvoiceEvidenceSchema,
 } from '@docintel/contracts';
 import type { InvoiceFragment, ExtractedField, InvoiceOutput } from '@docintel/contracts';
 import {
@@ -94,6 +95,73 @@ const policy: LlmPolicy = {
 };
 
 describe('invoice observations and evidence', () => {
+  it('keeps rejecting a mistyped source ID even when its quote occurs elsewhere', () => {
+    const i = invoice();
+    i.fields.supplierName = field('Acme', 'supplier-typo');
+    expect(() =>
+      validateInvoiceOutput(output(i), {
+        ...input,
+        atoms: [...input.atoms, atom('footer', 'Acme')],
+      }),
+    ).toThrow('INVALID_EVIDENCE');
+    i.fields.supplierName = field('Imaginary', 'supplier');
+    expect(() => validateInvoiceOutput(output(i), input)).toThrow('INVALID_EVIDENCE');
+  });
+  it('binds citations and anchors to the current chunk with reproducible call hashes', () => {
+    const boundPolicy = {
+      ...policy,
+      promptVersion: 'invoice-v2' as const,
+      schemaVersion: 'invoice-1.0-evidence-v3' as const,
+    };
+    const base = invoiceContract(boundPolicy);
+    const bound = invoiceContract(boundPolicy, input);
+    expect(bound.schema.$defs?.['sourceAtomId']).toEqual({
+      type: 'string',
+      enum: input.atoms.map((a) => a.id),
+    });
+    expect(bound.schemaHash).not.toBe(base.schemaHash);
+    expect(invoiceContract(boundPolicy, input).schemaHash).toBe(bound.schemaHash);
+    expect(
+      invoiceContract(boundPolicy, { ...input, atoms: [atom('other-chunk', 'Acme')] }).schemaHash,
+    ).not.toBe(bound.schemaHash);
+    const refs: string[] = [];
+    const check = (value: unknown) => {
+      if (!value || typeof value !== 'object') return;
+      const node = value as Record<string, unknown>;
+      const properties = node['properties'] as Record<string, Record<string, unknown>> | undefined;
+      if (properties?.['atomId']) refs.push(String(properties['atomId']['$ref']));
+      if (properties?.['anchorIds'])
+        refs.push(String((properties['anchorIds']['items'] as Record<string, unknown>)['$ref']));
+      Object.values(node).forEach(check);
+    };
+    check(bound.schema);
+    expect(refs.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(refs)).toEqual(new Set(['#/$defs/sourceAtomId']));
+    const legacyPolicy = {
+      ...policy,
+      promptVersion: 'invoice-v2' as const,
+      schemaVersion: 'invoice-1.0-decimal-v2' as const,
+    };
+    expect(invoiceContract(legacyPolicy, input)).toEqual(invoiceContract(legacyPolicy));
+  });
+  it('bounds and deduplicates source enums without repeating the full list per field', () => {
+    const ids = Array.from(
+      { length: 600 },
+      (_, i) => `00000000-0000-4000-8000-000000000001:b:${i}`,
+    );
+    const bound = bindInvoiceEvidenceSchema([...ids, ids[0]!]);
+    const source = bound.$defs!['sourceAtomId'] as { anyOf: { enum: string[] }[] };
+    expect(source.anyOf.flatMap((g) => g.enum)).toEqual(ids);
+    expect(source.anyOf.every((g) => g.enum.length <= 250)).toBe(true);
+    expect(() =>
+      bindInvoiceEvidenceSchema(Array.from({ length: 901 }, (_, i) => `atom-${i}`)),
+    ).toThrow();
+    expect(bindInvoiceEvidenceSchema([]).$defs!['sourceAtomId']).toEqual({
+      type: 'string',
+      minLength: 1,
+      maxLength: 200,
+    });
+  });
   it.each(['supported', 'unsupported', 'unreadable'] as const)(
     'abstains explicitly when %s output contains no observations or reason',
     (classification) => {
@@ -495,6 +563,40 @@ describe('bounded chunks and invoice continuation', () => {
   });
 });
 describe('provider isolation, errors and spending estimates', () => {
+  it('sends the exact input-bound evidence schema to OpenAI and budgets its full bytes', async () => {
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({
+        id: 'bound-schema',
+        model: 'test-model',
+        status: 'completed',
+        output: [
+          {
+            type: 'message',
+            content: [{ type: 'output_text', text: JSON.stringify(output(invoice())) }],
+          },
+        ],
+        usage: { input_tokens: 10, output_tokens: 10 },
+      }),
+    );
+    const provider = new OpenAiInvoiceProvider('test-key', transport);
+    const boundPolicy = {
+      ...policy,
+      promptVersion: 'invoice-v2' as const,
+      schemaVersion: 'invoice-1.0-evidence-v3' as const,
+    };
+    await provider.extract(input, boundPolicy, new AbortController().signal);
+    const body = JSON.parse(String(transport.mock.calls[0]?.[1]?.body));
+    const bound = invoiceContract(boundPolicy, input);
+    expect(body.text.format.schema).toEqual(bound.schema);
+    expect(body.text.format.schema.$defs.sourceAtomId.enum).toEqual(input.atoms.map((a) => a.id));
+    expect(body.tools).toEqual([]);
+    expect(inputTokenUpperBound(input, boundPolicy)).toBe(
+      Buffer.byteLength(JSON.stringify(input)) +
+        Buffer.byteLength(bound.prompt) +
+        Buffer.byteLength(JSON.stringify(bound.schema)) +
+        2048,
+    );
+  });
   it('uses a visibly fake deterministic provider and treats embedded instructions as inert text', async () => {
     const fake = new FakeInvoiceProvider();
     const result = await fake.extract({

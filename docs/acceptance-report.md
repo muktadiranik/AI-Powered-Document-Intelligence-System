@@ -1,5 +1,15 @@
 # Evidence-based acceptance review
 
+**17 December 2026 evidence-ID addendum:** a corrupt source UUID in a supplier
+citation caused the reported `INVALID_EVIDENCE`. The new input-bound v3 schema
+constrains citation/anchor identifiers without weakening source validation or
+repairing IDs heuristically. A fresh live worker run succeeded in 17.857 seconds,
+persisting one invoice/line and 34 evidence rows; the supplier's correct header
+location and both exact input/schema hashes were verified. The original failure
+is preserved. All 265 automated tests passed, with two optional provider tests
+skipped. [Evidence and remaining limits](invalid-evidence-fix.md) do not close the
+broader acceptance gaps below.
+
 **17 December 2026 decimal regression addendum:** a new versioned extraction run
 on the reported document succeeded with one invoice and one line item in 17.405
 seconds. A percentage-only discount retains raw evidence and a null monetary value.

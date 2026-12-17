@@ -44,15 +44,29 @@ reviewed invoice. Business-invoice duplicate detection is separate work.
 
 ## Versioned observations and evidence
 
-New runs default to `LLM_INVOICE_CONTRACT=decimal-v2`: the
-[v2 provider schema](../packages/contracts/invoice/v2/output.schema.json) constrains
+New runs default to `LLM_INVOICE_CONTRACT=evidence-v3`. The
+[v3 schema template](../packages/contracts/invoice/v3/output.schema.json) retains the
+decimal-v2 constraints and adds a shared source-ID definition. For each nonempty
+chunk, both providers bind evidence IDs and invoice/line anchors to an enum of
+only that chunk's source IDs, including permitted overlap. The enum is declared
+once and referenced throughout the schema. Quotes must still match their cited
+atoms under Node validation; IDs are never fuzzily repaired or reassigned to a
+different matching word. Empty chunks retain runtime source validation.
+
+Each call ledger `schemaHash` covers the exact input-bound schema sent to the
+provider; reservation estimates include its full bytes. Job-level audit metadata
+identifies the base template. Saved `legacy-v1` and `decimal-v2` policies continue
+using their original contracts and hashes. See the
+[live regression evidence](invalid-evidence-fix.md) for the reported failure.
+
+The [v2 provider schema](../packages/contracts/invoice/v2/output.schema.json) constrains
 normalized money/quantities and conflicting candidates to canonical decimal strings
 or null. The [v2 prompt](../packages/business/prompts/invoice/v2/system.txt) explicitly
 separates percentage rates from monetary amounts. For example, an observed `0.00%`
 discount retains its raw text/evidence, with a null monetary value, `unsupported`
 reason and `RATE_WITHOUT_AMOUNT` warning. It is never converted to zero money.
 The public observation format remains `invoice-1.0`; saved policies select the wire
-schema/prompt hashes. `legacy-v1` preserves the original contract for old jobs.
+schema/prompt versions. Historical schemas and prompts are preserved for old jobs.
 
 Named English dates are parsed as calendar dates without host timezone conversion;
 invalid calendar dates and ambiguous numeric dates remain rejected. Evidence matching

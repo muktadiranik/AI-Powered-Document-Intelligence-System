@@ -35,7 +35,7 @@ const settings = {
   LLM_REASONING_EFFORT: 'none',
   LLM_SPENDING_LIMITS_ENABLED: values.unlimited ? 'false' : 'true',
   LLM_CHUNKING_VERSION: 'bounded-v2',
-  LLM_INVOICE_CONTRACT: 'decimal-v2',
+  LLM_INVOICE_CONTRACT: 'evidence-v3',
   LLM_CONCURRENCY: '1',
   LLM_TIMEOUT_MS: '60000',
   LLM_MAX_INPUT_BYTES: '32000',

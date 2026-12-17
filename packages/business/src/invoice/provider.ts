@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import {
   invoiceJsonSchema,
   invoiceDecimalJsonSchema,
+  invoiceEvidenceJsonSchema,
+  bindInvoiceEvidenceSchema,
   invoiceHeaderKeys,
   invoiceLineKeys,
 } from '@docintel/contracts';
@@ -29,7 +31,7 @@ export const llmPolicySchema = z
     dailyBudgetUsd: z.string().regex(/^\d+(\.\d{1,8})?$/),
     maxAttempts: z.number().int().min(1).max(3),
     promptVersion: z.enum(['invoice-v1', 'invoice-v2']),
-    schemaVersion: z.enum(['invoice-1.0', 'invoice-1.0-decimal-v2']),
+    schemaVersion: z.enum(['invoice-1.0', 'invoice-1.0-decimal-v2', 'invoice-1.0-evidence-v3']),
   })
   .strict();
 export type LlmPolicy = z.infer<typeof llmPolicySchema>;
@@ -53,7 +55,10 @@ const decimalPrompt = await readFile(
   new URL('../../prompts/invoice/v2/system.txt', import.meta.url),
   'utf8',
 );
-export function invoiceContract(policy?: Pick<LlmPolicy, 'promptVersion' | 'schemaVersion'>) {
+export function invoiceContract(
+  policy?: Pick<LlmPolicy, 'promptVersion' | 'schemaVersion'>,
+  input?: InvoiceInput,
+) {
   if (!policy || (policy.promptVersion === 'invoice-v1' && policy.schemaVersion === 'invoice-1.0'))
     return { prompt: invoicePrompt, schema: invoiceJsonSchema, promptHash, schemaHash };
   if (policy.promptVersion === 'invoice-v2' && policy.schemaVersion === 'invoice-1.0-decimal-v2')
@@ -63,13 +68,24 @@ export function invoiceContract(policy?: Pick<LlmPolicy, 'promptVersion' | 'sche
       promptHash: digest(decimalPrompt),
       schemaHash: digest(invoiceDecimalJsonSchema),
     };
+  if (policy.promptVersion === 'invoice-v2' && policy.schemaVersion === 'invoice-1.0-evidence-v3') {
+    const schema = input
+      ? bindInvoiceEvidenceSchema(input.atoms.map((a) => a.id))
+      : invoiceEvidenceJsonSchema;
+    return {
+      prompt: decimalPrompt,
+      schema,
+      promptHash: digest(decimalPrompt),
+      schemaHash: digest(schema),
+    };
+  }
   throw new InvoiceFailure('PROVIDER_CONTRACT_MISMATCH');
 }
 export function inputTokenUpperBound(
   input: InvoiceInput,
   policy?: Pick<LlmPolicy, 'promptVersion' | 'schemaVersion'>,
 ) {
-  const contract = invoiceContract(policy);
+  const contract = invoiceContract(policy, input);
   // UTF-8 bytes conservatively bound content tokens; allowance covers message framing.
   return (
     Buffer.byteLength(JSON.stringify(input)) +
@@ -135,7 +151,7 @@ export class OpenAiInvoiceProvider implements InvoiceProvider {
     policy: LlmPolicy,
     signal: AbortSignal,
   ): Promise<ProviderResult> {
-    const contract = invoiceContract(policy);
+    const contract = invoiceContract(policy, input);
     let response: Response;
     try {
       response = await this.transport('https://api.openai.com/v1/responses', {

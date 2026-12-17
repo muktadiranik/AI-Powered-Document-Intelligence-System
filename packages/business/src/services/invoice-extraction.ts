@@ -53,9 +53,13 @@ export function invoicePolicy(config: Config): LlmPolicy {
     runBudgetUsd: config.LLM_RUN_BUDGET_USD,
     dailyBudgetUsd: config.LLM_DAILY_BUDGET_USD,
     maxAttempts: config.LLM_MAX_ATTEMPTS,
-    promptVersion: config.LLM_INVOICE_CONTRACT === 'decimal-v2' ? 'invoice-v2' : 'invoice-v1',
+    promptVersion: config.LLM_INVOICE_CONTRACT === 'legacy-v1' ? 'invoice-v1' : 'invoice-v2',
     schemaVersion:
-      config.LLM_INVOICE_CONTRACT === 'decimal-v2' ? 'invoice-1.0-decimal-v2' : 'invoice-1.0',
+      config.LLM_INVOICE_CONTRACT === 'evidence-v3'
+        ? 'invoice-1.0-evidence-v3'
+        : config.LLM_INVOICE_CONTRACT === 'decimal-v2'
+          ? 'invoice-1.0-decimal-v2'
+          : 'invoice-1.0',
   });
 }
 export class InvoiceExtractionService {
@@ -395,7 +399,7 @@ export class InvoiceExtractionService {
       )
         throw new InvoiceFailure('CANCELLED');
       const policy = runOptions.parse(job.options).policy;
-      const { promptHash, schemaHash } = invoiceContract(policy);
+      const { promptHash, schemaHash } = invoiceContract(policy, input);
       const prior = await tx.invoiceLlmCall.findMany({
         where: { organizationId: task.organizationId, unitId: task.unitId, part },
         orderBy: { attempt: 'desc' },

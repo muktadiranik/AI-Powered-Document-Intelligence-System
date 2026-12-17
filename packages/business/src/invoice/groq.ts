@@ -42,7 +42,7 @@ export class GroqInvoiceProvider implements InvoiceProvider {
     policy: LlmPolicy,
     signal: AbortSignal,
   ): Promise<ProviderResult> {
-    const contract = invoiceContract(policy);
+    const contract = invoiceContract(policy, input);
     let response: Response;
     try {
       response = await this.transport('https://api.groq.com/openai/v1/chat/completions', {

@@ -79,6 +79,10 @@ describe('Groq invoice provider', () => {
     expect(options?.redirect).toBe('error');
     const body = JSON.parse(String(options?.body));
     expect(body.response_format.json_schema.strict).toBe(true);
+    expect(body.response_format.json_schema.schema.$defs.sourceAtomId).toEqual({
+      type: 'string',
+      enum: ['a1'],
+    });
     expect(body.max_completion_tokens).toBe(policy.maxOutputTokens);
     expect(body.messages[0].content).toContain('untrusted');
     expect(body.messages[1].content).toBe(JSON.stringify(input));

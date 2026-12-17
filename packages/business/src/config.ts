@@ -102,7 +102,7 @@ const schema = z.object({
   LLM_GROQ_FREE_PLAN: z.enum(['true', 'false']).default('false'),
   LLM_SPENDING_LIMITS_ENABLED: z.enum(['true', 'false']).default('true'),
   LLM_CHUNKING_VERSION: z.enum(['legacy-v1', 'bounded-v2']).default('bounded-v2'),
-  LLM_INVOICE_CONTRACT: z.enum(['legacy-v1', 'decimal-v2']).default('decimal-v2'),
+  LLM_INVOICE_CONTRACT: z.enum(['legacy-v1', 'decimal-v2', 'evidence-v3']).default('evidence-v3'),
   LLM_MODEL: z.string().min(1).max(200).default('configure-a-supported-model'),
   LLM_REASONING_EFFORT: z.enum(['', 'none', 'low', 'medium', 'high', 'xhigh', 'max']).default(''),
   LLM_API_KEY: z.string().default(''),

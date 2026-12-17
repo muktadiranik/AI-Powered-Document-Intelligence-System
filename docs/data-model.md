@@ -42,6 +42,12 @@ automatic domain enrollment is introduced. See [Google authentication](google-au
 > versions retain extracted fields separately from calculated fields and link
 > evidence to immutable source artifacts. See [invoice invariants](invoice-extraction.md).
 
+For `invoice-1.0-evidence-v3`, each call's schema hash covers its input-bound
+source-ID enum; the job-level audit hash covers the base template. The original
+input hash, prompt, policy and provider response remain available for verification.
+Earlier v1/v2 call hashes keep their original meaning. No database migration is
+required for this versioned policy/contract change.
+
 > Normalized artifacts now use `ir-1.0`, binding document/unit IDs to versioned
 > text/table observations, source locators, transforms, warnings and actual engine
 > metadata. Formula/cache observations remain raw artifacts, separate from invoices.

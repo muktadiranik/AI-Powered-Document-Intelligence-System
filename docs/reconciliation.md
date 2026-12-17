@@ -236,8 +236,19 @@ lease tests and writes `test-results/reconciliation-acceptance.json`. It makes n
 provider call. Controlled human overrides test version/stale behavior, not invoice
 field accuracy. See [actual verification](reconciliation-verification.md).
 
-This delivery provides REST APIs and shared services; a reconciliation/profile
-editor UI is not included. Arbitrary tax/accounting inference, currency-rate
+That historical script requires local authentication in a dedicated test stack.
+For the current Google-session application, the separately runnable
+`npm run test:reconciliation-browser` exercises actual browser uploads, live
+invoice extraction, sheet-2 mapping, results/evidence, audited revisions and stale
+recalculation using real workers and persistence. It requires an explicit
+`RUN_LIVE_LLM=1`, a built frontend, running Compose infrastructure and configured
+provider credentials. It uses controlled Google signing keys only in an isolated
+loopback API, without changing the deployed login mode. See the
+[commands and measured evidence](reconciliation-browser-verification.md).
+
+The React reconciliation/profile setup and results interface is implemented; see
+the [user guide](user-guide.md#compare-a-pdf-invoice-with-excel).
+Arbitrary tax/accounting inference, currency-rate
 discovery, unrestricted fuzzy search, subset-sum allocation, forward-filling
 spreadsheet invoices and measured large-batch accuracy/performance remain outside
 the implemented profile rules. Existing incomplete processing results remain

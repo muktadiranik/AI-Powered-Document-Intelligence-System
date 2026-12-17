@@ -49,6 +49,7 @@
     "test:invoices": "tsx scripts/invoice-acceptance.ts",
     "test:financial": "tsx scripts/financial-acceptance.ts",
     "test:reconciliation": "tsx scripts/reconciliation-acceptance.ts",
+    "test:reconciliation-browser": "tsx scripts/reconciliation-browser-acceptance.ts",
     "contracts:export": "tsx scripts/export-processing-contracts.ts",
     "test:api": "tsx scripts/api-acceptance.ts",
     "api:export": "tsx scripts/export-api.ts",

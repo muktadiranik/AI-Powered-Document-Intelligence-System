@@ -1,5 +1,17 @@
 # Requirements, implementation and test traceability
 
+PDF-to-Excel browser extension (17 December 2026):
+
+| Requirements | Implementation | Tests and execution evidence |
+| --- | --- | --- |
+| R01/R07/R09/R12/R17: upload, live extraction, mapped workbook comparison and evidence | React upload/document/reconciliation screens, shared reconciliation services, real Python adapters and queued OpenAI provider | [Standalone real-service browser runner](../scripts/reconciliation-browser-acceptance.ts): PDF/XLSX/XLS uploads, sheet 2, reordered columns, matching and missing records, cell evidence; [scope and actual outcomes](reconciliation-browser-verification.md) |
+| R14/R18/R19: audited revisions, stale recalculation and access control | Corrections, source bindings, immutable results, session membership and role middleware | Runner verifies two retained versions, correction reason, fresh findings, stale totals suppression, current-version bindings, viewer 403 and denied organization overrides |
+| R12/R17: mismatched records must not imply verified totals | Reconciliation results explicitly render an empty verified-totals state | Focused regression in [component tests](../tests/components/reconciliation-setup.test.tsx) failed before the fix; synthetic CSV mismatch exercises the fixed screen against real persistence |
+
+These focused checks use synthetic sources and controlled Google signatures in an
+isolated API. They do not replace the broader original acceptance review or claim
+live Google consent, representative accuracy or production-scale capacity.
+
 Evidence-ID regression (17 December 2026): R07/R09 map to the v3 input-bound
 source-ID schema in `packages/contracts/src/invoice.ts`, both provider adapters,
 and the unchanged Node evidence validator. `tests/unit/invoice-extraction.test.ts`

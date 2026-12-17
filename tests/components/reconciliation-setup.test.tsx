@@ -4,7 +4,10 @@ import { userEvent } from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiClient } from '../../apps/web/src/client.js';
-import { ReconciliationSetup } from '../../apps/web/src/pages/reconciliation.js';
+import {
+  ReconciliationSetup,
+  ReconciliationPage,
+} from '../../apps/web/src/pages/reconciliation.js';
 
 const session = vi.hoisted(() => ({ client: null as unknown as ApiClient, canWrite: true }));
 vi.mock('../../apps/web/src/session.js', () => ({ useSession: () => session }));
@@ -13,7 +16,7 @@ afterEach(() => {
   cache?.clear();
   vi.unstubAllGlobals();
 });
-function setup(noInvoices = false) {
+function setup(noInvoices = false, resultView = false) {
   const pdf = crypto.randomUUID(),
     excel = crypto.randomUUID(),
     version = crypto.randomUUID(),
@@ -38,6 +41,37 @@ function setup(noInvoices = false) {
     'fetch',
     vi.fn(async (path: string, init: RequestInit = {}) => {
       const url = new URL(path, 'http://fixture.invalid');
+      if (url.pathname === `/api/v1/reconciliations/${job}`)
+        return Response.json({
+          id: job,
+          status: 'succeeded',
+          createdAt: now,
+          processingJobId: sourceJob,
+          staleAt: null,
+          recalculatesJobId: null,
+          summary: { counts: { mismatched: 1 }, verifiedTotals: {} },
+        });
+      if (url.pathname === `/api/v1/reconciliations/${job}/results`)
+        return Response.json({
+          items: [
+            {
+              id: crypto.randomUUID(),
+              status: 'mismatched',
+              details: {
+                status: 'mismatched',
+                leftIds: ['left'],
+                rightIds: ['right'],
+                reasons: ['Total differs'],
+                differences: [],
+                lineDifferences: [],
+                evidence: [],
+              },
+            },
+          ],
+          nextCursor: null,
+        });
+      if (url.pathname === `/api/v1/reconciliations/${job}/history`)
+        return Response.json({ items: [], nextCursor: null });
       if (init.method === 'POST') {
         posts.push({ path: url.pathname, body: JSON.parse(String(init.body)) });
         if (url.pathname === '/api/v1/comparison-profiles') return Response.json({ id: profile });
@@ -128,10 +162,15 @@ function setup(noInvoices = false) {
   });
   render(
     <QueryClientProvider client={cache}>
-      <MemoryRouter initialEntries={['/reconciliations/new']}>
+      <MemoryRouter
+        initialEntries={[resultView ? `/reconciliations/${job}` : '/reconciliations/new']}
+      >
         <Routes>
           <Route path="/reconciliations/new" element={<ReconciliationSetup />} />
-          <Route path="/reconciliations/:id" element={<h1>Comparison scheduled</h1>} />
+          <Route
+            path="/reconciliations/:id"
+            element={resultView ? <ReconciliationPage /> : <h1>Comparison scheduled</h1>}
+          />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -155,6 +194,18 @@ async function mapColumns() {
 }
 
 describe('reconciliation source setup', () => {
+  it('does not present an empty green verified-totals panel for mismatched-only results', async () => {
+    setup(false, true);
+    expect(
+      await screen.findByRole('heading', { name: 'No verified matched totals' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('heading', { name: 'Verified matched records only' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText('This comparison has no matched records eligible for verified totals.'),
+    ).toBeVisible();
+  });
   it('explains each missing configuration and blocks scheduling until sources are ready', async () => {
     const f = setup();
     await selectFiles(f);

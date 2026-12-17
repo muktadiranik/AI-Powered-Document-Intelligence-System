@@ -893,20 +893,30 @@ export function ReconciliationPage() {
                 </div>
               ))}
             </div>
-            {!job.data.staleAt && job.data.summary?.verifiedTotals && (
-              <div className="verified-totals">
-                <h3>Verified matched records only</h3>
-                {Object.entries(job.data.summary.verifiedTotals).map(([currency, total]) => (
-                  <p key={currency}>
-                    {currency}: left {total.left} / right {total.right} · {total.leftRecords} left
-                    records, {total.rightRecords} right records
+            {!job.data.staleAt &&
+              job.data.summary?.verifiedTotals &&
+              (Object.keys(job.data.summary.verifiedTotals).length ? (
+                <div className="verified-totals">
+                  <h3>Verified matched records only</h3>
+                  {Object.entries(job.data.summary.verifiedTotals).map(([currency, total]) => (
+                    <p key={currency}>
+                      {currency}: left {total.left} / right {total.right} · {total.leftRecords} left
+                      records, {total.rightRecords} right records
+                    </p>
+                  ))}
+                  <p className="footnote">
+                    Ambiguous, unmatched and unresolved records are excluded.
                   </p>
-                ))}
-                <p className="footnote">
-                  Ambiguous, unmatched and unresolved records are excluded.
-                </p>
-              </div>
-            )}
+                </div>
+              ) : (
+                <div className="notice info">
+                  <h3>No verified matched totals</h3>
+                  <p>This comparison has no matched records eligible for verified totals.</p>
+                  <p className="footnote">
+                    Review the mismatches, missing records and unresolved matches below.
+                  </p>
+                </div>
+              ))}
             {!canWrite && <PermissionNote />}
           </section>
           <section className="panel">

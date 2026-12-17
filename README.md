@@ -462,6 +462,26 @@ npm run test:adapters
 npm run test:acceptance
 ```
 
+To exercise PDF-to-Excel reconciliation with the real React interface, Python
+processing, queue worker, database, storage and configured live invoice provider:
+
+```powershell
+# Requires the running Compose stack, configured provider credentials and Chromium.
+npm run build --workspace @docintel/web
+$env:RUN_LIVE_LLM = '1'
+npm run test:reconciliation-browser
+Remove-Item Env:RUN_LIVE_LLM
+```
+
+This opt-in test sends a small synthetic PDF to the configured provider and can
+incur provider charges. It creates an isolated synthetic organization and uses
+controlled Google signing keys in a loopback test API; it does not change the
+running application's authentication or test live Google consent. Browser uploads
+and PDF/XLSX/XLS comparisons use real application endpoints and workers. Reports,
+screenshots, source hashes, token usage and cost estimates are saved under
+`test-results/reconciliation-browser/`. See the
+[executed workflow review](docs/reconciliation-browser-verification.md).
+
 The [ingestion verification report](docs/ingestion-verification.md) and
 [foundation report](docs/foundation-verification.md) record checks actually
 executed and environmental limitations. CI runs static/unit/Python checks on

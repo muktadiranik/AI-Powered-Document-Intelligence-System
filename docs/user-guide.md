@@ -266,15 +266,24 @@ Original source text and current invoice fields are distinguished in results.
 Use a reviewer/admin account. For a straightforward comparison, prepare one complete
 invoice record per spreadsheet row.
 
-1. Upload the PDF and workbook, and wait for both raw-processing states to show
-   **Succeeded**. Run **Extract invoices** on the PDF and inspect its observations.
+1. Open **Upload files**, upload the PDF and Excel workbook (`.xlsx` or `.xls`),
+   and wait for both raw-processing states to show **Succeeded**. Open the PDF
+   under **Documents**, run **Extract invoices**, and review **Header fields**,
+   **Line items** and **Validation** against the source preview. Correct errors
+   with a reason before comparing. Successful raw processing alone does not create
+   invoice observations.
 2. Open **Reconciliation → New reconciliation**.
 3. Select the PDF in **Left sources (reference)** and the workbook in **Right
-   sources (comparison)**. The filename filter and paging controls help locate sources.
-4. In the PDF section, select the explicit invoice version to compare.
-5. In the spreadsheet section, choose **Spreadsheet sheet**, **Header row**,
-   **Number locale**, **Date convention** and **Each source row represents → An
-   invoice record**. Header row `1` is common; `0` means headerless.
+   sources (comparison)**. The filename filter and paging controls preserve selected
+   files and their configuration. Hold Ctrl / Command to select multiple files.
+4. Under **Configure selected sources**, find the PDF and **tick the invoice-version
+   checkbox** you want to compare. Selecting the file alone is insufficient. If no
+   versions appear, open the document and extract invoices first.
+5. In the spreadsheet section, explicitly choose **Spreadsheet sheet**, **Header row**,
+   **Number locale** and **Date convention** to match the workbook. Set **Each source
+   row represents** to **An invoice record** when each row contains one complete
+   invoice. Header row `1` is common; `0` means headerless. **Changing sheets clears
+   the old column mappings.**
 6. Map the workbook columns. For example:
 
    | Application field | Example column header |
@@ -288,21 +297,28 @@ invoice record per spreadsheet row.
    | `tax`             | Tax                   |
    | `total`           | Total                 |
 
-7. Set the profile name/version, required fields and **Monetary tolerance (decimal)**.
+   Choose the matching **Column N — header** in each field's dropdown. Leave absent
+   fields unmapped. Use explicit currency codes such as `USD` or `BDT`; an ambiguous
+   symbol such as `$` alone cannot establish the PDF's currency.
+
+7. Set **Profile name**, **Profile version**, required fields and **Monetary tolerance (decimal)**.
+   Use a distinct profile name for a new profile, or increment the version when
+   changing an existing profile's rules.
    `0.00` requires exact monetary agreement; use another tolerance only when explicitly
    intended. Invoice number, currency and total are required for verification;
-   supplier is required by default. Use explicit currency codes supported by the source.
-8. Keep **No aggregation** for one complete invoice per row. Enable **Compare observed
+   supplier is required by default. Keep **No aggregation** for one complete invoice
+   per row. Enable **Compare observed
    line items** only when both sides supply that data, and choose product/service
    codes or the **Exact normalized description** fallback.
-9. Click **Start reconciliation** and inspect the resulting background job and records.
-
-**Start reconciliation** is enabled when every selected file shows **Source configured**.
-The setup summary links to each unfinished source and explains what is missing. For
-a PDF, tick at least one invoice-version checkbox; if none are listed, open the
-document and extract invoices first. For a spreadsheet, explicitly choose a sheet
-and map its columns. Changing sheets clears the old mappings. Filtering or paging
-the document picker preserves selected files and their configuration.
+8. Check that every selected file shows **Source configured**, then click **Start
+   reconciliation**. If the button is disabled, follow the unfinished-file links in
+   the **Source setup** summary and complete the indicated configuration. **Source
+   configured** means setup is ready; it does not verify financial equality.
+9. Review the background job's results. Expand differences to inspect observed
+   values, differences, tolerances and **Left source / Right source** evidence links.
+   **Matched** means the selected records agree under the profile's required fields
+   and tolerances. Ambiguous matches still require review and stay out of verified
+   totals.
 
 Mapping at least one column makes a spreadsheet source configurable, but does not
 establish sufficient evidence for verification. Map the business identifiers and
@@ -312,7 +328,9 @@ Unmapped values stay unavailable. Currency is not inferred or automatically conv
 Workbook formulas are not executed; absent or unverified cached results can require
 review. For a line-per-row sheet, choose **A line record** and configure aggregation
 explicitly; repeated invoice totals must not be summed as though they were line totals.
-Change the profile version when changing an existing profile's rules.
+
+After correcting an invoice, open the stale comparison and select **Recalculate
+with latest sources**. Previous comparisons remain in history.
 
 The same mapping workflow supports XLSX, XLS and CSV. For advanced mapping and
 aggregation details, see [reconciliation rules](reconciliation.md).

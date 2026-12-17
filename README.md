@@ -306,11 +306,17 @@ basic workflow below assumes one complete invoice per spreadsheet row.
    preview. Correct any errors with a reason before comparing.
 3. Open **Reconciliation → New reconciliation**. Choose the PDF under
    **Left sources (reference)** and the workbook under **Right sources (comparison)**.
-4. In the PDF source section, select the invoice extraction version to compare.
-   In the Excel section, choose **Spreadsheet sheet**, **Header row** (usually `1`;
-   `0` means headerless), **Number locale** and **Date convention**. Set
-   **Each source row represents** to **An invoice record**.
-5. Map the worksheet columns explicitly. For example:
+   Filtering and paging preserve selected files and their configuration. Hold
+   Ctrl / Command to select multiple files when comparing source groups.
+4. Under **Configure selected sources**, find the PDF and **tick the invoice-version
+   checkbox** you want to compare. Selecting the file alone is insufficient. If no
+   invoice versions appear, open the PDF and extract invoices first.
+5. In the Excel section, explicitly choose **Spreadsheet sheet**, **Header row**
+   (usually `1`; `0` means headerless), **Number locale** and **Date convention** to
+   match the workbook. Set **Each source row represents** to **An invoice record**
+   when each row contains one complete invoice. **Changing sheets clears the old
+   column mappings.**
+6. Map the worksheet columns explicitly. For example:
 
    | Application field | Example Excel column |
    | ----------------- | -------------------- |
@@ -329,26 +335,28 @@ basic workflow below assumes one complete invoice per spreadsheet row.
    codes such as `USD` or `BDT`. An ambiguous symbol such as `$` alone cannot
    establish the PDF's currency, and currencies are not automatically converted.
 
-6. Set **Profile name**, **Profile version** and **Monetary tolerance (decimal)**.
+7. Set **Profile name**, **Profile version** and **Monetary tolerance (decimal)**.
+   Use a distinct profile name for a new profile, or increment the version when
+   changing an existing profile's rules.
    Use `0.00` for exact monetary agreement, or an explicitly chosen tolerance such
-   as `0.01`. Increment the profile version when changing an existing profile's
-   rules. Select any additional required fields. Keep **No aggregation** for
+   as `0.01`. Select any additional required fields. Keep **No aggregation** for
    one complete invoice per row. Enable **Compare observed line items** only when
    both sources have the corresponding line data, and choose product/service codes
    or the explicit **Exact normalized description** fallback for matching lines.
-7. Click **Start reconciliation**. The background job opens its results page.
+8. Check that every selected file shows **Source configured**, then click
+   **Start reconciliation**. If the button is disabled, follow the unfinished-file
+   links in the **Source setup** summary and complete the indicated configuration.
+   **Source configured** means setup is ready; it does not verify financial equality.
+9. The background job opens its results page.
    Review matched/mismatched records, missing records, duplicate candidates,
    ambiguous matches and insufficient evidence. Expand field differences to inspect
    observed values, differences, tolerances and **Left source / Right source** links.
    Fuzzy candidates require review and are not verified financial matches.
-8. If you correct an invoice afterward, open the stale comparison and choose
-   **Recalculate with latest sources**. Previous comparisons remain in history.
+   **Matched** means the selected records agree under the comparison profile's
+   required fields and tolerances; ambiguous matches still require review.
 
-If **Start reconciliation** is disabled, follow the unfinished-source links in the
-**Source setup** summary. Each PDF needs a checked invoice version; each spreadsheet
-needs an explicitly selected sheet and column mappings. Changing the sheet clears
-its mappings. A **Source configured** badge indicates setup is complete, not that
-the records have been financially verified.
+If you correct an invoice afterward, open the stale comparison and choose
+**Recalculate with latest sources**. Previous comparisons remain in history.
 
 For a worksheet with one line item per row, choose **A line record** and configure
 aggregation explicitly; summing repeated invoice totals would overcount them.
